@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MKS Desktop</title>
+<style>
+:root{--glass:rgba(20,56,91,.74);--line:rgba(255,255,255,.65)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Segoe UI",Tahoma,sans-serif;color:#172638}
+body{background:#176eb2}
+.desktop{
+ position:fixed;inset:0 0 40px;
+ background:
+ radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.17),transparent 45%),
+ linear-gradient(155deg,#43b5e8 0%,#1477c1 43%,#07518f 100%);
+ overflow:hidden
+}
+.desktop:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:
+ radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.35),transparent 48%),
+ linear-gradient(120deg,transparent 45%,rgba(255,255,255,.06) 46%,transparent 65%)
+}
+.logo{
+ position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);
+ font-size:clamp(45px,8vw,100px);font-weight:300;letter-spacing:-5px;
+ color:rgba(255,255,255,.88);text-shadow:0 2px 15px #07518f;
+ pointer-events:none;user-select:none
+}
+.logo small{display:block;text-align:right;font-size:14px;letter-spacing:5px;margin-top:-8px}
+.shortcuts{position:absolute;top:18px;left:15px;display:flex;flex-direction:column;gap:7px}
+.shortcut{width:84px;min-height:88px;border:1px solid transparent;border-radius:4px;color:white;text-align:center;padding:6px 3px;cursor:default;text-shadow:0 1px 3px #123;user-select:none}
+.shortcut:hover,.shortcut:focus{background:#ffffff25;border-color:#ffffff70;outline:none}
+.shortcut .ico{font-size:35px;display:block;line-height:43px;filter:drop-shadow(0 2px 2px #16466a)}
+.shortcut span:last-child{font-size:12px;line-height:17px;display:block}
+.taskbar{
+ position:fixed;z-index:1000;bottom:0;left:0;right:0;height:40px;
+ display:flex;align-items:center;padding:0 7px;
+ background:linear-gradient(#8bc7ed55,#17466dbb 48%,#102e52e8);
+ border-top:1px solid #bdeaffb0;
+ box-shadow:0 -1px 8px #102e5255,inset 0 1px 0 #ffffff70;
+ backdrop-filter:blur(16px)
+}
+.start{
+ width:48px;height:38px;flex:none;border:0;background:transparent;position:relative;cursor:pointer;
+ display:flex;align-items:center;justify-content:center;margin-right:6px
+}
+.start-orb{
+ width:35px;height:35px;border-radius:50%;display:grid;place-items:center;
+ color:white;font-size:22px;font-weight:bold;
+ background:radial-gradient(circle at 35% 22%,#d9ffef 0%,#73e8b2 17%,#16a64c 44%,#08762d 68%,#074e24 100%);
+ border:2px solid #d6f5e3;box-shadow:0 0 4px #fff,0 1px 4px #071d30
+}
+.start:hover .start-orb{filter:brightness(1.2)}
+.taskapps{display:flex;align-items:center;gap:4px;flex:1;min-width:0;height:100%}
+.taskapp{height:34px;min-width:43px;max-width:190px;padding:0 9px;display:flex;align-items:center;gap:8px;
+ border:1px solid transparent;border-radius:4px;color:#fff;cursor:pointer;
+ text-shadow:0 1px 2px #123;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ background:transparent}
+.taskapp:hover{background:#ffffff28;border-color:#ffffff40}
+.taskapp.active{background:#ffffff3b;border-color:#ffffff55;box-shadow:inset 0 0 7px #ffffff20}
+.taskapp .ti{font-size:21px}
+.taskapp .tn{overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.tray{height:32px;display:flex;align-items:center;gap:11px;padding:0 10px;border-left:1px solid #ffffff40;color:white;text-shadow:0 1px 2px #123;font-size:12px}
+.clock{text-align:center;min-width:66px;line-height:16px}
+#date{font-size:10px}
+.startmenu{
+ display:none;position:fixed;z-index:1100;bottom:39px;left:7px;width:min(430px,calc(100vw - 14px));height:min(475px,calc(100vh - 65px));
+ border:1px solid #8bb8d9;border-radius:7px 7px 0 0;padding:8px;
+ background:linear-gradient(120deg,#f7fbffef,#dceaf7f5 48%,#b6cfe7f5);
+ box-shadow:0 0 0 1px #ffffffa0 inset,0 0 25px #092d50a0;backdrop-filter:blur(20px)
+}
+.startmenu.open{display:flex;flex-direction:column}
+.menuhead{display:flex;align-items:center;gap:12px;padding:8px;border-bottom:1px solid #9bbbd4}
+.avatar{width:54px;height:54px;border-radius:5px;display:grid;place-items:center;font-size:34px;background:linear-gradient(#e5f8ff,#75bce8);border:1px solid white;box-shadow:0 1px 4px #668}
+.menuhead strong{font-size:17px;color:#173b5c}.menuhead small{display:block;color:#56758e;margin-top:4px}
+.menulist{padding:8px 0;flex:1;overflow:auto}
+.menuitem{width:100%;border:1px solid transparent;background:transparent;border-radius:3px;padding:9px;display:flex;align-items:center;gap:12px;text-align:left;color:#183650;cursor:pointer;font:14px "Segoe UI",sans-serif}
+.menuitem:hover{border-color:#9cccf0;background:linear-gradient(#fff9,#a8d8f788)}
+.menuitem .mi{width:30px;text-align:center;font-size:24px}
+.menuitem small{display:block;color:#647d91;margin-top:3px}
+.menubottom{border-top:1px solid #9bbbd4;padding:9px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#49667d}
+.power{background:linear-gradient(#fff,#c8d9e7);border:1px solid #90a9bd;border-radius:3px;padding:7px 12px;cursor:pointer}
+.window{
+ position:absolute;z-index:10;left:calc(50% - 290px);top:calc(50% - 190px);
+ width:min(580px,calc(100vw - 35px));height:min(380px,calc(100% - 30px));
+ min-width:280px;min-height:180px;display:flex;flex-direction:column;
+ border:1px solid #4d89b4;border-radius:7px;overflow:hidden;
+ background:#f5f8fc;box-shadow:0 0 0 1px #ffffffa0 inset,0 12px 32px #052d5066
+}
+.window.hidden{display:none}
+.window.maximized{left:0!important;top:0!important;width:100%!important;height:100%!important;border-radius:0}
+.titlebar{
+ height:37px;flex:none;display:flex;align-items:center;gap:8px;padding:0 6px 0 10px;
+ color:#183953;font-size:13px;font-weight:600;cursor:move;user-select:none;
+ background:linear-gradient(#f5fbffed 0%,#d4eaf8ed 42%,#b3d7efed 43%,#d8ecf8ed 100%);
+ border-bottom:1px solid #93b7d0
+}
+.wicon{font-size:19px}.wtitle{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wcontrols{display:flex;align-self:flex-start;flex:none;margin-left:auto;position:relative;z-index:5}
+.wbtn{flex:none;width:29px;height:23px;border:1px solid #8caec5;border-top:0;margin-left:-1px;background:linear-gradient(#f8fdff,#c2dceb);color:#24455f;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:6;pointer-events:auto}
+.wbtn:hover{background:linear-gradient(#fff,#8cc6ef)}
+.wbtn.close{border-color:#b97474;border-radius:0 0 4px 4px;background:linear-gradient(#f7d5d2,#c95b53);color:white;width:42px}
+.wbtn.close:hover{background:linear-gradient(#ffb8ac,#e33124)}
+.toolbar{height:34px;display:flex;align-items:center;gap:6px;padding:0 12px;background:linear-gradient(#fff,#e7edf3);border-bottom:1px solid #d0dce5;font-size:12px;color:#466178}
+.wcontent{position:relative;flex:1;min-height:0;overflow:auto;padding:20px;background:#fff}
+.wcontent:has(>.explorer){padding:0}
+.welcome{text-align:center;background:linear-gradient(#fff,#f0f7fc)}
+.welcome .big{font-size:58px;margin:4px}
+.welcome h2{font-weight:400;color:#234f75;margin:6px}
+.welcome p{color:#60788c;font-size:13px;line-height:1.7;max-width:380px;margin:10px auto 20px}
+.action{border:1px solid #9bbbd0;background:linear-gradient(#fff,#dceaf4);border-radius:4px;padding:9px 15px;color:#244a68;cursor:pointer}
+.action:hover{background:linear-gradient(#fff,#c0e5fa)}
+.filegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:12px}
+.fileitem{padding:13px 5px;text-align:center;border:1px solid transparent;border-radius:4px;cursor:pointer;font-size:12px}
+.fileitem:hover{background:#e7f4ff;border-color:#b3d6ee}
+.fileitem b{display:block;font-size:35px;margin-bottom:6px}
+.terminal{background:#101a24;color:#d7f7d5;font:13px/1.7 Consolas,monospace;padding:14px;height:100%;white-space:pre-wrap}
+.terminal span{color:#66df9a}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{padding:14px;background:linear-gradient(#fff,#e8f3fa);border:1px solid #c7dce9;border-radius:4px}
+.stat strong{display:block;font-size:23px;font-weight:400;color:#245b83}
+.stat small{color:#617c91}
+.status{font-size:12px;color:#70879a;border-top:1px solid #dce5ec;padding:5px 10px;background:#f5f8fb}
+.resize{position:absolute;right:0;bottom:0;width:14px;height:14px;cursor:nwse-resize}
+.resize:after{content:"";position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-right:2px solid #7e9fb7;border-bottom:2px solid #7e9fb7}
+@media(max-width:520px){.window{left:8px;top:35px;width:calc(100vw - 16px);height:calc(100% - 45px)}.taskapp{min-width:38px;padding:0 7px}.taskapp .tn{display:none}.tray{gap:5px;padding:0 5px}.logo{letter-spacing:-2px}}
+
+/* Renovación Aero: Inicio y Explorador */
+.logo{display:none!important}
+.start{width:48px;height:40px;margin-right:4px}
+.start-orb{
+ width:42px;height:42px;border:1px solid #e6ffff;border-radius:50%;
+ display:grid;place-items:center;
+ background:radial-gradient(ellipse at 32% 18%,#f4ffff 0%,#8df3ff 13%,#25b6e8 30%,#0877bf 53%,#06467f 76%,#03294e 100%);
+ box-shadow:0 0 3px 2px #e8ffff,0 0 9px #8ce5ff, inset 0 1px 3px #fff;
+ transition:filter .15s,transform .15s
+}
+.start:hover .start-orb{filter:brightness(1.22);transform:scale(1.04)}
+.winmark{width:22px;height:22px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;transform:skewY(-8deg) rotate(-5deg);filter:drop-shadow(0 1px 1px #123)}
+.winmark i:nth-child(1){background:#f44336;border-radius:2px 0 0 0}
+.winmark i:nth-child(2){background:#80dc36;border-radius:0 2px 0 0}
+.winmark i:nth-child(3){background:#13a7f5;border-radius:0 0 0 2px}
+.winmark i:nth-child(4){background:#ffca28;border-radius:0 0 2px 0}
+.startmenu{
+ display:none;position:fixed;z-index:1100;left:5px;bottom:39px;
+ width:min(440px,calc(100vw - 10px));height:min(500px,calc(100vh - 55px));
+ padding:5px;border:1px solid #658eae;border-radius:7px 7px 0 0;
+ background:linear-gradient(115deg,#e8f3fbeF,#d8e7f5f5 48%,#a7c5e3f5);
+ box-shadow:inset 0 0 0 1px #fff9,0 0 0 1px #254f70,0 5px 25px #061d35aa;
+ backdrop-filter:blur(18px)
+}
+.startmenu.open{display:flex}
+.start-inner{display:grid;grid-template-columns:1.16fr 1fr;flex:1;min-height:0;overflow:hidden}
+.start-left{background:linear-gradient(#fff,#f8fbff);padding:8px;display:flex;flex-direction:column;min-width:0;border-radius:4px 0 0 0}
+.start-user{display:flex;align-items:center;gap:9px;padding:1px 2px 10px;border-bottom:1px solid #d6e3ef;color:#263e53;font-size:13px}
+.user-picture{width:39px;height:39px;border-radius:4px;border:1px solid #c2d5e5;background:linear-gradient(#fff,#d3e9f8);display:grid;place-items:center;font-size:25px;box-shadow:0 1px 2px #aab}
+.program-list{padding-top:5px;flex:1;overflow:auto}
+.program-item{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:7px 5px;border:1px solid transparent;border-radius:3px;background:transparent;color:#263c50;font:12px "Segoe UI",sans-serif;cursor:pointer}
+.program-item:hover{border-color:#c4dced;background:linear-gradient(#fff,#d9edfb);box-shadow:0 0 2px #fff inset}
+.program-icon{font-size:24px;width:30px;text-align:center}
+.all-programs{background:transparent;border:0;border-top:1px solid #d6e3ef;padding:10px 4px 4px;text-align:left;color:#243f55;font:12px "Segoe UI",sans-serif;cursor:pointer}
+.all-programs span{float:right;color:#66849c}
+.start-search{height:29px;border:1px solid #a8bfd0;border-radius:3px;display:flex;align-items:center;margin-top:8px;background:white;padding-right:7px}
+.start-search input{width:100%;min-width:0;border:0;outline:0;padding:5px 7px;background:transparent;font:12px "Segoe UI",sans-serif}
+.start-search span{font-size:13px}
+.start-right{padding:38px 5px 8px;background:linear-gradient(100deg,#d9e8f5aa,#a8c7e6aa);min-width:0}
+.place-item{display:flex;align-items:center;gap:9px;width:100%;padding:8px 6px;border:1px solid transparent;border-radius:3px;background:transparent;text-align:left;color:#183b5a;font:12px "Segoe UI",sans-serif;font-weight:600;cursor:pointer}
+.place-item span{width:23px;font-size:19px;text-align:center}
+.place-item:hover{border-color:#aacde8;background:linear-gradient(#fff9,#9fc9eaaa)}
+.place-separator{border-top:1px solid #9fb9cf;border-bottom:1px solid #ffffffaa;margin:6px 4px}
+.start-footer{height:39px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 7px;color:#45657f;font-size:11px;background:linear-gradient(#e1edf7,#b8d1e6);border-top:1px solid #9db9d0}
+.shutdown{border:1px solid #7896ae;border-radius:3px;padding:7px 12px;color:white;font:bold 12px "Segoe UI",sans-serif;background:linear-gradient(#8ba9c4,#426889);box-shadow:inset 0 1px #ffffff88;cursor:pointer}
+.shutdown:hover{background:linear-gradient(#a7c7e1,#537fa3)}
+/* Explorador */
+.explorer{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;color:#23394d;font:12px "Segoe UI",sans-serif}
+.explorer-nav{display:flex;align-items:center;gap:5px;padding:7px;height:43px;background:linear-gradient(#f8fcff,#e5f0f8);border-bottom:1px solid #c5d7e4}
+.explorer-nav>button{height:26px;min-width:27px;border:1px solid #b7cbd9;border-radius:3px;background:linear-gradient(#fff,#dfebf4);color:#385b76;cursor:pointer}
+.address{display:flex;align-items:center;gap:7px;height:27px;min-width:0;flex:1;border:1px solid #a9bfce;border-radius:2px;background:#fff;padding:0 8px;box-shadow:inset 0 1px 2px #ddd}
+.address span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.address-arrow{margin-left:auto;color:#66849a}
+.explorer-search{width:clamp(85px,23%,180px);height:27px;border:1px solid #a9bfce;border-radius:2px;padding:4px 7px;min-width:0;font:12px "Segoe UI",sans-serif}
+.explorer-tools{height:34px;display:flex;align-items:center;gap:14px;padding:0 12px;background:linear-gradient(#fff,#f1f6fa);border-bottom:1px solid #d5e0e8}
+.explorer-tools button{border:0;background:transparent;color:#345773;font:12px "Segoe UI",sans-serif;cursor:pointer}
+.tools-spacer{flex:1}
+.explorer-main{display:flex;flex:1;min-height:0}
+.explorer-side{width:155px;flex:none;overflow:auto;padding:9px 5px;background:linear-gradient(90deg,#f4f9fd,#eaf3f9);border-right:1px solid #d2e0ea}
+.side-heading{font-weight:bold;color:#47769b;padding:7px 5px 4px}
+.side-item{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:2px;background:transparent;padding:6px 4px 6px 10px;color:#35536c;font:12px "Segoe UI",sans-serif;cursor:pointer}
+.side-item:hover{border-color:#c1d9eb;background:linear-gradient(#fff,#d8ecfa)}
+.explorer-files{flex:1;min-width:0;overflow:auto;padding:12px}
+.explorer-files .filegrid{grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:4px}
+.explorer-files .fileitem{font-size:12px;padding:10px 3px}
+.explorer-files .fileitem b{font-size:32px}
+.explorer-files .fileitem small{display:block;color:#8195a5;font-size:10px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.explorer-empty{padding:28px;color:#71889b;text-align:center;font-size:13px}
+.meter{height:8px;margin-top:8px;background:#d7e4ed;border-radius:5px;overflow:hidden;border:1px solid #bfd1de}
+.meter>span{display:block;height:100%;background:linear-gradient(90deg,#48a9df,#2076b5);transition:width .35s}
+.explorer-note{margin:12px 4px;color:#8498a8;font-size:11px}
+.explorer-status{height:23px;flex:none;border-top:1px solid #d5e0e8;padding:4px 9px;background:#f5f8fb;color:#657d91;font-size:11px}
+@media(max-width:520px){.startmenu{width:calc(100vw - 10px)}.start-inner{grid-template-columns:1fr 1fr}.start-right{padding-top:38px}.explorer-side{width:115px}.explorer-nav{gap:3px;padding:4px}.explorer-search{width:95px}}
+
+</style>
+</head>
+<body>
+<div class="desktop" id="desktop">
+ <div class="logo">MKS<small>DESKTOP</small></div>
+ <div class="shortcuts">
+  <div class="shortcut" tabindex="0" data-open="files"><span class="ico">📁</span><span>Archivos</span></div>
+  <div class="shortcut" tabindex="0" data-open="system"><span class="ico">🖥️</span><span>Equipo</span></div>
+  <div class="shortcut" tabindex="0" data-open="terminal"><span class="ico">⌨️</span><span>Terminal</span></div>
+  <div class="shortcut" tabindex="0" data-open="about"><span class="ico">ℹ️</span><span>Acerca de MKS</span></div>
+ </div>
+
+ <section class="window" id="welcome" data-title="Bienvenido a MKS Desktop" style="z-index:20">
+  <div class="titlebar"><span class="wicon">🪟</span><span class="wtitle">Bienvenido a MKS Desktop</span><div class="wcontrols"><button class="wbtn" data-action="min">━</button><button class="wbtn" data-action="max">□</button><button class="wbtn close" data-action="close">✕</button></div></div>
+  <div class="wcontent welcome">
+   <div class="big">🪟</div><h2>Bienvenido a MKS Desktop</h2>
+   <p>Un escritorio web ligero para tu servidor. Inspirado en la experiencia clásica de Windows Aero, diseñado para funcionar desde el navegador.</p>
+   <button class="action" data-open="files">Explorar el escritorio</button>
+   <label style="display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px;font-size:12px;color:#60788c;cursor:pointer">
+    <input type="checkbox" id="welcomeNeverShow"> No mostrar de nuevo
+   </label>
+  </div><div class="status">MKS Desktop · Sesión local</div><div class="resize"></div>
+ </section>
+</div>
+
+<div class="startmenu" id="startmenu">
+ <div class="menuhead"><div class="avatar">🪟</div><div><strong>MKS Desktop</strong><small>Escritorio web</small></div></div>
+ <div class="menulist">
+  <button class="menuitem" data-open="files"><span class="mi">📁</span><span>Explorador de archivos<small>Archivos reales del servidor</small></span></button>
+  <button class="menuitem" data-open="system"><span class="mi">🖥️</span><span>Equipo<small>Información del escritorio</small></span></button>
+  <button class="menuitem" data-open="terminal"><span class="mi">⌨️</span><span>Terminal<small>Interfaz de demostración</small></span></button>
+  <button class="menuitem" data-open="monitor"><span class="mi">📊</span><span>Monitor del sistema<small>Memoria real del servidor</small></span></button>
+  <button class="menuitem" data-open="about"><span class="mi">ℹ️</span><span>Acerca de MKS Desktop</span></button>
+ </div>
+ <div class="menubottom"><span>Sesión MKS</span><button class="power" id="closeMenu">Cerrar menú</button></div>
+</div>
+
+<div class="taskbar">
+ <button class="start" id="startBtn" title="Inicio"><span class="start-orb">⊞</span></button>
+ <div class="taskapps" id="taskapps"></div>
+ <div class="tray"><span>🔊</span><span>🌐</span><div class="clock"><div id="time">--:--</div><div id="date">--/--/----</div></div></div>
+</div>
+
+<script>
+const specs={
+ files:{title:"Explorador de archivos",icon:"📁",toolbar:"",body:`<div class="explorer">
+ <div class="explorer-nav"><button title="Atrás" data-explorer="back">◀</button><button title="Adelante" data-explorer="forward">▶</button><button title="Subir" data-explorer="up">↑</button>
+ <div class="address"><span>📁</span><span id="explorerPath">Escritorio</span><span class="address-arrow">▾</span></div>
+ <input class="explorer-search" id="explorerSearch" placeholder="Buscar en Escritorio">
+ </div>
+ <div class="explorer-tools"><button>Organizar ▾</button><button>Vistas ▾</button><span class="tools-spacer"></span><button title="Ayuda">?</button></div>
+ <div class="explorer-main">
+  <aside class="explorer-side">
+   <div class="side-heading">Favoritos</div>
+   <button class="side-item" data-folder="Escritorio">⭐ Escritorio</button>
+   <button class="side-item" data-folder="Descargas">⬇ Descargas</button>
+   <div class="side-heading">Bibliotecas</div>
+   <button class="side-item" data-folder="Documentos">📄 Documentos</button>
+   <button class="side-item" data-folder="Imágenes">🖼 Imágenes</button>
+   <button class="side-item" data-folder="Música">🎵 Música</button>
+   <button class="side-item" data-folder="Vídeos">🎬 Vídeos</button>
+   <div class="side-heading">Equipo</div>
+   <button class="side-item" data-folder="Disco local">💽 Disco local</button>
+   <button class="side-item" data-folder="Red">🌐 Red</button>
+  </aside>
+  <div class="explorer-files" id="explorerFiles">
+   <div class="filegrid">
+    <div class="fileitem"><b>📁</b>Documentos</div>
+    <div class="fileitem"><b>🖼️</b>Imágenes</div>
+    <div class="fileitem"><b>⬇️</b>Descargas</div>
+    <div class="fileitem"><b>💽</b>Disco local</div>
+   </div>
+   <div class="explorer-note">Cargando archivos del servidor…</div>
+  </div>
+ </div>
+ <div class="explorer-status" id="explorerStatus">Conectando con el servidor…</div>
+</div>`},
+ system:{title:"Equipo",icon:"🖥️",toolbar:"Equipo　 Organizar",body:`<div class="stats"><div class="stat"><strong id="systemOs">Linux</strong><small>Sistema del servidor</small></div><div class="stat"><strong id="systemWeb">8765</strong><small>Puerto de MKS Desktop</small></div><div class="stat"><strong id="systemMemory">—</strong><small>Memoria total</small></div><div class="stat"><strong id="systemDisk">—</strong><small>Disco disponible</small></div><div class="stat"><strong id="systemApi">Conectando</strong><small>Estado de la API</small></div></div><p id="systemStatus" style="color:#71889b;font-size:12px;margin-top:18px">Consultando datos reales del VPS…</p>`},
+ terminal:{title:"Terminal",icon:"⌨️",toolbar:"Sesión de demostración",body:`<div class="terminal"><span>mks@desktop</span>:~$ bienvenida<br><br>MKS Desktop Terminal<br>Esta es una vista de demostración.<br>La ejecución real de comandos todavía no está habilitada.<br><br><span>mks@desktop</span>:~$ <span style="animation:blink 1s infinite">▌</span></div>`},
+ monitor:{title:"Monitor del sistema",icon:"📊",toolbar:"Rendimiento en tiempo real",body:`<div class="stats"><div class="stat"><strong id="monitorTotal">—</strong><small>Memoria total</small></div><div class="stat"><strong id="monitorAvailable">—</strong><small>Memoria disponible</small></div><div class="stat"><strong id="monitorUsed">—</strong><small>Memoria en uso</small></div><div class="stat"><strong id="monitorPercent">—</strong><small>Porcentaje utilizado</small></div></div><div class="meter"><span id="monitorMeter" style="width:0"></span></div><p id="monitorStatus" style="color:#71889b;font-size:12px;margin-top:18px">Consultando /proc/meminfo a través de la API…</p>`},
+ about:{title:"Acerca de MKS Desktop",icon:"🪟",toolbar:"Información",body:`<div style="text-align:center;padding:20px"><div style="font-size:55px">🪟</div><h2 style="font-weight:400;color:#245b83">MKS Desktop</h2><p>Escritorio web ligero</p><p style="font-size:12px;color:#71889b">Interfaz inspirada en Windows 7 Aero.<br>Versión de prototipo visual.</p></div>`}
+};
+const desktop=document.getElementById("desktop"),taskapps=document.getElementById("taskapps"),startmenu=document.getElementById("startmenu");
+let z=30,seq=0;
+const windows={};
+function focus(w){z++;w.style.zIndex=z;document.querySelectorAll(".taskapp").forEach(b=>b.classList.toggle("active",b.dataset.win===w.id));}
+function openApp(key){
+ startmenu.classList.remove("open");
+ if(key==="welcome")key="about";
+ let w=windows[key];
+ if(w){w.classList.remove("hidden");focus(w);return}
+ const s=specs[key];if(!s)return;
+ w=document.createElement("section");w.className="window";w.id="win-"+key;w.dataset.title=s.title;
+ w.style.left=(Math.max(10,Math.min(innerWidth-340,100+seq*24)))+"px";
+ w.style.top=(Math.max(12,Math.min(innerHeight-260,65+seq*20)))+"px";seq++;
+ w.innerHTML=`<div class="titlebar"><span class="wicon">${s.icon}</span><span class="wtitle">${s.title}</span><div class="wcontrols"><button class="wbtn" data-action="min" title="Minimizar" aria-label="Minimizar">━</button><button class="wbtn" data-action="max" title="Maximizar" aria-label="Maximizar">□</button><button class="wbtn close" data-action="close" title="Cerrar" aria-label="Cerrar">✕</button></div></div><div class="toolbar">${s.toolbar}</div><div class="wcontent">${s.body}</div><div class="status">MKS Desktop</div><div class="resize"></div>`;
+ desktop.appendChild(w);windows[key]=w;
+ const b=document.createElement("button");b.className="taskapp";b.dataset.win=w.id;b.innerHTML=`<span class="ti">${s.icon}</span><span class="tn">${s.title}</span>`;taskapps.appendChild(b);
+ b.onclick=()=>{if(w.classList.contains("hidden")){w.classList.remove("hidden");focus(w)}else if(w.style.zIndex==z){w.classList.add("hidden");b.classList.remove("active")}else focus(w)};
+ w.addEventListener("pointerdown",()=>focus(w));
+ makeDraggable(w);makeResizable(w);focus(w);initApp(key,w);
+}
+function makeDraggable(w){
+ const bar=w.querySelector(".titlebar");let drag=null;
+ bar.addEventListener("pointerdown",e=>{
+  if(e.target.closest("button")||w.classList.contains("maximized"))return;
+  focus(w);drag={x:e.clientX-w.offsetLeft,y:e.clientY-w.offsetTop};
+  bar.setPointerCapture(e.pointerId);
+ });
+ bar.addEventListener("pointermove",e=>{if(!drag)return;w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,e.clientX-drag.x))+"px";w.style.top=Math.max(0,Math.min(innerHeight-40-w.offsetHeight,e.clientY-drag.y))+"px"});
+ bar.addEventListener("pointerup",()=>drag=null);
+ bar.addEventListener("dblclick",e=>{if(!e.target.closest("button"))toggleMax(w)});
+}
+function makeResizable(w){
+ const h=w.querySelector(".resize");let start=null;
+ h.addEventListener("pointerdown",e=>{if(w.classList.contains("maximized"))return;start={x:e.clientX,y:e.clientY,width:w.offsetWidth,height:w.offsetHeight};h.setPointerCapture(e.pointerId);e.stopPropagation()});
+ h.addEventListener("pointermove",e=>{if(!start)return;w.style.width=Math.max(280,start.width+e.clientX-start.x)+"px";w.style.height=Math.max(180,start.height+e.clientY-start.y)+"px"});
+ h.addEventListener("pointerup",()=>start=null);
+}
+function toggleMax(w){
+ if(!w || !w.isConnected)return;
+ if(!w.classList.contains("maximized")){
+  w.dataset.normalGeometry=JSON.stringify({
+   left:w.style.left,top:w.style.top,width:w.style.width,height:w.style.height
+  });
+  w.classList.add("maximized");
+ }else{
+  w.classList.remove("maximized");
+  try{
+   const g=JSON.parse(w.dataset.normalGeometry||"{}");
+   for(const k of ["left","top","width","height"]){
+    if(g[k])w.style[k]=g[k];
+    else w.style[k]="";
+   }
+  }catch(e){}
+ }
+ const b=w.querySelector('[data-action="max"]');
+ if(b){
+  b.textContent=w.classList.contains("maximized")?"❐":"□";
+  b.title=w.classList.contains("maximized")?"Restaurar":"Maximizar";
+  b.setAttribute("aria-label",b.title);
+ }
+}
+document.addEventListener("click",e=>{
+ const open=e.target.closest("[data-open]");
+ if(open){
+  const welcome=document.getElementById("welcome");
+  if(welcome && open.closest("#welcome")){
+   try{localStorage.setItem("mksWelcomeSeen","1")}catch(e){}
+   welcome.classList.add("hidden");
+  }
+  openApp(open.dataset.open);
+  return;
+ }
+ const act=e.target.closest("[data-action]");
+ if(!act)return;
+ const w=act.closest(".window");
+ if(act.dataset.action==="min"){w.classList.add("hidden");document.querySelectorAll(".taskapp").forEach(b=>{if(b.dataset.win===w.id)b.classList.remove("active")})}
+ if(act.dataset.action==="max")toggleMax(w);
+ if(act.dataset.action==="close"){
+  if(w.id==="welcome"){
+   try{localStorage.setItem("mksWelcomeSeen","1")}catch(e){}
+  }
+  w.remove();delete windows[Object.keys(windows).find(k=>"win-"+k===w.id)];
+  document.querySelectorAll(".taskapp").forEach(b=>{if(b.dataset.win===w.id)b.remove()});
+ }
+});
+document.querySelectorAll(".shortcut").forEach(s=>s.addEventListener("keydown",e=>{if(e.key==="Enter")openApp(s.dataset.open)}));
+document.getElementById("startBtn").onclick=()=>startmenu.classList.toggle("open");
+document.getElementById("closeMenu").onclick=()=>startmenu.classList.remove("open");
+document.addEventListener("pointerdown",e=>{if(!startmenu.contains(e.target)&&!e.target.closest("#startBtn")&&!e.target.closest("[data-open]"))startmenu.classList.remove("open")});
+function tick(){const d=new Date();document.getElementById("time").textContent=d.toLocaleTimeString("es-CR",{hour:"2-digit",minute:"2-digit"});document.getElementById("date").textContent=d.toLocaleDateString("es-CR",{day:"2-digit",month:"2-digit",year:"numeric"})}
+
+const startSearch=document.getElementById("startSearch");
+if(startSearch){
+ startSearch.addEventListener("input",()=>{
+  const q=startSearch.value.trim().toLocaleLowerCase("es");
+  document.querySelectorAll(".program-item").forEach(b=>{
+   b.style.display=b.textContent.toLocaleLowerCase("es").includes(q)?"flex":"none";
+  });
+ });
+}
+const allPrograms=document.getElementById("allPrograms");
+if(allPrograms)allPrograms.onclick=()=>{
+ document.querySelectorAll(".program-item").forEach(b=>b.style.display="flex");
+ if(startSearch){startSearch.value="";startSearch.focus();}
+};
+const explorer={path:"Escritorio",history:["Escritorio"],index:0,entries:[],query:"",request:0,loaded:false};
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function formatBytes(value){const n=Number(value)||0;if(n<1024)return n+" B";const units=["KB","MB","GB","TB"];let v=n,u=-1;do{v/=1024;u++}while(v>=1024&&u<units.length-1);return v.toFixed(v>=100?0:v>=10?1:2)+" "+units[u]}
+function fileIcon(name,isDir){if(isDir)return "📁";const ext=name.split(".").pop().toLowerCase();if(["png","jpg","jpeg","gif","webp","svg"].includes(ext))return "🖼️";if(["mp3","wav","ogg","flac","m4a"].includes(ext))return "🎵";if(["mp4","mkv","webm","avi","mov"].includes(ext))return "🎬";if(["zip","tar","gz","7z","rar"].includes(ext))return "🗜️";return "📄"}
+async function fetchJson(url){const response=await fetch(url,{cache:"no-store"});const data=await response.json().catch(()=>({error:"Respuesta inválida de la API"}));if(!response.ok)throw new Error(data.error||("HTTP "+response.status));return data}
+function initApp(key,w){
+ if(key==="files")loadExplorer(explorer.path,{push:false});
+ if(key==="monitor")loadMonitor(w);
+ if(key==="system")loadSystem(w);
+}
+function currentExplorerWindow(){return document.getElementById("win-files")}
+function updateExplorerChrome(w){
+ if(!w)return;
+ const label=w.querySelector("#explorerPath");if(label)label.textContent=explorer.path||"MKS Files";
+ const search=w.querySelector("#explorerSearch");if(search)search.placeholder="Buscar en "+(explorer.path||"MKS Files");
+ const back=w.querySelector('[data-explorer="back"]');if(back)back.disabled=explorer.index<=0;
+ const forward=w.querySelector('[data-explorer="forward"]');if(forward)forward.disabled=explorer.index>=explorer.history.length-1;
+ const up=w.querySelector('[data-explorer="up"]');if(up)up.disabled=!explorer.path;
+}
+async function loadExplorer(path,{push=true}={}){
+ const w=currentExplorerWindow();if(!w)return;
+ if(push&&path!==explorer.path){
+  explorer.history=explorer.history.slice(0,explorer.index+1);
+  explorer.history.push(path);explorer.index=explorer.history.length-1;
+ }
+ explorer.path=path;explorer.query="";explorer.loaded=false;
+ const search=w.querySelector("#explorerSearch");if(search)search.value="";
+ const status=w.querySelector("#explorerStatus");if(status)status.textContent="Cargando carpeta del servidor…";
+ const area=w.querySelector("#explorerFiles");if(area)area.innerHTML='<div class="explorer-empty">Cargando archivos…</div>';
+ updateExplorerChrome(w);
+ const ticket=++explorer.request;
+ try{
+  const data=await fetchJson("/api/files?path="+encodeURIComponent(path));
+  if(ticket!==explorer.request)return;
+  explorer.entries=Array.isArray(data.files)?data.files:[];explorer.loaded=true;renderExplorer();
+ }catch(error){
+  if(ticket!==explorer.request)return;
+  explorer.entries=[];explorer.loaded=false;
+  if(area)area.innerHTML='<div class="explorer-empty">⚠️ '+escapeHtml(error.message)+'<br><br><button class="action" data-explorer="retry">Reintentar</button></div>';
+  if(status)status.textContent="No se pudo leer la carpeta";
+ }
+ updateExplorerChrome(w);
+}
+function renderExplorer(){
+ const w=currentExplorerWindow();if(!w)return;
+ const area=w.querySelector("#explorerFiles"),status=w.querySelector("#explorerStatus");if(!area||!status)return;
+ const q=explorer.query.trim().toLocaleLowerCase("es");
+ const entries=explorer.entries.filter(entry=>String(entry.name).toLocaleLowerCase("es").includes(q));
+ if(!entries.length){
+  area.innerHTML='<div class="explorer-empty">'+(q?"No hay coincidencias para «"+escapeHtml(q)+"»":"Esta carpeta está vacía")+'</div>';
+ }else{
+  area.innerHTML='<div class="filegrid">'+entries.map(entry=>{
+   const isDir=!!entry.is_dir,name=String(entry.name);
+   const attr=isDir?'data-explore-path="'+escapeHtml(explorer.path?explorer.path+"/"+name:name)+'"':'data-file-name="'+escapeHtml(name)+'" data-size="'+(Number(entry.size)||0)+'"';
+   return '<div class="fileitem" '+attr+' title="'+escapeHtml(name)+'"><b>'+fileIcon(name,isDir)+'</b><span class="file-label">'+escapeHtml(name)+'</span><small>'+(isDir?"Carpeta":formatBytes(entry.size))+'</small></div>';
+  }).join("")+'</div>';
+ }
+ status.textContent=entries.length+(entries.length===1?" elemento":" elementos")+(q?" · filtro: "+q:"")+" · Servidor real";
+ updateExplorerChrome(w);
+}
+function navigateExplorer(path){loadExplorer(path,{push:true})}
+async function showDisk(){
+ const w=currentExplorerWindow();if(!w)return;
+ const area=w.querySelector("#explorerFiles"),status=w.querySelector("#explorerStatus"),label=w.querySelector("#explorerPath");
+ if(label)label.textContent="Disco local";if(status)status.textContent="Consultando almacenamiento…";
+ try{
+  const d=await fetchJson("/api/system/disk");
+  if(area)area.innerHTML='<div class="stats"><div class="stat"><strong>'+formatBytes(d.total_kb*1024)+'</strong><small>Espacio total en '+escapeHtml(d.mount)+'</small></div><div class="stat"><strong>'+formatBytes(d.used_kb*1024)+'</strong><small>Espacio utilizado</small></div><div class="stat"><strong>'+formatBytes(d.available_kb*1024)+'</strong><small>Espacio disponible</small></div><div class="stat"><strong>'+escapeHtml(d.use_percent)+'</strong><small>Porcentaje utilizado</small></div></div><p class="explorer-note">Datos reales obtenidos con df en el VPS.</p>';
+  if(status)status.textContent="Almacenamiento real del servidor";
+ }catch(error){if(area)area.innerHTML='<div class="explorer-empty">⚠️ '+escapeHtml(error.message)+'</div>';if(status)status.textContent="Error al consultar el disco"}
+}
+function showNetwork(){
+ const w=currentExplorerWindow();if(!w)return;
+ const area=w.querySelector("#explorerFiles"),status=w.querySelector("#explorerStatus"),label=w.querySelector("#explorerPath");
+ if(label)label.textContent="Red";
+ if(area)area.innerHTML='<div class="explorer-empty">🌐<br><br>El descubrimiento de equipos de la red local se implementará en una fase posterior.<br>No se ejecutan escaneos desde el navegador.</div>';
+ if(status)status.textContent="Vista de red · sin escaneo activo";
+}
+async function loadMonitor(w){
+ try{
+  const d=await fetchJson("/api/system/memory"),total=d.total_kb*1024,available=d.available_kb*1024,used=Math.max(0,total-available),percent=total?Math.round(used/total*100):0;
+  const set=(id,value)=>{const el=w.querySelector(id);if(el)el.textContent=value};
+  set("#monitorTotal",formatBytes(total));set("#monitorAvailable",formatBytes(available));set("#monitorUsed",formatBytes(used));set("#monitorPercent",percent+"%");
+  const meter=w.querySelector("#monitorMeter");if(meter)meter.style.width=percent+"%";
+  const status=w.querySelector("#monitorStatus");if(status)status.textContent="Datos reales de /proc/meminfo · Actualizado "+new Date().toLocaleTimeString("es-CR");
+ }catch(error){const status=w.querySelector("#monitorStatus");if(status)status.textContent="No se pudo consultar la memoria: "+error.message}
+}
+async function loadSystem(w){
+ try{
+  const [health,memory,disk]=await Promise.all([fetchJson("/api/health"),fetchJson("/api/system/memory"),fetchJson("/api/system/disk")]);
+  const set=(id,value)=>{const el=w.querySelector(id);if(el)el.textContent=value};
+  set("#systemOs","Linux");set("#systemWeb",location.port||"8765");set("#systemMemory",formatBytes(memory.total_kb*1024));set("#systemDisk",formatBytes(disk.available_kb*1024));set("#systemApi",health.status==="ok"?"Activa":"Error");
+  const status=w.querySelector("#systemStatus");if(status)status.textContent="Datos reales del VPS · API "+health.service+" · Almacenamiento "+disk.mount;
+ }catch(error){const status=w.querySelector("#systemStatus");if(status)status.textContent="No se pudieron consultar todos los datos: "+error.message}
+}
+setInterval(()=>{const w=windows.monitor;if(w&&!w.classList.contains("hidden"))loadMonitor(w)},15000);
+document.addEventListener("click",e=>{
+ const folder=e.target.closest("[data-folder]");
+ if(folder){const path=folder.dataset.folder;if(path==="Disco local")showDisk();else if(path==="Red")showNetwork();else navigateExplorer(path);return}
+ const target=e.target.closest("[data-explore-path]");
+ if(target){navigateExplorer(target.dataset.explorePath);return}
+ const action=e.target.closest("[data-explorer]");
+ if(action){
+  const kind=action.dataset.explorer;
+  if(kind==="back"&&explorer.index>0){explorer.index--;loadExplorer(explorer.history[explorer.index],{push:false})}
+  if(kind==="forward"&&explorer.index<explorer.history.length-1){explorer.index++;loadExplorer(explorer.history[explorer.index],{push:false})}
+  if(kind==="up"&&explorer.path)navigateExplorer(explorer.path.split("/").slice(0,-1).join("/"));
+  if(kind==="retry")loadExplorer(explorer.path,{push:false});
+  return;
+ }
+ const file=e.target.closest("[data-file-name]");
+ if(file){const w=file.closest(".window"),status=w&&w.querySelector("#explorerStatus");if(status)status.textContent=file.dataset.fileName+" · "+formatBytes(file.dataset.size)}
+});
+document.addEventListener("input",e=>{
+ if(e.target.id==="explorerSearch"){explorer.query=e.target.value;renderExplorer()}
+});
+
+const welcomeWindow=document.getElementById("welcome");
+const welcomeCheckbox=document.getElementById("welcomeNeverShow");
+try{
+ if(localStorage.getItem("mksWelcomeSeen")==="1" ||
+    localStorage.getItem("mksNeverShowWelcome")==="1"){
+  if(welcomeWindow)welcomeWindow.classList.add("hidden");
+  if(welcomeCheckbox)welcomeCheckbox.checked=localStorage.getItem("mksNeverShowWelcome")==="1";
+ }
+}catch(e){}
+if(welcomeCheckbox){
+ welcomeCheckbox.addEventListener("change",()=>{
+  try{
+   if(welcomeCheckbox.checked){
+    localStorage.setItem("mksNeverShowWelcome","1");
+    localStorage.setItem("mksWelcomeSeen","1");
+   }else{
+    localStorage.removeItem("mksNeverShowWelcome");
+   }
+  }catch(e){}
+ });
+}
+tick();setInterval(tick,15000);
+</script>
+</body>
+</html>
