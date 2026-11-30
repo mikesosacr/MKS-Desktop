@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 82" width="82" height="82">
+<defs>
+ <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+  <stop offset=".22" stop-color="#c9f0ff" stop-opacity=".82"/>
+  <stop offset=".48" stop-color="#65b9ed"/>
+  <stop offset="1" stop-color="#1766a5"/>
+ </linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2=".15" y2="1">
+  <stop stop-color="#9be5ff"/>
+  <stop offset=".35" stop-color="#43a9e9"/>
+  <stop offset="1" stop-color="#14538f"/>
+ </linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="0" y2="1">
+  <stop stop-color="#c6ffd4"/>
+  <stop offset=".35" stop-color="#45ce78"/>
+  <stop offset="1" stop-color="#08783a"/>
+ </linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+  <stop stop-color="#ffffff"/>
+  <stop offset=".45" stop-color="#c9dce8"/>
+  <stop offset="1" stop-color="#718fa5"/>
+ </linearGradient>
+ <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+  <stop stop-color="#ffffff"/>
+  <stop offset="1" stop-color="#cfe7f5"/>
+ </linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+  <stop stop-color="#fff5a8"/>
+  <stop offset=".45" stop-color="#ffcb42"/>
+  <stop offset="1" stop-color="#d87912"/>
+ </linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="2.2"/>
+  <feOffset dy="3"/>
+  <feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer>
+  <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+ </filter>
+ <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+  <stop stop-color="#ffffff" stop-opacity=".92"/>
+  <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+ </linearGradient>
+</defs>
+
+<g filter="url(#shadow)">
+ <path d="M41 10 L67 20 V39 Q64 57 41 71 Q18 57 15 39 V20Z"
+ fill="url(#blue)" stroke="#175a91" stroke-width="1.5"/>
+ <path d="M41 16 L61 24 V39 Q58 52 41 63 Q24 52 21 39 V24Z"
+ fill="url(#glass)" stroke="#fff" stroke-width="1.5"/>
+ <path d="M29 39 L37 47 L53 30" fill="none" stroke="#08783a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M25 26 Q41 18 57 26" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>
+</g></svg>

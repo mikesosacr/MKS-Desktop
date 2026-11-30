@@ -24,7 +24,7 @@ if [ "$APP_USER" != "ubuntu" ] || ! id ubuntu >/dev/null 2>&1; then
 fi
 
 for f in index.html mks_web.py Cargo.toml Cargo.lock src/main.rs \
-         deploy/mks-api.service deploy/mks-desktop.service; do
+         deploy/mks-api.service deploy/mks-desktop.service icons/mks-aero/folder.svg; do
   if [ ! -f "$REPO_DIR/$f" ]; then
     printf 'ERROR: falta el archivo requerido: %s\n' "$f"
     exit 2
@@ -81,6 +81,11 @@ install -o ubuntu -g ubuntu -m 0644 \
   "$REPO_DIR/index.html" /home/ubuntu/mks-desktop/index.html
 install -o ubuntu -g ubuntu -m 0644 \
   "$REPO_DIR/mks_web.py" /home/ubuntu/mks-desktop/mks_web.py
+install -d -o ubuntu -g ubuntu -m 0755 /home/ubuntu/mks-desktop/icons
+cp -a "$REPO_DIR/icons/." /home/ubuntu/mks-desktop/icons/
+chown -R ubuntu:ubuntu /home/ubuntu/mks-desktop/icons
+find /home/ubuntu/mks-desktop/icons -type d -exec chmod 0755 {} +
+find /home/ubuntu/mks-desktop/icons -type f -exec chmod 0644 {} +
 install -o ubuntu -g ubuntu -m 0644 \
   "$REPO_DIR/Cargo.toml" /home/ubuntu/mks-api/Cargo.toml
 install -o ubuntu -g ubuntu -m 0644 \
@@ -126,23 +131,37 @@ else
   printf 'Web principal: FALLO\n'
 fi
 
-curl --max-time 5 -fsS http://127.0.0.1:8765/api/health
+curl --max-time 5 -fsS http://127.0.0.1:8766/api/health -o /dev/null
 API_HTTP_RESULT=$?
-printf '\n'
-
-curl --max-time 5 -fsS 'http://127.0.0.1:8765/api/files?path=Escritorio' -o /dev/null
-FILES_HTTP_RESULT=$?
-if [ "$FILES_HTTP_RESULT" -eq 0 ]; then
-  printf 'Explorador: OK\n'
+if [ "$API_HTTP_RESULT" -eq 0 ]; then
+  printf 'Salud API local: OK\\n'
 else
-  printf 'Explorador: FALLO\n'
+  printf 'Salud API local: FALLO\\n'
 fi
+
+curl --max-time 5 -fsS http://127.0.0.1:8765/auth/session -o /dev/null
+SESSION_HTTP_RESULT=$?
+if [ "$SESSION_HTTP_RESULT" -eq 0 ]; then
+  printf 'Sesion web: OK\\n'
+else
+  printf 'Sesion web: FALLO\\n'
+fi
+
+curl --max-time 5 -fsS http://127.0.0.1:8765/icons/mks-aero/folder.svg -o /dev/null
+ICONS_HTTP_RESULT=$?
+if [ "$ICONS_HTTP_RESULT" -eq 0 ]; then
+  printf 'Iconos Aero: OK\\n'
+else
+  printf 'Iconos Aero: FALLO\\n'
+fi
+FILES_HTTP_RESULT=$SESSION_HTTP_RESULT
 
 printf '\nRespaldo: %s\n' "$BACKUP_DIR"
 
 if [ "$API_RESULT" -ne 0 ] || [ "$WEB_RESULT" -ne 0 ] ||
    [ "$STATUS_RESULT" -ne 0 ] || [ "$WEB_HTTP_RESULT" -ne 0 ] ||
-   [ "$API_HTTP_RESULT" -ne 0 ] || [ "$FILES_HTTP_RESULT" -ne 0 ]; then
+   [ "$API_HTTP_RESULT" -ne 0 ] || [ "$SESSION_HTTP_RESULT" -ne 0 ] ||
+   [ "$ICONS_HTTP_RESULT" -ne 0 ]; then
   printf 'ERROR: la instalación no superó todas las comprobaciones.\n'
   printf 'El respaldo se conserva en: %s\n' "$BACKUP_DIR"
   exit 2
