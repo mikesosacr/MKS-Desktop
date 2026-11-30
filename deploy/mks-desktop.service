@@ -1,0 +1,24 @@
+[Unit]
+Description=MKS Desktop Native Web Interface
+After=network.target mks-api.service
+Wants=mks-api.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/mks-desktop
+ExecStart=/usr/bin/python3 /home/ubuntu/mks-desktop/mks_web.py
+Environment=MKS_WEB_HOST=0.0.0.0
+Environment=MKS_WEB_PORT=8765
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+MemoryMax=64M
+CPUQuota=25%
+
+[Install]
+WantedBy=multi-user.target
