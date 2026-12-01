@@ -10,6 +10,7 @@
   const SECTION_KEY = 'mksSettingsSection';
   const DEFAULTS = {
     wallpaper: 'aero1',
+    theme: 'aero-light',
     effects: true,
     taskbarAutohide: false,
     clockSeconds: false,
@@ -60,6 +61,7 @@
     const root = document.documentElement;
     const body = document.body;
     root.dataset.mksWallpaper = settings.wallpaper;
+    root.dataset.mksTheme = settings.theme;
     body.classList.toggle('mks-no-effects', settings.effects === false);
     body.classList.toggle('mks-taskbar-auto', settings.taskbarAutohide === true);
     root.dataset.mksIcons = settings.iconSize;
@@ -209,6 +211,7 @@
   function toastSetting(name) {
     const labels = {
       wallpaper: 'Fondo del escritorio',
+      theme: 'Tema del escritorio',
       effects: 'Efectos visuales',
       taskbarAutohide: 'Barra de tareas',
       clockSeconds: 'Reloj',
