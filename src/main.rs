@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 use std::fs;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -38,6 +38,11 @@ fn decode_component(input: &str) -> Option<String> {
 }
 
 fn valid_relative(value: &str) -> Option<PathBuf> {
+    // Rust normaliza "." al construir Components; se rechaza de forma textual
+    // para mantener el contrato estricto de rutas de la API.
+    if value.split('/').any(|part| part == "." || part == "..") {
+        return None;
+    }
     let path = Path::new(value);
     let mut components = path.components();
     let first = match components.next()? {
@@ -205,7 +210,6 @@ fn list_files(url: &str) -> Response<std::io::Cursor<Vec<u8>>> {
     };
     let mut files = Vec::new();
     for entry in entries.flatten() {
-        let path = entry.path();
         let ft = match entry.file_type() { Ok(v) => v, Err(_) => continue };
         if ft.is_symlink() { continue; }
         let name = entry.file_name().to_string_lossy().into_owned();
@@ -381,5 +385,55 @@ fn main() {
             _ => reply(json!({"error":"Ruta no disponible"}), 404),
         };
         let _ = request.respond(response);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_only_approved_library_roots() {
+        assert!(valid_relative("Documentos").is_some());
+        assert!(valid_relative("Documentos/Informes").is_some());
+        assert!(valid_relative("Imágenes/2026").is_some());
+        assert!(valid_relative("etc").is_none());
+        assert!(valid_relative("../etc").is_none());
+        assert!(valid_relative("/etc").is_none());
+        assert!(valid_relative("Documentos/../../etc").is_none());
+    }
+
+    #[test]
+    fn rejects_hidden_components_and_parent_segments() {
+        assert!(valid_relative("Documentos/.oculto").is_none());
+        assert!(valid_relative("Documentos/..").is_none());
+        assert!(valid_relative("Documentos/./Informes").is_none());
+    }
+
+    #[test]
+    fn requested_path_rejects_encoded_traversal() {
+        assert!(requested_path("/api/files?path=Documentos/%2E%2E/%2E%2E/etc").is_none());
+        assert!(requested_path("/api/files?path=Documentos/Informes").is_some());
+    }
+
+    #[test]
+    fn validates_user_visible_names() {
+        assert!(valid_name("archivo.txt"));
+        assert!(valid_name("Informe 2026"));
+        assert!(!valid_name(""));
+        assert!(!valid_name("."));
+        assert!(!valid_name(".."));
+        assert!(!valid_name(".oculto"));
+        assert!(!valid_name("carpeta/hijo"));
+        assert!(!valid_name("carpeta\\hijo"));
+        assert!(!valid_name("archivo\n.txt"));
+        assert!(!valid_name(&"a".repeat(181)));
+    }
+
+    #[test]
+    fn decodes_percent_encoding_without_panicking() {
+        assert_eq!(decode_component("Documentos%20MKS").as_deref(), Some("Documentos MKS"));
+        assert!(decode_component("%ZZ").is_none());
+        assert!(decode_component("%A").is_none());
     }
 }

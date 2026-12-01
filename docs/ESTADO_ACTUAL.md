@@ -34,6 +34,17 @@
 | Recursos estáticos | operativa | Lista blanca: página, SVG MKS y tres recursos XTerm |
 | Pruebas Rust | operativa | 5 pruebas unitarias aprobadas, sin advertencias |
 
+## Unidades systemd: repositorio frente al VPS
+
+`deploy/mks-desktop.service` y `deploy/mks-api.service` son las **unidades base** sin secretos. El VPS las combina con drop-ins root-only que no se versionan:
+
+- `mks-desktop.service.d/10-private.conf` — red y aislamiento.
+- `mks-desktop.service.d/20-auth.conf` — credencial de login cargada por systemd (`LoadCredential`), nunca copiada al repositorio ni a los respaldos.
+- `mks-desktop.service.d/30-terminal-native.conf` — ajustes necesarios para la shell PTY real.
+- `mks-api.service.d/30-files.conf` — escritura limitada a `/home/ubuntu/mks-files`.
+
+La API Rust del repositorio (`src/main.rs`) está alineada con la que está desplegada en `/home/ubuntu/mks-api`, incluida la validación estricta de rutas y sus pruebas unitarias.
+
 ## Limitaciones y riesgos declarados
 
 1. **La Terminal es una shell Bash completa** para la sesión autenticada. Es una decisión de producto consciente; el servicio se ejecuta como `ubuntu`, sin root. El drop-in `30-terminal-native.conf` relaja `ProtectSystem`/`ProtectHome` respecto a la unidad base para permitir PTY.

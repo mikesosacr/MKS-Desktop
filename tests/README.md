@@ -2,7 +2,7 @@
 
 ## Requisitos
 
-- Node.js con `playwright-core` (ya incluido en `node_modules/` del proyecto).
+- Node.js y `playwright-core` 1.65.1. Ejecuta `npm install` en la raíz del repositorio: `node_modules/` no se versiona.
 - Un navegador Chromium/Brave. En Windows, el valor por defecto es Brave; se puede cambiar con `MKS_BROWSER_PATH`.
 - La contraseña de sesión solo como variable de entorno: `MKS_TEST_PASSWORD`.
 
