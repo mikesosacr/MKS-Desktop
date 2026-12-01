@@ -990,6 +990,11 @@
     }
   }
 
+  window.addEventListener("mks:explorer-navigate", (event) => {
+    if (typeof event.detail !== "string" || !event.detail) return;
+    navigate(event.detail);
+  });
+
   window.mksExplorer = {
     async open(root) {
       if (!root) return;
@@ -1011,6 +1016,7 @@
       }
     },
     refresh: () => (state.trashView ? openTrashView() : load(state.path, { push: false })),
+    navigateTo: (target) => navigate(target),
     openTrash: () => openTrashView(),
     refreshIfTrash: () => { if (state.trashView) openTrashView(); },
     state,

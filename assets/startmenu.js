@@ -1,0 +1,289 @@
+/* MKS_STARTMENU_SEARCH_V1
+ * Búsqueda real del menú Inicio: aplicaciones, lugares, archivos del servidor
+ * y ajustes del Panel de control, integrada con el backend /api/fs/search.
+ */
+(function () {
+  'use strict';
+
+  const $ = (selector, root) => (root || document).querySelector(selector);
+  const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
+
+  const APPS = [
+    { id: 'files', name: 'Explorador de archivos', icon: 'folder.svg', category: 'Archivos' },
+    { id: 'system', name: 'Equipo', icon: 'computer.svg', category: 'Sistema' },
+    { id: 'monitor', name: 'Monitor del sistema', icon: 'monitor.svg', category: 'Sistema' },
+    { id: 'terminal', name: 'Terminal Linux', icon: 'terminal.svg', category: 'Sistema' },
+    { id: 'network', name: 'Conexiones de red', icon: 'network.svg', category: 'Sistema' },
+    { id: 'audio', name: 'Volumen', icon: 'volume.svg', category: 'Sistema' },
+    { id: 'trash', name: 'Papelera de reciclaje', icon: 'trash.svg', category: 'Archivos' },
+    { id: 'settings', name: 'Panel de control', icon: 'settings.svg', category: 'Sistema' },
+    { id: 'about', name: 'Acerca de MKS Desktop', icon: 'security.svg', category: 'Sistema' },
+  ];
+
+  const BASE_PLACES = [
+    { label: 'Carpeta personal', path: '/home/ubuntu', icon: 'folder.svg' },
+    { label: 'Escritorio', path: '/home/ubuntu/Escritorio', icon: 'computer.svg' },
+    { label: 'Documentos', path: '/home/ubuntu/Documentos', icon: 'documents.svg' },
+    { label: 'Descargas', path: '/home/ubuntu/Descargas', icon: 'downloads.svg' },
+    { label: 'Imágenes', path: '/home/ubuntu/Imágenes', icon: 'images.svg' },
+    { label: 'Proyectos', path: '/home/ubuntu/mks-desktop', icon: 'settings.svg' },
+  ];
+  // Los lugares se validan contra el disco real: solo se ofrecen los que existen.
+  let PLACES = BASE_PLACES.filter((place) => place.path === '/home/ubuntu');
+  let placesLoaded = false;
+
+  async function loadPlaces() {
+    if (placesLoaded) return;
+    placesLoaded = true;
+    try {
+      const response = await fetch('/api/fs/list?path=' + encodeURIComponent('/home/ubuntu'), { cache: 'no-store', credentials: 'same-origin' });
+      const text = await response.text().catch(() => '');
+      if (!response.ok) return;
+      const data = JSON.parse(text || '{}');
+      const existing = new Set((data.entries || []).filter((entry) => entry.is_dir).map((entry) => entry.path));
+      PLACES = BASE_PLACES.filter((place) => place.path === '/home/ubuntu' || existing.has(place.path));
+    } catch (error) {
+      PLACES = BASE_PLACES.filter((place) => place.path === '/home/ubuntu');
+    }
+  }
+
+  const SETTINGS_ITEMS = [
+    { label: 'Fondo del escritorio', hint: 'Panel de control · Apariencia' },
+    { label: 'Efectos y animaciones', hint: 'Panel de control · Apariencia' },
+    { label: 'Barra de tareas', hint: 'Panel de control · Barra de tareas' },
+    { label: 'Reloj', hint: 'Panel de control · Barra de tareas' },
+    { label: 'Iconos del escritorio', hint: 'Panel de control · Apariencia' },
+    { label: 'Vista del Explorador', hint: 'Panel de control · Explorador' },
+    { label: 'Archivos ocultos', hint: 'Panel de control · Explorador' },
+    { label: 'Orden del Explorador', hint: 'Panel de control · Explorador' },
+  ];
+
+  const state = {
+    query: '',
+    results: [],
+    active: -1,
+    timer: null,
+    request: 0,
+  };
+
+  function escapeHtml(value) {
+    const amp = String.fromCharCode(38);
+    const lt = String.fromCharCode(60);
+    const gt = String.fromCharCode(62);
+    const quote = String.fromCharCode(34);
+    const apostrophe = String.fromCharCode(39);
+    const entities = {
+      '&': amp + 'amp;', '<': lt + 'lt;', '>': gt + 'gt;', '"': quote + 'quot;', "'": apostrophe + '#39;',
+    };
+    return String(value).replace(/[&<>"']/g, (character) => entities[character]);
+  }
+
+  function resultsBox() {
+    let box = $('#mksStartResults');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'mksStartResults';
+      box.className = 'mks-start-results';
+      box.setAttribute('role', 'listbox');
+      box.hidden = true;
+      const search = $('.start-search');
+      if (search && search.parentNode) search.parentNode.insertBefore(box, search.nextSibling);
+    }
+    return box;
+  }
+
+  function hideResults() {
+    state.results = [];
+    state.active = -1;
+    const box = $('#mksStartResults');
+    if (box) { box.hidden = true; box.innerHTML = ''; }
+  }
+
+  function searchApps(query) {
+    const needle = query.toLocaleLowerCase('es');
+    return APPS.filter((app) => app.name.toLocaleLowerCase('es').includes(needle));
+  }
+
+  function searchPlaces(query) {
+    const needle = query.toLocaleLowerCase('es');
+    return PLACES.filter((place) => place.label.toLocaleLowerCase('es').includes(needle));
+  }
+
+  function searchSettings(query) {
+    const needle = query.toLocaleLowerCase('es');
+    return SETTINGS_ITEMS.filter((item) => item.label.toLocaleLowerCase('es').includes(needle));
+  }
+
+  async function searchFiles(query) {
+    const results = [];
+    for (const place of [{ path: '/home/ubuntu', label: 'Carpeta personal' }]) {
+      try {
+        const response = await fetch('/api/fs/search?path=' + encodeURIComponent(place.path) +
+          '&q=' + encodeURIComponent(query), { cache: 'no-store', credentials: 'same-origin' });
+        if (!response.ok) continue;
+        const data = await response.json();
+        (data.results || []).slice(0, 12).forEach((item) => results.push(item));
+      } catch (error) {
+        // La búsqueda de archivos es complementaria: si falla, se muestran apps y lugares.
+      }
+    }
+    return results;
+  }
+
+  function openResult(result) {
+    hideResults();
+    const input = $('#startSearch');
+    if (input) input.value = '';
+    $('#startmenu')?.classList.remove('open');
+    if (result.kind === 'app') {
+      openApp(result.app.id);
+      return;
+    }
+    if (result.kind === 'place' || result.kind === 'file') {
+      openApp('files');
+      window.dispatchEvent(new CustomEvent('mks:explorer-navigate', {
+        detail: result.kind === 'place' ? result.path : (result.is_dir ? result.path : parentOf(result.path)),
+      }));
+      return;
+    }
+    if (result.kind === 'setting') {
+      openApp('settings');
+      if (window.mksAeroToast) window.mksAeroToast('Abrí el Panel de control: ' + result.hint + '.');
+    }
+  }
+
+  function parentOf(path) {
+    const parts = String(path).split('/');
+    parts.pop();
+    return parts.join('/') || '/';
+  }
+
+  function render() {
+    const box = resultsBox();
+    const query = state.query;
+    if (!query.trim()) { hideResults(); return; }
+    const apps = searchApps(query).map((app) => ({ kind: 'app', app, label: app.name, icon: app.icon, hint: app.category }));
+    const places = searchPlaces(query).map((place) => ({ kind: 'place', label: place.label, icon: place.icon, hint: place.path, path: place.path }));
+    const settings = searchSettings(query).map((item) => ({ kind: 'setting', label: item.label, icon: 'settings.svg', hint: item.hint }));
+    const files = state.files.map((file) => ({
+      kind: 'file',
+      label: file.name,
+      icon: file.is_dir ? 'folder.svg' : 'file.svg',
+      hint: file.path,
+      path: file.path,
+      is_dir: file.is_dir,
+    }));
+    const groups = [
+      ['Aplicaciones', apps],
+      ['Archivos y carpetas', files.concat(places)],
+      ['Configuración', settings],
+    ].filter((group) => group[1].length);
+    // El estado se reconstruye en cada render para mantenerse sincronizado con el DOM.
+    const collected = [];
+    if (!groups.length) {
+      box.innerHTML = '<div class="mks-start-empty">Sin resultados para «' + escapeHtml(query) + '»</div>';
+      box.hidden = false;
+      state.results = collected;
+      state.active = -1;
+      return;
+    }
+    let html = '';
+    groups.forEach((group) => {
+      html += '<div class="mks-start-group">' + escapeHtml(group[0]) + '</div>';
+      group[1].forEach((result) => {
+        const index = collected.length;
+        collected.push(result);
+        html += '<button type="button" role="option" aria-selected="false" class="mks-start-item" data-index="' + index + '">' +
+          '<img src="/icons/mks-aero/' + result.icon + '" alt="">' +
+          '<span class="mks-start-label">' + escapeHtml(result.label) + '</span>' +
+          '<span class="mks-start-hint">' + escapeHtml(result.hint) + '</span></button>';
+      });
+    });
+    state.results = collected;
+    box.innerHTML = html;
+    box.hidden = false;
+    state.active = -1;
+    box.scrollTop = 0;
+  }
+
+  function moveActive(delta) {
+    if (!state.results.length) return;
+    const box = resultsBox();
+    const items = $$('.mks-start-item', box);
+    if (!items.length) return;
+    state.active = (state.active + delta + items.length) % items.length;
+    items.forEach((item, index) => {
+      const selected = index === state.active;
+      item.classList.toggle('active', selected);
+      item.setAttribute('aria-selected', selected ? 'true' : 'false');
+      if (selected) item.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  async function run(query) {
+    state.query = query;
+    state.files = [];
+    state.active = -1;
+    if (!query.trim() || query.trim().length < 2) { hideResults(); render(); return; }
+    render();
+    const ticket = ++state.request;
+    const files = await searchFiles(query.trim());
+    if (ticket !== state.request) return;
+    state.files = files;
+    render();
+  }
+
+  function bind() {
+    const input = $('#startSearch');
+    if (!input || input.dataset.mksStartBound === '1') return;
+    input.dataset.mksStartBound = '1';
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-controls', 'mksStartResults');
+    input.setAttribute('autocomplete', 'off');
+
+    // Filtro instantáneo de programas (comportamiento existente) preservado.
+    const filterPrograms = (query) => {
+      $$('.program-item').forEach((button) => {
+        button.style.display = button.textContent.toLocaleLowerCase('es').includes(query) ? 'flex' : 'none';
+      });
+    };
+
+    input.addEventListener('input', () => {
+      const query = input.value.trim();
+      filterPrograms(query.toLocaleLowerCase('es'));
+      input.setAttribute('aria-expanded', query ? 'true' : 'false');
+      // Los lugares se validan contra el disco en el primer uso, ya con sesion.
+      if (query.length >= 2) loadPlaces();
+      clearTimeout(state.timer);
+      state.timer = setTimeout(() => run(input.value), 220);
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') { event.preventDefault(); moveActive(1); return; }
+      if (event.key === 'ArrowUp') { event.preventDefault(); moveActive(-1); return; }
+      if (event.key === 'Enter') {
+        const active = state.active >= 0 ? state.results[state.active] : state.results[0];
+        if (active) { event.preventDefault(); openResult(active); }
+        return;
+      }
+      if (event.key === 'Escape') { hideResults(); }
+    });
+
+    document.addEventListener('click', (event) => {
+      const box = $('#mksStartResults');
+      if (!box || box.hidden) return;
+      if (!box.contains(event.target) && event.target !== input && !event.target.closest('.start-search')) hideResults();
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      const box = $('#mksStartResults');
+      if (!box || box.hidden) return;
+      if (!box.contains(event.target) && !event.target.closest('.start-search')) hideResults();
+    });
+  }
+
+  window.mksStartMenu = { search: run, hide: hideResults, bind, state };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+})();

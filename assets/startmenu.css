@@ -1,0 +1,10 @@
+/* MKS_STARTMENU_SEARCH_V1 — resultados de búsqueda del menú Inicio */
+.mks-start-results{max-height:min(320px,42vh);overflow:auto;margin-top:7px;padding:5px;border:1px solid #97bdd4;border-radius:5px;background:linear-gradient(160deg,#fff,#eaf4fb);box-shadow:inset 0 1px #fff,0 3px 10px #123a5822;font:12px "Segoe UI",Tahoma,sans-serif}
+.mks-start-results[hidden]{display:none}
+.mks-start-group{padding:6px 9px 3px;color:#3f6a88;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.mks-start-item{display:flex;align-items:center;gap:9px;width:100%;padding:7px 9px;border:1px solid transparent;border-radius:4px;background:transparent;color:#1d4a67;text-align:left;font:inherit;cursor:pointer}
+.mks-start-item img{width:20px;height:20px;flex:none;object-fit:contain}
+.mks-start-item:hover,.mks-start-item.active{border-color:#8dbbd9;background:linear-gradient(#fff,#cfe8f7)}
+.mks-start-label{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mks-start-hint{max-width:45%;color:#6a8ba3;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mks-start-empty{padding:14px 10px;color:#6a8ba3;text-align:center}

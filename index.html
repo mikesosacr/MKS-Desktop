@@ -925,6 +925,8 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
 <script src="/assets/settings.js" defer></script>
 <link rel="stylesheet" href="/assets/taskmenu.css">
 <script src="/assets/taskmenu.js" defer></script>
+<link rel="stylesheet" href="/assets/startmenu.css">
+<script src="/assets/startmenu.js" defer></script>
 </head>
 <body>
 
@@ -1282,10 +1284,8 @@ function tick(){const d=new Date();let opt={hour:"2-digit",minute:"2-digit"};try
 const startSearch=document.getElementById("startSearch");
 if(startSearch){
  startSearch.addEventListener("input",()=>{
-  const q=startSearch.value.trim().toLocaleLowerCase("es");
-  document.querySelectorAll(".program-item").forEach(b=>{
-   b.style.display=b.textContent.toLocaleLowerCase("es").includes(q)?"flex":"none";
-  });
+  const q=startSearch.value.trim();
+  if(window.mksStartMenu)window.mksStartMenu.search(startSearch.value);
  });
 }
 const allPrograms=document.getElementById("allPrograms");
