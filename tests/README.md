@@ -24,6 +24,8 @@ Nunca escribir la contraseña en un archivo, comando versionado o registro.
 | `acceptance-welcome.cjs` | Bienvenida, preferencias y accesos personalizados por teclado |
 | `acceptance-explorer.cjs` | Ayuda, estados, carreras de navegación y arrastre a papelera |
 | `acceptance-responsive.cjs` | Matriz 1920×1080, 1366×768, 1280×720, 1024×768 y 800×600 |
+| `acceptance-errors.cjs` | Errores del servidor (validación, duplicado, red), avisos visibles y botones rehabilitados |
+| `acceptance-system-labels.cjs` | Datos reales de Equipo, precisión de etiquetas e indicadores accesibles de la bandeja |
 | `api-security.py` | Operaciones reales y bloqueos de seguridad de la API (se ejecuta en el VPS y limpia sus artefactos) |
 
 ## Ejecución
