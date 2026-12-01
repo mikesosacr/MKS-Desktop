@@ -1,0 +1,23 @@
+[Unit]
+Description=MKS Desktop Native API
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/mks-api
+ExecStart=/home/ubuntu/mks-api/target/release/mks-api
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+MemoryMax=96M
+CPUQuota=30%
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

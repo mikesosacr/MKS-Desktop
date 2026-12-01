@@ -1,0 +1,10 @@
+[package]
+name = "mks-api"
+version = "1.0.0"
+edition = "2021"
+description = "API local de MKS Desktop"
+license = "MIT"
+
+[dependencies]
+tiny_http = "0.12"
+serde_json = "1"
