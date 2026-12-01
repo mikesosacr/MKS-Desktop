@@ -1319,7 +1319,7 @@ async function action(payload){
 async function refreshTrashDesktopIcon(items){
  try{
   if(!Array.isArray(items)){
-   const data=await fetchJson("/api/trash");
+   const data=await fetchJson("/api/fs/trash");
    items=Array.isArray(data.items)?data.items:[];
   }
   const img=document.querySelector('.shortcut[data-open="trash"] .ico img');
@@ -1342,7 +1342,7 @@ async function loadTrash(w){
  const ticket=(w._trashRequest||0)+1;w._trashRequest=ticket;
  area.innerHTML='<div class="explorer-empty">Cargando Papelera…</div>';
  try{
-  const data=await fetchJson("/api/trash");
+  const data=await fetchJson("/api/fs/trash");
   if(ticket!==w._trashRequest)return;
   const items=Array.isArray(data.items)?data.items:[];
   refreshTrashDesktopIcon(items);

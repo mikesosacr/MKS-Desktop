@@ -63,7 +63,8 @@
         )).join('');
       }
       if (status) status.textContent = items.length + (items.length === 1 ? ' elemento' : ' elementos') + ' · Papelera real del servidor';
-      if (window.mksDesktop && typeof window.mksDesktop.updateTrashIcon === 'function') window.mksDesktop.updateTrashIcon(items.length > 0);
+      if (window.mksExplorer && typeof window.mksExplorer.refreshIfTrash === 'function') window.mksExplorer.refreshIfTrash();
+      if (typeof refreshTrashDesktopIcon === 'function') refreshTrashDesktopIcon(items);
     } catch (error) {
       list.innerHTML = '<div class="mks-trash-empty mks-error">No se pudo consultar la Papelera: ' + escapeHtml(error.message) + '</div>';
       if (status) status.textContent = 'Error de conexión con el servidor';

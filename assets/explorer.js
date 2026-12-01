@@ -300,11 +300,12 @@
       if (area) area.innerHTML = '<div class="mks-fs-empty mks-error">' + escapeHtml(error.message) +
         '<br><button type="button" class="mks-fs-retry" data-fs="retry">Reintentar</button></div>';
       updateChrome();
-      setStatus('No se pudo leer la carpeta: ' + error.message, true);
+      setStatus(error.message, true);
     }
   }
 
   function navigate(path, options) {
+    if (state.trashView) { state.trashView = false; setTrashChrome(false); }
     return load(path, options || {});
   }
 
@@ -668,6 +669,162 @@
     }
   }
 
+  /* ---------------------- Papelera integrada ---------------------- */
+
+  function refreshDesktopTrashIcon(count) {
+    const img = document.querySelector('.shortcut[data-open="trash"] .ico img');
+    if (!img) return;
+    const full = count > 0;
+    const src = full ? '/icons/mks-aero/trash-full.svg' : '/icons/mks-aero/trash-empty.svg';
+    if (!img.src.endsWith(src)) img.src = src;
+    img.alt = full ? 'Papelera con elementos' : 'Papelera vacía';
+  }
+
+  function setTrashChrome(active) {
+    const root = windowElement();
+    if (!root) return;
+    const pathLabel = $('#mksFsPath', root);
+    if (pathLabel) pathLabel.textContent = active ? 'Papelera de reciclaje' : state.path;
+    const crumbs = $('#mksFsCrumbs', root);
+    if (crumbs) {
+      crumbs.innerHTML = active ? '<span class="mks-crumb mks-crumb-static">Papelera de reciclaje</span>' : '';
+    }
+    const back = $('[data-fs="back"]', root);
+    const forward = $('[data-fs="forward"]', root);
+    const up = $('[data-fs="up"]', root);
+    if (back) back.disabled = active || state.index <= 0;
+    if (forward) forward.disabled = active || state.index >= state.history.length - 1;
+    if (up) up.disabled = active || state.path === '/';
+    const search = $('#mksFsSearch', root);
+    if (search) {
+      search.disabled = active;
+      search.placeholder = active ? 'La búsqueda no está disponible en la Papelera' : 'Buscar en ' + (state.path === '/' ? 'el disco' : state.path);
+    }
+    $$('[data-fs="new-folder"],[data-fs="new-file"],[data-fs="paste"],[data-fs="view"]', root).forEach((button) => {
+      button.disabled = active;
+    });
+    const trashButton = $('.mks-place-trash', root);
+    if (trashButton) trashButton.classList.toggle('active', active);
+    if (!active) renderBreadcrumbs();
+  }
+
+  async function openTrashView() {
+    const root = windowElement();
+    if (!root) return;
+    state.trashView = true;
+    state.selection.clear();
+    state.query = '';
+    const search = $('#mksFsSearch', root);
+    if (search) search.value = '';
+    setTrashChrome(true);
+    const area = $('#mksFsEntries', root);
+    if (area) area.innerHTML = '<div class="mks-fs-empty">Cargando la Papelera…</div>';
+    setStatus('Consultando la Papelera…');
+    const ticket = ++state.request;
+    try {
+      const data = await api('/api/fs/trash');
+      if (ticket !== state.request || !state.trashView) return;
+      const items = Array.isArray(data.items) ? data.items : [];
+      renderTrashEntries(items);
+      refreshDesktopTrashIcon(items.length);
+      setStatus(items.length + (items.length === 1 ? ' elemento' : ' elementos') + ' · Papelera real del servidor');
+    } catch (error) {
+      if (ticket !== state.request || !state.trashView) return;
+      if (area) area.innerHTML = '<div class="mks-fs-empty mks-error">' + escapeHtml(error.message) +
+        '<br><button type="button" class="mks-fs-retry" data-fs="retry">Reintentar</button></div>';
+      setStatus('No se pudo consultar la Papelera: ' + error.message, true);
+    }
+  }
+
+  function renderTrashEntries(items) {
+    const root = windowElement();
+    const area = $('#mksFsEntries', root);
+    if (!area) return;
+    if (!items.length) {
+      area.className = 'mks-fs-entries';
+      area.innerHTML = '<div class="mks-fs-empty"><img src="/icons/mks-aero/trash-empty.svg" width="72" height="72" alt="">' +
+        '<br><strong>La Papelera está vacía</strong><br><span>Los elementos que elimines aparecerán aquí con su ubicación original.</span></div>';
+      return;
+    }
+    area.className = 'mks-fs-entries mks-fs-trash';
+    area.innerHTML =
+      '<div class="mks-fs-trash-head"><strong>' + items.length + (items.length === 1 ? ' elemento eliminado' : ' elementos eliminados') + '</strong>' +
+      '<button type="button" class="mks-btn danger" data-fs-trash-empty>Vaciar Papelera</button></div>' +
+      items.map((item) => (
+        '<div class="mks-fs-trash-item" data-trash-id="' + escapeHtml(item.id) + '">' +
+        '<img src="' + (item.is_dir ? '/icons/mks-aero/folder.svg' : '/icons/mks-aero/file.svg') + '" alt="">' +
+        '<div class="mks-fs-trash-info"><strong>' + escapeHtml(item.name || 'Elemento') + '</strong>' +
+        '<small>' + escapeHtml(item.original_path || 'Ubicación desconocida') + '</small>' +
+        '<small>Eliminado: ' + escapeHtml(formatDate(item.deleted_at)) + '</small></div>' +
+        '<button type="button" class="mks-btn" data-fs-trash-restore="' + escapeHtml(item.id) + '" data-trash-name="' + escapeHtml(item.name || 'Elemento') + '">Restaurar</button>' +
+        '<button type="button" class="mks-btn danger" data-fs-trash-delete="' + escapeHtml(item.id) + '" data-trash-name="' + escapeHtml(item.name || 'Elemento') + '">Eliminar definitivamente</button>' +
+        '</div>'
+      )).join('');
+  }
+
+  function trashRequest(endpoint, id) {
+    return api(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+  }
+
+  async function restoreTrashItem(id, name) {
+    const accepted = window.mksAeroAsk
+      ? await window.mksAeroAsk('Papelera de reciclaje', '¿Restaurar «' + name + '» en su ubicación original?', 'Restaurar')
+      : false;
+    if (!accepted) return;
+    try {
+      await trashRequest('/api/fs/trash/restore', id);
+      toast('«' + name + '» restaurado en su ubicación original.');
+      await openTrashView();
+    } catch (error) {
+      toast('No se pudo restaurar: ' + error.message, 'error');
+    }
+  }
+
+  async function deleteTrashItem(id, name) {
+    const accepted = window.mksAeroAsk
+      ? await window.mksAeroAsk('Eliminar definitivamente', '¿Eliminar «' + name + '» de forma permanente? Esta acción no se puede deshacer.', 'Eliminar definitivamente')
+      : false;
+    if (!accepted) return;
+    try {
+      await trashRequest('/api/fs/trash/delete', id);
+      toast('«' + name + '» eliminado definitivamente.');
+      await openTrashView();
+    } catch (error) {
+      toast('No se pudo eliminar: ' + error.message, 'error');
+    }
+  }
+
+  async function emptyTrash() {
+    let items = [];
+    try {
+      const data = await api('/api/fs/trash');
+      items = Array.isArray(data.items) ? data.items : [];
+    } catch (error) {
+      toast('No se pudo consultar la Papelera: ' + error.message, 'error');
+      return;
+    }
+    if (!items.length) { toast('La Papelera ya está vacía.'); return; }
+    const accepted = window.mksAeroAsk
+      ? await window.mksAeroAsk('Vaciar Papelera', '¿Eliminar definitivamente los ' + items.length + ' elementos de la Papelera? Esta acción no se puede deshacer.', 'Vaciar Papelera')
+      : false;
+    if (!accepted) return;
+    let removed = 0;
+    for (const item of items) {
+      try {
+        await trashRequest('/api/fs/trash/delete', item.id);
+        removed += 1;
+      } catch (error) {
+        toast('No se pudo eliminar «' + (item.name || item.id) + '»: ' + error.message, 'error');
+      }
+    }
+    toast(removed + (removed === 1 ? ' elemento eliminado definitivamente.' : ' elementos eliminados definitivamente.'));
+    await openTrashView();
+  }
+
   /* ---------------------- Eventos ---------------------- */
 
   function bind(root) {
@@ -682,7 +839,7 @@
       if (place) { navigate(place.dataset.place); return; }
 
       if (event.target.closest('[data-trash-open]')) {
-        window.dispatchEvent(new CustomEvent('mks:open-trash'));
+        openTrashView();
         return;
       }
 
@@ -699,7 +856,8 @@
           const parent = state.path.split('/').slice(0, -1).join('/') || '/';
           navigate(parent);
         } else if (kind === 'retry') {
-          load(state.path, { push: false });
+          if (state.trashView) openTrashView();
+          else load(state.path, { push: false });
         } else if (kind === 'refresh') {
           load(state.path, { push: false });
         } else if (kind === 'new-folder') {
@@ -712,10 +870,17 @@
         } else if (kind === 'paste') {
           paste();
         } else if (kind === 'trash') {
-          window.dispatchEvent(new CustomEvent('mks:open-trash'));
+          openTrashView();
         }
         return;
       }
+
+      const trashEmptyButton = event.target.closest('[data-fs-trash-empty]');
+      if (trashEmptyButton) { emptyTrash(); return; }
+      const trashRestoreButton = event.target.closest('[data-fs-trash-restore]');
+      if (trashRestoreButton) { restoreTrashItem(trashRestoreButton.dataset.fsTrashRestore, trashRestoreButton.dataset.trashName || 'Elemento'); return; }
+      const trashDeleteButton = event.target.closest('[data-fs-trash-delete]');
+      if (trashDeleteButton) { deleteTrashItem(trashDeleteButton.dataset.fsTrashDelete, trashDeleteButton.dataset.trashName || 'Elemento'); return; }
 
       const entryElement = event.target.closest('[data-entry]');
       if (entryElement) {
@@ -829,6 +994,7 @@
     async open(root) {
       if (!root) return;
       bind(root);
+      if (state.trashView) { openTrashView(); return; }
       if (window.mksSettings) {
         state.view = window.mksSettings.get('explorerView');
         state.sort = window.mksSettings.get('explorerSort');
@@ -844,7 +1010,9 @@
         renderEntries();
       }
     },
-    refresh: () => load(state.path, { push: false }),
+    refresh: () => (state.trashView ? openTrashView() : load(state.path, { push: false })),
+    openTrash: () => openTrashView(),
+    refreshIfTrash: () => { if (state.trashView) openTrashView(); },
     state,
   };
 })();
