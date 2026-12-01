@@ -1,11 +1,13 @@
-/* MKS_SETTINGS_V1 — Panel de control real del escritorio.
- * Preferencias persistentes aplicadas en vivo: fondo, efectos, barra de
- * tareas, reloj, iconos y preferencias del Explorador.
+/* MKS_SETTINGS_V2 — Panel de control por secciones.
+ * Evoluciona MKS_SETTINGS_V1 conservando todas las preferencias y su
+ * persistencia; añade navegación por secciones y una sección Sistema con
+ * información real del servidor.
  */
 (function () {
   'use strict';
 
   const KEY = 'mksSettingsV1';
+  const SECTION_KEY = 'mksSettingsSection';
   const DEFAULTS = {
     wallpaper: 'aero1',
     effects: true,
@@ -17,6 +19,14 @@
     explorerOrder: 'asc',
     explorerHidden: false,
   };
+
+  const SECTIONS = [
+    { id: 'appearance', label: 'Apariencia y personalización', icon: 'monitor.svg' },
+    { id: 'taskbar', label: 'Barra de tareas e Inicio', icon: 'computer.svg' },
+    { id: 'explorer', label: 'Explorador de archivos', icon: 'folder.svg' },
+    { id: 'system', label: 'Sistema', icon: 'settings.svg' },
+    { id: 'about', label: 'Acerca de MKS', icon: 'security.svg' },
+  ];
 
   function readAll() {
     try {
@@ -52,18 +62,74 @@
     body.classList.toggle('mks-no-effects', settings.effects === false);
     body.classList.toggle('mks-taskbar-auto', settings.taskbarAutohide === true);
     root.dataset.mksIcons = settings.iconSize;
-    // El reloj se recalcula solo; tick() lee esta preferencia en cada pasada.
+  }
+
+  function activeSection() {
+    try {
+      const stored = localStorage.getItem(SECTION_KEY);
+      if (stored && SECTIONS.some((section) => section.id === stored)) return stored;
+    } catch (error) { /* almacenamiento no disponible */ }
+    return 'appearance';
+  }
+
+  function showSection(id) {
+    try { localStorage.setItem(SECTION_KEY, id); } catch (error) { /* ignorar */ }
+    $$('[data-section]').forEach((element) => {
+      element.classList.toggle('active', element.dataset.section === id);
+    });
+    $$('[data-section-nav]').forEach((button) => {
+      const selected = button.dataset.sectionNav === id;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-selected', selected ? 'true' : 'false');
+    });
+    if (id === 'system') loadSystemInfo();
+  }
+
+  async function loadSystemInfo() {
+    const box = $('#mksSetSystemInfo');
+    if (!box) return;
+    box.innerHTML = '<div class="mks-set-loading">Consultando el servidor…</div>';
+    try {
+      const response = await fetch('/api/system/info', { cache: 'no-store', credentials: 'same-origin' });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+      const memory = data.memory || {};
+      const rows = [
+        ['Equipo', data.hostname || '—'],
+        ['Sistema operativo', data.os || '—'],
+        ['Kernel', data.kernel || '—'],
+        ['Arquitectura', data.architecture || '—'],
+        ['Procesador', data.cpu_model || '—'],
+        ['Núcleos', data.cpu_cores + ' núcleos lógicos'],
+        ['Memoria total', (memory.total_kb ? Math.round(memory.total_kb / 1024) + ' MB' : '—')],
+        ['Tiempo activo', data.uptime_text || '—'],
+        ['Carga del sistema', (data.load_average || []).map((value) => Number(value).toFixed(2)).join(' · ')],
+      ];
+      box.innerHTML = '<dl class="mks-set-system-grid">' +
+        rows.map((row) => '<dt>' + escapeHtml(row[0]) + '</dt><dd>' + escapeHtml(row[1]) + '</dd>').join('') +
+        '</dl><p class="mks-set-note">Datos reales leídos de /proc y de la distribución Ubuntu instalada en el VPS.</p>';
+    } catch (error) {
+      box.innerHTML = '<div class="mks-set-error">No se pudo consultar el sistema: ' + escapeHtml(error.message) + '</div>';
+    }
+  }
+
+  function escapeHtml(value) {
+    const amp = String.fromCharCode(38);
+    const lt = String.fromCharCode(60);
+    const gt = String.fromCharCode(62);
+    const quote = String.fromCharCode(34);
+    const apostrophe = String.fromCharCode(39);
+    const entities = {
+      '&': amp + 'amp;', '<': lt + 'lt;', '>': gt + 'gt;', '"': quote + 'quot;', "'": apostrophe + '#39;',
+    };
+    return String(value).replace(/[&<>"']/g, (character) => entities[character]);
   }
 
   function reset() {
-    try {
-      localStorage.removeItem(KEY);
-    } catch (error) {
-      /* almacenamiento no disponible */
-    }
+    try { localStorage.removeItem(KEY); } catch (error) { /* ignorar */ }
     applyAll();
     const root = document.getElementById('win-settings');
-    if (root) populate(root);
+    if (root) { populate(root); showSection(activeSection()); }
     if (window.mksAeroToast) window.mksAeroToast('Preferencias restablecidas.');
   }
 
@@ -81,9 +147,6 @@
     });
   }
 
-  const $ = (selector, root) => (root || document).querySelector(selector);
-  const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
-
   function bind(root) {
     if (!root || root.dataset.mksSettingsBound === '1') return;
     root.dataset.mksSettingsBound = '1';
@@ -93,9 +156,11 @@
       const name = control.dataset.setting;
       const value = control.type === 'checkbox' ? control.checked : control.value;
       set(name, value);
-      toastSetting(name, value);
+      toastSetting(name);
     });
     root.addEventListener('click', (event) => {
+      const nav = event.target.closest('[data-section-nav]');
+      if (nav) { showSection(nav.dataset.sectionNav); return; }
       const wall = event.target.closest('[data-wall]');
       if (wall) {
         set('wallpaper', wall.dataset.wall);
@@ -111,7 +176,7 @@
     });
   }
 
-  function toastSetting(name, value) {
+  function toastSetting(name) {
     const labels = {
       wallpaper: 'Fondo del escritorio',
       effects: 'Efectos visuales',
@@ -126,13 +191,30 @@
     if (window.mksAeroToast) window.mksAeroToast(labels[name] + ': preferencia aplicada.');
   }
 
+  const $ = (selector, root) => (root || document).querySelector(selector);
+  const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
+
   window.mksSettings = {
-    get, set, applyAll, reset, populate, bind, readAll,
+    get, set, applyAll, reset, populate, bind,
     open: function (root) {
       if (!root) return;
       bind(root);
+      buildNavigation(root);
       populate(root);
+      showSection(activeSection());
     },
+    showSection,
   };
+
+  function buildNavigation(root) {
+    const nav = $('.mks-set-nav', root);
+    if (!nav || nav.dataset.mksNavReady === '1') return;
+    nav.dataset.mksNavReady = '1';
+    nav.innerHTML = SECTIONS.map((section) => (
+      '<button type="button" role="tab" data-section-nav="' + section.id + '" aria-selected="false">' +
+      '<img src="/icons/mks-aero/' + section.icon + '" alt="">' + escapeHtml(section.label) + '</button>'
+    )).join('');
+  }
+
   applyAll();
 })();

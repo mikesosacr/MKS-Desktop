@@ -1133,30 +1133,52 @@ const specs={
   <div class="mks-vol-box" id="mksVolDetail"><div class="mks-vol-state"><strong>Consultando…</strong></div></div>
   <div class="mks-sys-status" id="mksVolStatus">Consultando el dispositivo de audio…</div>
  </div>`},
- settings:{title:"Panel de control",icon:"<img class='mks-app-icon' src='/icons/mks-aero/settings.svg' alt=''>",toolbar:"Personalización del escritorio MKS",body:`<div class="mks-set-view" id="mksSettingsView">
-  <div class="mks-set-head"><img src="/icons/mks-aero/settings.svg" alt=""><div><h2>Panel de control</h2><p>Preferencias del escritorio guardadas en este navegador y aplicadas en vivo</p></div></div>
-  <div class="mks-set-section"><h3>Fondo del escritorio</h3><div class="mks-set-walls">
-   <button type="button" class="mks-set-wall" data-wall="aero1"><span>Aero MKS</span></button>
-   <button type="button" class="mks-set-wall" data-wall="aero2"><span>Azul profundo</span></button>
-   <button type="button" class="mks-set-wall" data-wall="aero3"><span>Esmeralda</span></button>
-   <button type="button" class="mks-set-wall" data-wall="aero4"><span>Nocturno</span></button>
-  </div></div>
-  <div class="mks-set-section"><h3>Apariencia y efectos</h3>
-   <div class="mks-set-row"><label>Animaciones y transparencias<small>Desactívalo en equipos modestos para ganar fluidez</small></label><input type="checkbox" data-setting="effects" checked></div>
-   <div class="mks-set-row"><label>Tamaño de los iconos del escritorio</label><select data-setting="iconSize"><option value="normal">Normal</option><option value="large">Grandes</option></select></div>
+settings:{title:"Panel de control",icon:"<img class='mks-app-icon' src='/icons/mks-aero/settings.svg' alt=''>",toolbar:"Configuración del escritorio MKS",body:`<div class="mks-set-view" id="mksSettingsView">
+  <div class="mks-set-head"><img src="/icons/mks-aero/settings.svg" alt=""><div><h2>Panel de control</h2><p>Preferencias guardadas en este navegador y aplicadas en vivo</p></div><span class="mks-sys-badge" id="mksSetHost">MKS</span></div>
+  <div class="mks-set-body">
+   <nav class="mks-set-nav" role="tablist" aria-label="Secciones del Panel de control"></nav>
+   <div class="mks-set-content">
+    <section class="mks-set-section" data-section="appearance" role="tabpanel">
+     <h3>Fondo del escritorio</h3>
+     <div class="mks-set-walls">
+      <button type="button" class="mks-set-wall" data-wall="aero1"><span>Aero MKS</span></button>
+      <button type="button" class="mks-set-wall" data-wall="aero2"><span>Azul profundo</span></button>
+      <button type="button" class="mks-set-wall" data-wall="aero3"><span>Esmeralda</span></button>
+      <button type="button" class="mks-set-wall" data-wall="aero4"><span>Nocturno</span></button>
+     </div>
+     <h3>Efectos y tamaño</h3>
+     <div class="mks-set-row"><label>Animaciones y transparencias<small>Desactívalo en equipos modestos para ganar fluidez</small></label><input type="checkbox" data-setting="effects" checked></div>
+     <div class="mks-set-row"><label>Tamaño de los iconos del escritorio</label><select data-setting="iconSize"><option value="normal">Normal</option><option value="large">Grandes</option></select></div>
+    </section>
+    <section class="mks-set-section" data-section="taskbar" role="tabpanel">
+     <h3>Barra de tareas</h3>
+     <div class="mks-set-row"><label>Ocultar automáticamente<small>Se muestra al acercar el puntero al borde inferior</small></label><input type="checkbox" data-setting="taskbarAutohide"></div>
+     <div class="mks-set-row"><label>Reloj con segundos</label><input type="checkbox" data-setting="clockSeconds"></div>
+     <p class="mks-set-note">El menú Inicio se abre con el botón MKS y busca aplicaciones, archivos reales del servidor y ajustes.</p>
+    </section>
+    <section class="mks-set-section" data-section="explorer" role="tabpanel">
+     <h3>Explorador de archivos</h3>
+     <div class="mks-set-row"><label>Vista predeterminada</label><select data-setting="explorerView"><option value="details">Detalles</option><option value="icons">Iconos</option></select></div>
+     <div class="mks-set-row"><label>Ordenar por</label><select data-setting="explorerSort"><option value="name">Nombre</option><option value="size">Tamaño</option><option value="mtime">Fecha de modificación</option></select></div>
+     <div class="mks-set-row"><label>Dirección del orden</label><select data-setting="explorerOrder"><option value="asc">Ascendente</option><option value="desc">Descendente</option></select></div>
+     <div class="mks-set-row"><label>Mostrar archivos ocultos<small>Los nombres que comienzan con punto</small></label><input type="checkbox" data-setting="explorerHidden"></div>
+    </section>
+    <section class="mks-set-section" data-section="system" role="tabpanel">
+     <h3>Información del sistema</h3>
+     <div id="mksSetSystemInfo"><div class="mks-set-loading">Consultando el servidor…</div></div>
+    </section>
+    <section class="mks-set-section" data-section="about" role="tabpanel">
+     <h3>Acerca de MKS Desktop</h3>
+     <div class="mks-set-about"><img src="/icons/mks-aero/mks-logo.svg" alt="MKS Desktop" width="72" height="72">
+      <div><strong>MKS Desktop</strong><span>Escritorio web ligero con identidad MKS Aero</span>
+      <span>Arquitectura: interfaz web + puente Python + API Rust en <code>/home/ubuntu/mks-desktop</code></span>
+      <span>Servicios: <code>mks-desktop.service</code>, <code>mks-api.service</code>, <code>caddy.service</code></span></div></div>
+     <p class="mks-set-note">Interfaz inspirada en la experiencia de los escritorios clásicos Aero, construida con recursos SVG propios de MKS y sin logotipos ni recursos de terceros.</p>
+    </section>
+    <div class="mks-set-reset"><button type="button" class="mks-btn" data-settings-reset>Restablecer todo</button></div>
+    <p class="mks-set-note">Las preferencias personales se guardan en este navegador. La configuración privilegiada del servidor (unidades systemd, credenciales, usuarios del sistema) se administra desde la Terminal.</p>
+   </div>
   </div>
-  <div class="mks-set-section"><h3>Barra de tareas</h3>
-   <div class="mks-set-row"><label>Ocultar automáticamente<small>Se muestra al acercar el puntero al borde inferior</small></label><input type="checkbox" data-setting="taskbarAutohide"></div>
-   <div class="mks-set-row"><label>Reloj con segundos</label><input type="checkbox" data-setting="clockSeconds"></div>
-  </div>
-  <div class="mks-set-section"><h3>Explorador de archivos</h3>
-   <div class="mks-set-row"><label>Vista predeterminada</label><select data-setting="explorerView"><option value="details">Detalles</option><option value="icons">Iconos</option></select></div>
-   <div class="mks-set-row"><label>Ordenar por</label><select data-setting="explorerSort"><option value="name">Nombre</option><option value="size">Tamaño</option><option value="mtime">Fecha de modificación</option></select></div>
-   <div class="mks-set-row"><label>Dirección del orden</label><select data-setting="explorerOrder"><option value="asc">Ascendente</option><option value="desc">Descendente</option></select></div>
-   <div class="mks-set-row"><label>Mostrar archivos ocultos<small>Los nombres que comienzan con punto</small></label><input type="checkbox" data-setting="explorerHidden"></div>
-  </div>
-  <div class="mks-set-reset"><button type="button" class="mks-btn" data-settings-reset>Restablecer todo</button></div>
-  <p class="mks-set-note">Las preferencias se guardan en este navegador. La configuración privilegiada del sistema (servicios, unidades systemd, usuarios) se administra desde la Terminal.</p>
  </div>`},
  trash:{title:"Papelera de reciclaje",icon:"<img class='mks-app-icon' src='/icons/mks-aero/trash.svg' alt=''>",toolbar:"Papelera · elementos eliminados del disco",body:`<div class="mks-trash-view">
   <div class="mks-trash-toolbar"><span class="mks-trash-hint">Los elementos eliminados se conservan con su ruta original y se pueden restaurar.</span><button type="button" class="mks-btn" data-trash-refresh>Actualizar</button></div>
