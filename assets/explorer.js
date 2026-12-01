@@ -288,7 +288,7 @@
       const data = await api('/api/fs/list?path=' + encodeURIComponent(path) +
         '&sort=' + encodeURIComponent(state.sort) + '&order=' + encodeURIComponent(state.order));
       if (ticket !== state.request) return;
-      state.entries = Array.isArray(data.entries) ? data.entries : [];
+      state.entries = (Array.isArray(data.entries) ? data.entries : []).filter(function(entry){return (window.mksSettings&&window.mksSettings.get("explorerHidden"))||entry.name.indexOf(".")!==0});
       state.loading = false;
       renderEntries();
       updateChrome();
@@ -829,6 +829,11 @@
     async open(root) {
       if (!root) return;
       bind(root);
+      if (window.mksSettings) {
+        state.view = window.mksSettings.get('explorerView');
+        state.sort = window.mksSettings.get('explorerSort');
+        state.order = window.mksSettings.get('explorerOrder');
+      }
       await loadDisks();
       renderSidebar();
       if (!root.dataset.mksFsLoaded) {
