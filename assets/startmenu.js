@@ -31,6 +31,27 @@
   // Los lugares se validan contra el disco real: solo se ofrecen los que existen.
   let PLACES = BASE_PLACES.filter((place) => place.path === '/home/ubuntu');
   let placesLoaded = false;
+  let APPS_SYSTEM = [];
+  let appsLoaded = false;
+
+  async function loadSystemApps() {
+    if (appsLoaded) return;
+    appsLoaded = true;
+    try {
+      const response = await fetch('/api/system/apps', { cache: 'no-store', credentials: 'same-origin' });
+      const text = await response.text().catch(() => '');
+      if (!response.ok) return;
+      const data = JSON.parse(text || '{}');
+      APPS_SYSTEM = Array.isArray(data.apps) ? data.apps : [];
+    } catch (error) {
+      APPS_SYSTEM = [];
+    }
+  }
+
+  function searchSystemApps(query) {
+    const needle = query.toLocaleLowerCase('es');
+    return APPS_SYSTEM.filter((app) => app.name.toLocaleLowerCase('es').includes(needle));
+  }
 
   async function loadPlaces() {
     if (placesLoaded) return;
@@ -139,6 +160,10 @@
       openApp(result.app.id);
       return;
     }
+    if (result.kind === 'system-app') {
+      openSystemApp(result.app);
+      return;
+    }
     if (result.kind === 'place' || result.kind === 'file') {
       openApp('files');
       window.dispatchEvent(new CustomEvent('mks:explorer-navigate', {
@@ -149,6 +174,18 @@
     if (result.kind === 'setting') {
       openApp('settings');
       if (window.mksAeroToast) window.mksAeroToast('Abrí el Panel de control: ' + result.hint + '.');
+    }
+  }
+
+  function openSystemApp(app) {
+    if (app.terminal) {
+      // Las aplicaciones de consola se ejecutan en la Terminal Linux real.
+      window.dispatchEvent(new CustomEvent('mks:open-terminal'));
+      window.dispatchEvent(new CustomEvent('mks:terminal-command', { detail: app.exec }));
+      return;
+    }
+    if (window.mksAeroToast) {
+      window.mksAeroToast('«' + app.name + '» es una aplicación gráfica. Este servidor no tiene sesión gráfica activa (DISPLAY vacío), por lo que no puede mostrarse aquí; usá la Terminal para aplicaciones de consola.', 'info');
     }
   }
 
@@ -165,6 +202,13 @@
     const apps = searchApps(query).map((app) => ({ kind: 'app', app, label: app.name, icon: app.icon, hint: app.category }));
     const places = searchPlaces(query).map((place) => ({ kind: 'place', label: place.label, icon: place.icon, hint: place.path, path: place.path }));
     const settings = searchSettings(query).map((item) => ({ kind: 'setting', label: item.label, icon: 'settings.svg', hint: item.hint }));
+    const systemApps = searchSystemApps(query).map((app) => ({
+      kind: 'system-app',
+      app,
+      label: app.name,
+      icon: app.terminal ? 'terminal.svg' : 'settings.svg',
+      hint: app.terminal ? 'Se abre en la Terminal' : 'Aplicación gráfica del servidor',
+    }));
     const files = state.files.map((file) => ({
       kind: 'file',
       label: file.name,
@@ -175,6 +219,7 @@
     }));
     const groups = [
       ['Aplicaciones', apps],
+      ['Aplicaciones de Ubuntu', systemApps],
       ['Archivos y carpetas', files.concat(places)],
       ['Configuración', settings],
     ].filter((group) => group[1].length);
@@ -253,8 +298,8 @@
       const query = input.value.trim();
       filterPrograms(query.toLocaleLowerCase('es'));
       input.setAttribute('aria-expanded', query ? 'true' : 'false');
-      // Los lugares se validan contra el disco en el primer uso, ya con sesion.
-      if (query.length >= 2) loadPlaces();
+      // Los lugares y las aplicaciones se validan contra el disco en el primer uso, ya con sesion.
+      if (query.length >= 2) { loadPlaces(); loadSystemApps(); }
       clearTimeout(state.timer);
       state.timer = setTimeout(() => run(input.value), 220);
     });
@@ -271,9 +316,17 @@
     });
 
     document.addEventListener('click', (event) => {
+      const item = event.target.closest('.mks-start-item');
+      if (item) {
+        const index = Number(item.dataset.index);
+        const result = state.results[index];
+        if (result) openResult(result);
+        return;
+      }
       const box = $('#mksStartResults');
       if (!box || box.hidden) return;
-      if (!box.contains(event.target) && event.target !== input && !event.target.closest('.start-search')) hideResults();
+      // No ocultar por clics dentro del propio menu Inicio (boton de aplicaciones).
+      if (!box.contains(event.target) && !event.target.closest('.start-search') && !event.target.closest('#startmenu')) hideResults();
     });
 
     document.addEventListener('pointerdown', (event) => {
@@ -283,7 +336,43 @@
     });
   }
 
-  window.mksStartMenu = { search: run, hide: hideResults, bind, state };
+  window.mksStartMenu = { search: run, hide: hideResults, bind, state, showSystemApps: showSystemApps };
+
+  // Abrir la Terminal aunque no exista todavia: el listener vive a nivel global
+  // para evitar depender de que una terminal ya este inicializada.
+  window.addEventListener('mks:open-terminal', () => {
+    if (typeof openApp === 'function') openApp('terminal');
+  });
+
+  async function showSystemApps() {
+    const box = resultsBox();
+    if (!box) return;
+    await loadSystemApps();
+    const collected = APPS_SYSTEM.map((app) => ({
+      kind: 'system-app',
+      app,
+      label: app.name,
+      icon: app.terminal ? 'terminal.svg' : 'settings.svg',
+      hint: app.terminal ? 'Se abre en la Terminal' : 'Aplicación gráfica del servidor',
+    }));
+    if (!collected.length) {
+      box.innerHTML = '<div class="mks-start-empty">No se detectaron aplicaciones .desktop en el servidor.</div>';
+      box.hidden = false;
+      state.results = [];
+      return;
+    }
+    state.results = collected;
+    state.query = '';
+    state.active = -1;
+    box.innerHTML = '<div class="mks-start-group">Aplicaciones de Ubuntu detectadas</div>' +
+      collected.map((result, index) => (
+        '<button type="button" role="option" aria-selected="false" class="mks-start-item" data-index="' + index + '">' +
+        '<img src="/icons/mks-aero/' + result.icon + '" alt="">' +
+        '<span class="mks-start-label">' + escapeHtml(result.label) + '</span>' +
+        '<span class="mks-start-hint">' + escapeHtml(result.hint) + '</span></button>'
+      )).join('');
+    box.hidden = false;
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
   else bind();
 })();
