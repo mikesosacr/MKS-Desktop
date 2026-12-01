@@ -915,6 +915,10 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
 
 </style>
 
+<link rel="stylesheet" href="/assets/explorer.css">
+<link rel="stylesheet" href="/assets/trash.css">
+<script src="/assets/explorer.js" defer></script>
+<script src="/assets/trash.js" defer></script>
 </head>
 <body>
 
@@ -1071,38 +1075,15 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
 
 <script>
 const specs={
- files:{title:"Explorador de archivos",icon:"<img class='mks-app-icon' src='/icons/mks-aero/folder.svg' alt=''>",toolbar:"",body:`<div class="explorer">
- <div class="explorer-nav"><button title="Atrás" data-explorer="back">◀</button><button title="Adelante" data-explorer="forward">▶</button><button title="Subir" data-explorer="up">↑</button>
- <div class="address"><img class="mks-side-icon" src="/icons/mks-aero/folder.svg" alt=""><span id="explorerPath">Escritorio</span></div>
- <input class="explorer-search" id="explorerSearch" placeholder="Buscar en Escritorio">
- </div>
- <div class="explorer-tools"><button data-explorer="new-folder">Nueva carpeta</button><button data-explorer="rename">Cambiar nombre</button><button data-explorer="delete" class="explorer-delete">Eliminar</button><span class="tools-spacer"></span><button title="Ayuda" data-explorer="help" aria-label="Ayuda del Explorador">?</button></div>
- <div class="explorer-main">
-  <aside class="explorer-side">
-   <div class="side-heading">Favoritos</div>
-   <button class="side-item" data-folder="Escritorio"><img class="mks-side-icon" src="/icons/mks-aero/folder.svg" alt="">Escritorio</button>
-   <button class="side-item" data-folder="Descargas"><img class="mks-side-icon" src="/icons/mks-aero/downloads.svg" alt="">Descargas</button>
-   <div class="side-heading">Bibliotecas</div>
-   <button class="side-item" data-folder="Documentos"><img class="mks-side-icon" src="/icons/mks-aero/documents.svg" alt="">Documentos</button>
-   <button class="side-item" data-folder="Imágenes"><img class="mks-side-icon" src="/icons/mks-aero/images.svg" alt="">Imágenes</button>
-   <button class="side-item" data-folder="Música"><img class="mks-side-icon" src="/icons/mks-aero/music.svg" alt="">Música</button>
-   <button class="side-item" data-folder="Vídeos"><img class="mks-side-icon" src="/icons/mks-aero/videos.svg" alt="">Vídeos</button>
-   <div class="side-heading">Equipo</div>
-   <button class="side-item" data-folder="Disco local"><img class="mks-side-icon" src="/icons/mks-aero/disk.svg" alt="">Disco local</button>
-   <button class="side-item" data-folder="Red"><img class="mks-side-icon" src="/icons/mks-aero/network.svg" alt="">Red</button>
-  </aside>
-  <div class="explorer-files" id="explorerFiles">
-   <div class="filegrid">
-    <div class="fileitem"><b><img class="mks-file-icon" src="/icons/mks-aero/folder.svg" alt=""></b>Documentos</div>
-    <div class="fileitem"><b>🖼️</b>Imágenes</div>
-    <div class="fileitem"><b>⬇️</b>Descargas</div>
-    <div class="fileitem"><b>💽</b>Disco local</div>
-   </div>
-   <div class="explorer-note">Cargando archivos del servidor…</div>
-  </div>
- </div>
- <div class="explorer-status" id="explorerStatus">Conectando con el servidor…</div>
-</div>`},
+ files:{title:"Explorador de archivos",icon:"<img class='mks-app-icon' src='/icons/mks-aero/folder.svg' alt=''>",toolbar:"Explorador del sistema de archivos del servidor",body:`<div class="mks-explorer">
+  <div class="mks-fs-bar"><button type="button" data-fs="back" title="Atrás">◀</button><button type="button" data-fs="forward" title="Adelante">▶</button><button type="button" data-fs="up" title="Subir">↑</button>
+   <div class="mks-fs-crumbs" id="mksFsCrumbs"></div>
+   <button type="button" data-fs="new-folder">Nueva carpeta</button><button type="button" data-fs="new-file">Nuevo archivo</button><button type="button" data-fs="paste" title="Pegar">📋</button><button type="button" data-fs="view" title="Cambiar vista">▦</button><button type="button" data-fs="refresh" title="Actualizar">⟳</button>
+   <input class="mks-fs-search" id="mksFsSearch" type="search" placeholder="Buscar en el disco"></div>
+  <div class="mks-fs-body"><aside class="mks-fs-sidebar" id="mksFsSidebar"></aside>
+   <div class="mks-fs-main"><div class="mks-fs-entries" id="mksFsEntries"></div></div></div>
+  <div class="mks-fs-status"><span id="mksFsPath" class="mks-fs-path">/</span><span id="mksFsStatus">Preparando el explorador…</span></div>
+ </div>`},
  system:{title:"Equipo",icon:"<img class='mks-app-icon' src='/icons/mks-aero/computer.svg' alt=''>",toolbar:"Equipo　 Organizar",body:`<div class="system-view">
  <div class="system-banner">
   <img src="/icons/mks-aero/computer.svg" alt="" draggable="false">
@@ -1144,13 +1125,11 @@ const specs={
  <div class="meter monitor-meter" role="progressbar" aria-label="Uso de memoria" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="monitorMeter" style="width:0"></span></div>
  <p id="monitorStatus" class="monitor-status" role="status" aria-live="polite">Consultando /proc/meminfo a través de la API…</p>
 </div>`},
- trash:{title:"Papelera de reciclaje",icon:"<img class='mks-app-icon' src='/icons/mks-aero/trash.svg' alt=''>",toolbar:"Papelera · Archivos eliminados",body:`<!-- MKS TRASH WINDOW v1 -->
-<div class="trash-view">
- <p class="explorer-note">Los elementos eliminados de tus carpetas aparecen aquí.</p>
- <div class="trash-actions"><button class="action" data-trash-refresh>Actualizar</button></div>
- <div id="trashItems"><div class="explorer-empty">Consultando Papelera…</div></div>
- <p id="trashStatus" class="explorer-note">Papelera del servidor</p>
-</div>`},
+ trash:{title:"Papelera de reciclaje",icon:"<img class='mks-app-icon' src='/icons/mks-aero/trash.svg' alt=''>",toolbar:"Papelera · elementos eliminados del disco",body:`<div class="mks-trash-view">
+  <div class="mks-trash-toolbar"><span class="mks-trash-hint">Los elementos eliminados se conservan con su ruta original y se pueden restaurar.</span><button type="button" class="mks-btn" data-trash-refresh>Actualizar</button></div>
+  <div class="mks-trash-items" id="mksTrashItems"><div class="mks-trash-empty">Cargando Papelera…</div></div>
+  <div class="mks-trash-status" id="mksTrashStatus">Papelera del servidor</div>
+ </div>`},
  about:{title:"Acerca de MKS Desktop",icon:"<img class='mks-app-icon' src='/icons/mks-aero/security.svg' alt=''>",toolbar:"Información del producto",body:`<div class="about-view"><img class="mks-welcome-logo" src="/icons/mks-aero/mks-logo.svg" alt="MKS Desktop"><h2>MKS Desktop</h2><p>Escritorio web ligero para administrar tu servidor.</p><p class="about-note">Identidad visual MKS Aero · Recursos SVG propios<br>Funciones reales de archivos, sistema y terminal Linux.</p></div>`}
 };
 const desktop=document.getElementById("desktop"),taskapps=document.getElementById("taskapps"),startmenu=document.getElementById("startmenu");
@@ -1169,8 +1148,8 @@ function openApp(key){
  let w=windows[key];
  if(w){
   w.classList.remove("hidden");focus(w);
-  if(key==="files")loadExplorer(explorer.path,{push:false});
-  else if(key==="trash")loadTrash(w);
+  if(key==="files"&&window.mksExplorer)window.mksExplorer.open(w);
+  else if(key==="trash"&&window.mksTrash)window.mksTrash.open(w);
   else if(key==="monitor")loadMonitor(w);
   else if(key==="system")loadSystem(w);
   return;
@@ -1320,6 +1299,7 @@ async function refreshTrashDesktopIcon(items){
   const src=full?"/icons/mks-aero/trash-full.svg":"/icons/mks-aero/trash-empty.svg";
   if(!img.src.endsWith(src))img.src=src;
   img.alt=full?"Papelera con elementos":"Papelera vacía";
+  if(window.mksDesktop&&typeof window.mksDesktop.updateTrashIcon==="function")window.mksDesktop.updateTrashIcon(full);
  }catch(error){
   console.warn("No se pudo actualizar el icono de la Papelera:",error.message);
  }
@@ -1403,8 +1383,8 @@ document.addEventListener("click",async e=>{
 });
 
 function initApp(key,w){
- if(key==="trash")loadTrash(w);
- if(key==="files")loadExplorer(explorer.path,{push:false});
+ if(key==="trash"&&window.mksTrash)window.mksTrash.open(w);
+ if(key==="files"&&window.mksExplorer)window.mksExplorer.open(w);
  if(key==="monitor")loadMonitor(w);
  if(key==="system")loadSystem(w);
  if(key==="terminal")initTerminal(w);
@@ -2659,6 +2639,19 @@ window.initTerminal = function(w) {
     if (ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({type:"input", data}));
     }
+  });
+
+  window.addEventListener("mks:terminal-command", event => {
+    if (typeof event.detail !== "string" || !event.detail) return;
+    if (ws.readyState === WebSocket.OPEN) {
+      term.write("\r\n$ " + event.detail + "\r\n");
+      ws.send(JSON.stringify({type:"input", data:event.detail + "\n"}));
+      term.focus();
+    }
+  });
+
+  window.addEventListener("mks:open-terminal", () => {
+    if (typeof openApp === "function") openApp("terminal");
   });
 
   term.onResize(size => {

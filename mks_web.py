@@ -199,7 +199,10 @@ class MKSHandler(SimpleHTTPRequestHandler):
             return
 
         # Las operaciones de archivos solo se admiten desde la interfaz autorizada.
-        api_post_routes = ("/api/files/action", "/api/trash/restore", "/api/trash/delete")
+        api_post_routes = (
+            "/api/files/action", "/api/trash/restore", "/api/trash/delete",
+            "/api/fs/action", "/api/fs/trash/restore", "/api/fs/trash/delete",
+        )
         if path in api_post_routes:
             origin = self.headers.get("Origin", "")
             if not origin or not hmac.compare_digest(origin.rstrip("/"), PUBLIC_ORIGIN):
@@ -318,7 +321,11 @@ class MKSHandler(SimpleHTTPRequestHandler):
             if not self.authenticated():
                 self.send_json(401, {"error": "Sesión no autenticada"})
                 return
-            allowed = ("/api/health", "/api/system/memory", "/api/files", "/api/trash", "/api/system/disk")
+            allowed = (
+                "/api/health", "/api/system/memory", "/api/files", "/api/trash",
+                "/api/system/disk", "/api/fs/list", "/api/fs/file", "/api/fs/search",
+                "/api/fs/disks", "/api/fs/trash", "/api/fs/download",
+            )
             if path not in allowed:
                 self.send_json(404, {"error": "Ruta API no disponible"})
                 return
@@ -330,11 +337,15 @@ class MKSHandler(SimpleHTTPRequestHandler):
             except HTTPError as error:
                 body, status = error.read(), error.code
                 content_type = error.headers.get("Content-Type", "application/json; charset=utf-8")
+                disposition = error.headers.get("Content-Disposition")
             except (URLError, TimeoutError, OSError):
                 body, status = b'{"error":"API MKS no disponible"}', 502
                 content_type = "application/json; charset=utf-8"
+                disposition = None
             self.send_response(status)
             self.send_header("Content-Type", content_type)
+            if "disposition" in locals() and disposition:
+                self.send_header("Content-Disposition", disposition)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -347,7 +358,8 @@ class MKSHandler(SimpleHTTPRequestHandler):
             "/vendor/xterm-fit/addon-fit.js",
         }
         mks_icon = re.fullmatch(r"/icons/mks-aero/[A-Za-z0-9][A-Za-z0-9._-]*\.svg", path)
-        if path not in static_files and not mks_icon:
+        mks_asset = re.fullmatch(r"/assets/[A-Za-z0-9][A-Za-z0-9._-]*\.(css|js)", path)
+        if path not in static_files and not mks_icon and not mks_asset:
             self.send_error(404, "Recurso no disponible")
             return
         super().do_GET()
