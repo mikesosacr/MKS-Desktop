@@ -1,0 +1,57 @@
+# Continuidad y bitácora — MKS Desktop
+
+## 30 de noviembre de 2026
+
+### Punto de partida
+
+- Auditoría real: proyecto `/home/ubuntu/mks-desktop`, API `/home/ubuntu/mks-api`, datos `/home/ubuntu/mks-files`.
+- Servicios `mks-desktop`, `mks-api` y `caddy` activos; `8765` y `8766` solo en loopback.
+- La documentación previa (`CONTEXTO_MKS_DESKTOP.md`) estaba desactualizada: describía una terminal de demostración y omitía la sesión, la papelera y la shell PTY ya existentes.
+- Git: `master` sobre `e0064abc`, con `index.html` y `mks_web.py` modificados y numerosos archivos sin seguimiento. Todo se conservó.
+
+### Respaldo
+
+- Punto integral: `/home/ubuntu/mks-backups/integral-20261130-194122`.
+- Copia independiente: `mks-integral-20261130-194122.tar.gz` (49 MB).
+- SHA-256 de la copia: `ba5ba5b6338698943761109986fb882fc3ad9fb0fb271969535c4e2a76eefdc1`.
+- Verificado con `gzip -t`, `tar -tzf`, `SHA256SUMS`, extracción aislada y comparación (`cmp`) de frontend, Python, fuente Rust y binario.
+
+### Bloques verificados
+
+| # | Tema | Resultado |
+|---|---|---|
+| 01 | Lista blanca de recursos estáticos | 21/21 comprobaciones |
+| 02 | Diálogos Aero Ask/Input/Toast | Ciclo crear→renombrar→papelera→restaurar→borrar aprobado (14/14) |
+| 03 | Ciclo de vida de Terminal | 3 ciclos abrir/cerrar + logout; 4 WebSockets cerrados, sin huérfanos |
+| 04 | Sesión, bloqueo y 401 | 17/17 comprobaciones; foco contenido y logout con fallo de red informado |
+| 05 | Bienvenida y accesos | 11/11; arrastre, preferencias y Enter/Espacio |
+| 06 | Explorador | 10/10; ayuda real, estados, carreras y arrastre a papelera |
+| 07a | Iconografía MKS | 7 SVG nuevos; sin marca provisional ni recursos rotos |
+| 07b | Sistema visual MKS Aero V2 | Inicio, ventanas, Equipo, Monitor, Explorador y adaptación |
+| 08 | Depuración de identidad | Sin texto ni marca ajena en el frontend |
+| 09 | Cabeceras HTTP | Anti-framing y permisos verificados por HTTPS |
+| 10 | Ventanas en viewport estrecho | 5/5 resoluciones aprobadas |
+| 11–12 | Pruebas Rust y rutas estrictas | 5/5 unitarias; binario release reconstruido y reiniciado |
+
+### Errores y aprendizajes
+
+1. **Clave SSH rechazada.** La clave OpenSSH existente no autorizaba el VPS; la PPK suministrada sí. Se usó PuTTY y no se modificó ninguna credencial del servidor.
+2. **Conversión PPK fallida.** `puttygen -O private-openssh` no generó el archivo esperado. Se abandonó esa vía y se mantuvo el uso verificado de PuTTY.
+3. **CRLF al transportar scripts.** PowerShell añadió `\r`; los scripts posteriores se envían con `tr -d '\r'`.
+4. **Script de navegador en ruta equivocada.** `MODULE_NOT_FOUND`; se corrigió la ubicación y se verificó el módulo.
+5. **Comparación sensible a mayúsculas.** La Terminal estaba conectada, pero la prueba buscaba `Conectada`; se comparó en minúsculas.
+6. **Marcador de edición ambiguo.** El mismo comentario aparecía en CSS y JavaScript. La modificación se canceló antes de escribir y se pasó a un contexto único.
+7. **Patrones de indentación incorrectos.** Varios reemplazos se cancelaron sin escribir al no coincidir exactamente. Regla aprendida: inspeccionar `repr()` y usar el texto real.
+8. **502 transitorio tras reinicio.** El servicio arrancó correctamente; el primer HTTPS fue 502 por la carrera de arranque. Se añadió espera de readiness HTTP.
+9. **Superposición normal de ventanas en Playwright.** Las pruebas interceptaban clics; se enfocó la ventana mediante su botón real de barra de tareas.
+10. **Espera de foco incompleta.** La primera pulsación de Tab ocurrió antes del `requestAnimationFrame`; se esperó explícitamente al avatar.
+11. **Normalización de rutas Rust.** `Path::components()` omite `./`; se añadió rechazo textual de segmentos `.` y `..` para cumplir el contrato estricto.
+12. **Cadena de comandos con `;`.** `cargo test` falló pero la cadena continuó por un `;` posterior. Se adoptó `set -e` y `&&` estricto para no declarar éxito tras un fallo intermedio.
+
+### Limitaciones que permanecen
+
+- La Terminal es una shell Bash completa para el usuario autenticado (decisión consciente, usuario sin privilegios elevados).
+- `mks-api` no está bajo Git; su fuente se protege con respaldos de bloque.
+- Las pruebas de navegador dependen de Brave en una estación Windows; el VPS no tiene navegador instalado.
+- Red es informativa y no descubre equipos.
+- No hay vista previa ni descarga de archivos, ni copia de seguridad del contenido de usuario.

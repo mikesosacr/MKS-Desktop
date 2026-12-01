@@ -1,0 +1,30 @@
+# Dependencias y artefactos de compilación
+/target/
+/node_modules/
+playwright-report/
+test-results/
+
+# Credenciales y claves: nunca deben entrar al repositorio
+*.pem
+*.ppk
+*.key
+.env
+.env.*
+
+# Copias de trabajo locales (se conservan en el VPS, no se versionan)
+__pycache__/
+*.pyc
+*.py[cod]
+index.html.backup-*
+index.html.pre-*
+mks_web.py.pre-*
+mks-*-error.png
+*-error.png
+*.log
+
+# Salidas de la suite de aceptación
+tests/*.png
+tests/*.json
+tests/output/
+
+.DS_Store
