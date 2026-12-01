@@ -45,6 +45,13 @@
 
 La API Rust del repositorio (`src/main.rs`) está alineada con la que está desplegada en `/home/ubuntu/mks-api`, incluida la validación estricta de rutas y sus pruebas unitarias.
 
+## Respaldo de release del estado final
+
+- Directorio: `/home/ubuntu/mks-backups/release-20261130-235552`
+- Copia portable: `/home/ubuntu/mks-backups/mks-release-20261130-235552.tar.gz` (SHA-256 `939d8f6d19f45d40ac6cbb04542823b76a4a3a6cc946333a6cc7c10cc0f759c0`)
+- Verificación: `gzip -t`, `tar -tzf`, `SHA256SUMS` y extracción aislada con comparación de los archivos críticos.
+- Los commits verificados están en el repositorio del VPS; la publicación en `origin/master` está pendiente de credenciales de GitHub en ese servidor.
+
 ## Limitaciones y riesgos declarados
 
 1. **La Terminal es una shell Bash completa** para la sesión autenticada. Es una decisión de producto consciente; el servicio se ejecuta como `ubuntu`, sin root. El drop-in `30-terminal-native.conf` relaja `ProtectSystem`/`ProtectHome` respecto a la unidad base para permitir PTY.

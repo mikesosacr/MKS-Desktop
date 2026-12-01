@@ -33,6 +33,18 @@
 | 10 | Ventanas en viewport estrecho | 5/5 resoluciones aprobadas |
 | 11–12 | Pruebas Rust y rutas estrictas | 5/5 unitarias; binario release reconstruido y reiniciado |
 
+### Bloques 13–15 y consolidación del repositorio
+
+| # | Tema | Resultado |
+|---|---|---|
+| 13 | Documentación y suite de aceptación | `docs/` (6 documentos), `AGENTS.md`, `.gitignore` y `tests/` (8 archivos) en el repositorio |
+| 14 | Alineación de la API del repositorio | `src/main.rs` igual a la API desplegada; `cargo test --locked` 5/5 en el repositorio |
+| 15 | Respaldo de release | `/home/ubuntu/mks-backups/release-20261130-235552` y `/home/ubuntu/mks-backups/mks-release-20261130-235552.tar.gz` (SHA-256 `939d8f6d19f45d40ac6cbb04542823b76a4a3a6cc946333a6cc7c10cc0f759c0`) verificados con gzip/tar, `SHA256SUMS` y restauración aislada |
+
+**Integración con el remoto.** `origin/master` tenía dos commits posteriores (`a1b74b3`, `e75ad77`) que reordenaban el repositorio (`src/`, `scripts/`, `deploy/`, `package.json`, eliminación de `node_modules` versionado). Se integraron con `git merge --no-ff`. Los conflictos de `index.html`, `mks_web.py` y `.gitignore` se resolvieron conservando la versión verificada y desplegada; la integridad se comprobó por SHA-256 contra los respaldos de bloque (`INDEX_HTML_INTACTO`, `MKS_WEB_INTACTO`). Los iconos Tabler locales coincidían byte a byte con los del remoto, por lo que no hubo pérdida de archivos.
+
+**Publicación pendiente por falta de credenciales.** `git push origin master` falló con `could not read Username for 'https://github.com'`. En el VPS no existe clave SSH de GitHub, ni helper de credenciales, ni `gh` CLI, ni token. No se intentaron elusiones ni se almacenaron secretos: `master` queda **5 commits por delante** de `origin/master` (`13e60a3`, `b65a1db`, `ac6acfc`, `26ce6be`, `f23a310`), con los cambios verificados y respaldados. Para publicar basta ejecutar `git push origin master` en `/home/ubuntu/mks-desktop` desde un entorno con credenciales de GitHub, o configurar `credential.helper`/una clave SSH en el VPS.
+
 ### Errores y aprendizajes
 
 1. **Clave SSH rechazada.** La clave OpenSSH existente no autorizaba el VPS; la PPK suministrada sí. Se usó PuTTY y no se modificó ninguna credencial del servidor.

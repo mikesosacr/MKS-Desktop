@@ -55,6 +55,16 @@
 | Carga de interfaz | APROBADA (≈2,0–3,2 s hasta `networkidle` en la matriz) |
 | Dependencias | APROBADA (sin paquetes pesados nuevos; XTerm local ya presente) |
 
+## Consolidación del repositorio
+
+| Prueba | Resultado |
+|---|---|
+| Integración con `origin/master` | APROBADA (merge `--no-ff`, conflictos resueltos de forma explícita) |
+| Integridad de `index.html` y `mks_web.py` tras el merge | APROBADA (SHA-256 idéntico al de los respaldos de bloque) |
+| `cargo test --locked` en el repositorio | APROBADA (5/5) |
+| Respaldo de release | APROBADA (verificación y restauración aislada) |
+| `git push origin master` | NO PUBLICADO: el VPS no tiene credenciales de GitHub; `master` queda 5 commits por delante |
+
 ## No verificado
 
 - Sesión de terminal sostenida durante operaciones de sistema de horas.
