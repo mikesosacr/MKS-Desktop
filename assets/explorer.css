@@ -83,3 +83,9 @@
 .mks-btn.danger:hover:not(:disabled){border-color:#b45046;background:linear-gradient(#fff,#eec7c1)}
 .mks-crumb-static{color:#4b6d85;font-weight:600;padding:3px 4px}
 .mks-place-trash.active{border-color:#84bfd9;background:linear-gradient(#e9f6ff,#c9e6f7);color:#1d4a68;font-weight:600}
+
+/* Unidades sin permiso de lectura */
+.mks-place.locked{opacity:.72;cursor:default}
+.mks-place.locked:hover{border-color:#c9a96a;background:linear-gradient(#fffbf2,#f8efd8)}
+.mks-place-lock{display:block;margin-top:2px;color:#a0762a;font-size:10px}
+.mks-place.locked img{opacity:.75}

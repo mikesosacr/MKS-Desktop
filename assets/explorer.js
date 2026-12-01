@@ -207,6 +207,8 @@
       label: disk.label || disk.mount,
       path: disk.mount,
       icon: 'disk.svg',
+      locked: disk.readable === false,
+      reason: disk.reason || 'El servicio no tiene permiso de lectura sobre este punto de montaje.',
     }));
     container.innerHTML =
       '<div class="mks-side-title">Lugares</div>' +
@@ -217,8 +219,11 @@
       '<button type="button" class="mks-place mks-place-trash" data-trash-open><img src="/icons/mks-aero/trash.svg" alt="">Papelera</button>' +
       (diskItems.length ? '<div class="mks-side-title">Unidades</div>' : '') +
       diskItems.map((place) => (
-        '<button type="button" class="mks-place' + (state.path === place.path ? ' active' : '') + '" data-place="' + escapeHtml(place.path) + '">' +
-        '<img src="/icons/mks-aero/' + place.icon + '" alt="">' + escapeHtml(place.label) + '</button>'
+        '<button type="button" class="mks-place' + (state.path === place.path ? ' active' : '') +
+        (place.locked ? ' locked' : '') + '" data-place="' + escapeHtml(place.path) + '"' +
+        (place.locked ? ' title="' + escapeHtml(place.reason) + '"' : '') + '>' +
+        '<img src="/icons/mks-aero/' + (place.locked ? 'security.svg' : place.icon) + '" alt="">' + escapeHtml(place.label) +
+        (place.locked ? '<small class="mks-place-lock">🔒 Sin acceso</small>' : '') + '</button>'
       )).join('');
   }
 
@@ -300,7 +305,10 @@
       if (area) area.innerHTML = '<div class="mks-fs-empty mks-error">' + escapeHtml(error.message) +
         '<br><button type="button" class="mks-fs-retry" data-fs="retry">Reintentar</button></div>';
       updateChrome();
-      setStatus(error.message, true);
+      const denied = /Permission denied|os error 13|Ruta no permitida|no está disponible/i.test(error.message || '');
+      setStatus(denied
+        ? 'Sin permiso para leer esta carpeta. El servicio MKS se ejecuta con el usuario «ubuntu» y solo puede leer lo que ese usuario tenga permitido.'
+        : error.message, true);
     }
   }
 
@@ -836,7 +844,14 @@
       if (crumb) { navigate(crumb.dataset.crumb); return; }
 
       const place = event.target.closest('[data-place]');
-      if (place) { navigate(place.dataset.place); return; }
+      if (place) {
+        if (place.classList.contains('locked')) {
+          toast('Sin permiso para abrir este punto de montaje. ' + (place.title || '') + ' El servicio MKS se ejecuta con el usuario «ubuntu» y solo puede leer lo que ese usuario tenga permitido.', 'error');
+          return;
+        }
+        navigate(place.dataset.place);
+        return;
+      }
 
       if (event.target.closest('[data-trash-open]')) {
         openTrashView();
