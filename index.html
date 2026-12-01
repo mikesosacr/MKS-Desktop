@@ -1153,6 +1153,7 @@ settings:{title:"Panel de control",icon:"<img class='mks-app-icon' src='/icons/m
      <h3>Efectos y tamaño</h3>
      <div class="mks-set-row"><label>Animaciones y transparencias<small>Desactívalo en equipos modestos para ganar fluidez</small></label><input type="checkbox" data-setting="effects" checked></div>
      <div class="mks-set-row"><label>Tamaño de los iconos del escritorio</label><select data-setting="iconSize"><option value="normal">Normal</option><option value="large">Grandes</option></select></div>
+     <div class="mks-set-row"><label>Paquete de iconos<small>MKS Aero (volumen) o MKS Compacto (plano elegante); se aplica al instante</small></label><select data-setting="iconPack"><option value="aero">MKS Aero</option><option value="compact">MKS Compacto</option></select></div>
     </section>
     <section class="mks-set-section" data-section="taskbar" role="tabpanel">
      <h3>Barra de tareas</h3>
@@ -1365,7 +1366,8 @@ async function refreshTrashDesktopIcon(items){
   const img=document.querySelector('.shortcut[data-open="trash"] .ico img');
   if(!img)return;
   const full=items.length>0;
-  const src=full?"/icons/mks-aero/trash-full.svg":"/icons/mks-aero/trash-empty.svg";
+  const pack=(window.mksSettings&&window.mksSettings.get("iconPack")==="compact")?"mks-compact":"mks-aero";
+  const src=full?"/icons/"+pack+"/trash-full.svg":"/icons/"+pack+"/trash-empty.svg";
   if(!img.src.endsWith(src))img.src=src;
   img.alt=full?"Papelera con elementos":"Papelera vacía";
   if(window.mksDesktop&&typeof window.mksDesktop.updateTrashIcon==="function")window.mksDesktop.updateTrashIcon(full);

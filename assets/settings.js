@@ -11,6 +11,7 @@
   const DEFAULTS = {
     wallpaper: 'aero1',
     theme: 'aero-light',
+    iconPack: 'aero',
     effects: true,
     taskbarAutohide: false,
     clockSeconds: false,
@@ -56,12 +57,24 @@
     return true;
   }
 
+  function applyIconPack(pack) {
+    const wanted = pack === 'compact' ? 'mks-compact' : 'mks-aero';
+    document.querySelectorAll('img[src*="/icons/mks-aero/"]').forEach((image) => {
+      image.src = image.src.replace('/icons/mks-aero/', '/icons/' + wanted + '/');
+    });
+    document.querySelectorAll('img[src*="/icons/mks-compact/"]').forEach((image) => {
+      if (wanted !== 'mks-compact') image.src = image.src.replace('/icons/mks-compact/', '/icons/mks-aero/');
+    });
+  }
+
   function applyAll() {
     const settings = readAll();
     const root = document.documentElement;
     const body = document.body;
     root.dataset.mksWallpaper = settings.wallpaper;
     root.dataset.mksTheme = settings.theme;
+    root.dataset.mksIconPack = settings.iconPack;
+    applyIconPack(settings.iconPack);
     body.classList.toggle('mks-no-effects', settings.effects === false);
     body.classList.toggle('mks-taskbar-auto', settings.taskbarAutohide === true);
     root.dataset.mksIcons = settings.iconSize;
@@ -212,6 +225,7 @@
     const labels = {
       wallpaper: 'Fondo del escritorio',
       theme: 'Tema del escritorio',
+      iconPack: 'Paquete de iconos',
       effects: 'Efectos visuales',
       taskbarAutohide: 'Barra de tareas',
       clockSeconds: 'Reloj',

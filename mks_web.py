@@ -328,6 +328,8 @@ class MKSHandler(SimpleHTTPRequestHandler):
                 "/api/system/info", "/api/system/cpu", "/api/system/network",
                 "/api/system/audio", "/api/system/processes",
                 "/api/system/filesystems", "/api/system/performance",
+                "/api/system/users",
+                "/api/system/apps",
             )
             if path not in allowed:
                 self.send_json(404, {"error": "Ruta API no disponible"})
@@ -360,7 +362,7 @@ class MKSHandler(SimpleHTTPRequestHandler):
             "/vendor/xterm/xterm.js",
             "/vendor/xterm-fit/addon-fit.js",
         }
-        mks_icon = re.fullmatch(r"/icons/mks-aero/[A-Za-z0-9][A-Za-z0-9._-]*\.svg", path)
+        mks_icon = re.fullmatch(r"/icons/(mks-aero|mks-compact)/[A-Za-z0-9][A-Za-z0-9._-]*\.svg", path)
         mks_asset = re.fullmatch(r"/assets/[A-Za-z0-9][A-Za-z0-9._-]*\.(css|js)", path)
         if path not in static_files and not mks_icon and not mks_asset:
             self.send_error(404, "Recurso no disponible")
