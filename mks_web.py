@@ -325,6 +325,9 @@ class MKSHandler(SimpleHTTPRequestHandler):
                 "/api/health", "/api/system/memory", "/api/files", "/api/trash",
                 "/api/system/disk", "/api/fs/list", "/api/fs/file", "/api/fs/search",
                 "/api/fs/disks", "/api/fs/trash", "/api/fs/download",
+                "/api/system/info", "/api/system/cpu", "/api/system/network",
+                "/api/system/audio", "/api/system/processes",
+                "/api/system/filesystems", "/api/system/performance",
             )
             if path not in allowed:
                 self.send_json(404, {"error": "Ruta API no disponible"})

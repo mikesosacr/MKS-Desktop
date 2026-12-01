@@ -1,0 +1,20 @@
+/* MKS_TRASH_REAL_V1 — estilos de la Papelera real */
+.mks-trash-view{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(140deg,#fff,#f7fbfe);font:12px "Segoe UI",Tahoma,sans-serif;color:#1d3d57}
+.mks-trash-toolbar{display:flex;align-items:center;gap:12px;padding:8px 12px;background:linear-gradient(#f9fdff,#e4f0f8);border-bottom:1px solid #c2d7e4}
+.mks-trash-hint{flex:1;color:#587a92}
+.mks-trash-items{flex:1;min-height:0;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.mks-trash-item{display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid #b8d0df;border-radius:5px;background:linear-gradient(105deg,#fff,#edf6fb);box-shadow:inset 0 1px #fff,0 1px 2px #315c7410}
+.mks-trash-item img{width:32px;height:32px;object-fit:contain;flex:none}
+.mks-trash-info{flex:1;min-width:0}
+.mks-trash-info strong{display:block;color:#17435f;font-size:13px;overflow-wrap:anywhere}
+.mks-trash-info small{display:block;color:#68879c;font-size:11px;overflow-wrap:anywhere}
+.mks-trash-item .mks-btn{flex:none}
+.mks-btn.danger{border-color:#b8837c;color:#8c2f28;background:linear-gradient(#fff,#f2dedb)}
+.mks-btn.danger:hover:not(:disabled){border-color:#b45046;background:linear-gradient(#fff,#eec7c1)}
+.mks-trash-empty{margin:auto;text-align:center;color:#6b879b;display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px}
+.mks-trash-empty img{opacity:.85}
+.mks-trash-empty strong{color:#3d6480;font-size:14px}
+.mks-trash-empty.mks-error{color:#9a4037}
+.mks-trash-status{flex:none;min-height:24px;padding:4px 12px;background:linear-gradient(#f8fbfd,#e6f0f6);border-top:1px solid #c5d8e3;color:#5e7b90;font-size:11px}
+.mks-fs-path{font-weight:600;color:#2b5a79;margin-right:8px}
+.mks-place-trash{margin-top:6px;border-top:1px solid #c6d9e5;border-radius:0 0 3px 3px}
