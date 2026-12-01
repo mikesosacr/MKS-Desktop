@@ -1167,6 +1167,14 @@ settings:{title:"Panel de control",icon:"<img class='mks-app-icon' src='/icons/m
      <h3>Información del sistema</h3>
      <div id="mksSetSystemInfo"><div class="mks-set-loading">Consultando el servidor…</div></div>
     </section>
+<section class="mks-set-section" data-section="users" role="tabpanel">
+     <h3>Cuentas de Ubuntu en este servidor</h3>
+     <div id="mksSetUsersInfo"><div class="mks-set-loading">Consultando las cuentas del sistema…</div></div>
+     <h3>Sesión de MKS Desktop</h3>
+     <div class="mks-set-row"><label>Usuario del servicio<small>Cuenta del sistema con la que se ejecutan el puente web y la API</small></label><output id="mksSetServiceUser">ubuntu</output></div>
+     <div class="mks-set-row"><label>Preferencias del escritorio<small>Se guardan en este navegador mediante almacenamiento local</small></label><output>Perfil MKS local</output></div>
+     <p class="mks-set-note">La creación, modificación o eliminación de cuentas de Ubuntu requiere privilegios de administrador y se realiza desde la Terminal con las herramientas del sistema (<code>adduser</code>, <code>usermod</code>, <code>passwd</code>). MKS Desktop no expone operaciones privilegiadas al navegador por seguridad.</p>
+    </section>
     <section class="mks-set-section" data-section="about" role="tabpanel">
      <h3>Acerca de MKS Desktop</h3>
      <div class="mks-set-about"><img src="/icons/mks-aero/mks-logo.svg" alt="MKS Desktop" width="72" height="72">

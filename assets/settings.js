@@ -25,6 +25,7 @@
     { id: 'taskbar', label: 'Barra de tareas e Inicio', icon: 'computer.svg' },
     { id: 'explorer', label: 'Explorador de archivos', icon: 'folder.svg' },
     { id: 'system', label: 'Sistema', icon: 'settings.svg' },
+    { id: 'users', label: 'Usuarios y sesiones', icon: 'security.svg' },
     { id: 'about', label: 'Acerca de MKS', icon: 'security.svg' },
   ];
 
@@ -83,6 +84,7 @@
       button.setAttribute('aria-selected', selected ? 'true' : 'false');
     });
     if (id === 'system') loadSystemInfo();
+    if (id === 'users') loadUsers();
   }
 
   async function loadSystemInfo() {
@@ -110,6 +112,34 @@
         '</dl><p class="mks-set-note">Datos reales leídos de /proc y de la distribución Ubuntu instalada en el VPS.</p>';
     } catch (error) {
       box.innerHTML = '<div class="mks-set-error">No se pudo consultar el sistema: ' + escapeHtml(error.message) + '</div>';
+    }
+  }
+
+  async function loadUsers() {
+    const box = $('#mksSetUsersInfo');
+    if (!box) return;
+    box.innerHTML = '<div class="mks-set-loading">Consultando las cuentas del sistema…</div>';
+    try {
+      const response = await fetch('/api/system/users', { cache: 'no-store', credentials: 'same-origin' });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+      const users = (data.users || []).filter((user) => user.uid >= 1000 || user.uid === 0 || user.name === 'ubuntu');
+      const serviceCount = (data.users || []).length - users.length;
+      box.innerHTML =
+        '<div class="mks-set-users">' +
+        users.map((user) => (
+          '<div class="mks-set-user' + (user.uid === 0 ? ' admin' : '') + '">' +
+          '<div class="mks-set-user-head"><strong>' + escapeHtml(user.name) + '</strong>' +
+          '<span class="mks-set-user-kind">' + escapeHtml(user.kind) + '</span></div>' +
+          '<small>UID ' + user.uid + ' · GID ' + user.gid + ' · ' + escapeHtml(user.home) + ' · ' + escapeHtml(user.shell) + '</small>' +
+          '</div>'
+        )).join('') +
+        '</div>' +
+        '<p class="mks-set-note">' + users.length + ' cuentas visibles (' + serviceCount + ' cuentas de servicio ocultas por claridad). ' +
+        'Son las cuentas reales de Ubuntu leídas de <code>/etc/passwd</code> en modo solo lectura. ' +
+        'Las preferencias del escritorio MKS (fondo, iconos, accesos) se guardan en este navegador y <strong>no</strong> son cuentas del sistema.</p>';
+    } catch (error) {
+      box.innerHTML = '<div class="mks-set-error">No se pudo consultar los usuarios: ' + escapeHtml(error.message) + '</div>';
     }
   }
 
