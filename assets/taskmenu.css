@@ -1,0 +1,19 @@
+/* MKS_TASKBAR_MENUS_V1 — menús de la barra de tareas y panel de reloj */
+.mks-clock-panel{position:fixed;z-index:100300;width:250px;padding:12px 14px;border:1px solid #7ea8c6;border-radius:8px;background:linear-gradient(150deg,rgba(247,252,255,.98),rgba(207,232,248,.96));box-shadow:0 14px 40px #062a4d66,inset 0 1px #fff;backdrop-filter:blur(18px);font:12px "Segoe UI",Tahoma,sans-serif;color:#1d3d57}
+.mks-clock-time{font-size:26px;font-weight:300;color:#17435f;line-height:1.1}
+.mks-clock-date{margin:3px 0 10px;color:#5f8299;font-size:11px;text-transform:capitalize}
+.mks-cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:3px}
+.mks-cal-head span{text-align:center;color:#6a8ba3;font-size:10px;font-weight:600}
+.mks-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mks-cal-day{display:flex;align-items:center;justify-content:center;height:24px;border:1px solid transparent;border-radius:3px;color:#2d5470;font-size:11px}
+.mks-cal-day.muted{color:#a8bfce}
+.mks-cal-day:hover{border-color:#a9ccdf;background:#e2f1fb}
+.mks-cal-day.today{border-color:#5ba7d6;background:linear-gradient(#d9efff,#a8d8f2);color:#123f5e;font-weight:700}
+.mks-clock-foot{margin-top:8px;padding-top:7px;border-top:1px solid #b6cfe0;color:#5f8299;font-size:11px;text-align:center}
+.mks-context-menu{position:fixed;z-index:100310;min-width:200px;padding:4px;border:1px solid #7ea8c6;border-radius:6px;background:linear-gradient(150deg,rgba(250,253,255,.98),rgba(222,240,250,.97));box-shadow:0 12px 34px #062a4d55,inset 0 1px #fff;backdrop-filter:blur(16px);font:12px "Segoe UI",Tahoma,sans-serif}
+.mks-context-menu button{display:flex;align-items:center;width:100%;padding:7px 11px;border:1px solid transparent;border-radius:3px;background:transparent;color:#1d4a67;text-align:left;font:inherit;cursor:pointer}
+.mks-context-menu button:hover:not(:disabled){border-color:#9cc5de;background:linear-gradient(#fff,#cfe8f7)}
+.mks-context-menu button:disabled{color:#9db4c2;cursor:default}
+.mks-context-menu .mks-menu-heading{padding:6px 11px 5px;color:#3f6a88;font-weight:600;font-size:11px;border-bottom:1px solid #c3d9e5;margin-bottom:3px}
+.mks-menu-sep{height:1px;margin:4px 6px;background:#c3d9e5}
+.taskapp{cursor:pointer}
