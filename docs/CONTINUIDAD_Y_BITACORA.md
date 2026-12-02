@@ -139,3 +139,37 @@
 4. **Iconos generados despues.** Reescribir solo los img existentes deja el
    paquete a medias cuando el contenido se dibuja despues; un MutationObserver
    mantiene la coherencia sin tocar cada modulo.
+
+### Bloques 61 a 64: aplicacion completa de la referencia Aero Glass
+
+| # | Tema | Resultado |
+|---|---|---|
+| 61 | Pack de iconos | 210 SVG CC0 importados, mapa central, 40 tipos de archivo, controles de ventana reales |
+| 62 | Usuarios y avatares | Selector de usuarios autorizados, avatares por cuenta y Terminal como el usuario elegido |
+| 63 | Shell visual | Ventanas, barra, menu de inicio y menus contextuales con el cristal de la referencia |
+| 64 | Apps de la referencia | Bloc de notas real, Calculadora y Abrir con, sobre el backend existente |
+
+### Como quedo aplicada la referencia
+
+| De la referencia | En MKS |
+|---|---|
+| 210 iconos SVG CC0 | `icons/aero-glass/` + `assets/icons.js` como mapa central |
+| Ventana de cristal con desenfoque | `assets/shell.css` sobre las clases existentes de MKS |
+| Barra con orbe, tareas, bandeja y mostrar escritorio | Barra de MKS con el diseno y las funciones de la referencia |
+| Menu de inicio de dos columnas con busqueda | Menu de MKS con la misma estructura y las apps reales |
+| Bloc de notas que guarda | Bloc de notas sobre la API real (`action=write`) |
+| Calculadora | Calculadora operativa con teclado |
+| Explorador con sistema virtual | Explorador real de MKS, con arrastre a la papelera |
+| Login con usuario y avatar | Login de MKS con selector de usuarios autorizados por root |
+| Apps de Ubuntu | Se lanzan en la sesion grafica virtual y se manejan en el navegador |
+
+### Errores y aprendizajes
+
+1. **Doble manejador del boton de mostrar escritorio.** El boton lo controlaban
+   taskmenu.js y shell.js a la vez, y ambos ocultaban las ventanas: nunca se
+   restauraban. Ahora hay una sola implementacion con alternancia.
+2. **El boton de maximizar borraba el icono.** toggleMax escribia texto en el
+   boton y eliminaba el `<img>` del pack; ahora intercambia el SVG.
+3. **Apps dinamicas con identificador saneado.** La ventana se buscaba con un id
+   distinto al real y el Bloc de notas se quedaba en "Cargando".
+4. **Mapear dos veces los resultados de busqueda** dejaba el rotulo undefined.
