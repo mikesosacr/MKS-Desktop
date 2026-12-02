@@ -156,17 +156,53 @@
     attachDismiss();
   }
 
+  function showDesktop() {
+    $$('.window').forEach((element) => {
+      if (element.classList.contains('hidden')) return;
+      element.classList.add('hidden');
+    });
+    $$('.taskapp').forEach((button) => button.classList.remove('active'));
+  }
+
+  function taskbarAreaMenu(event) {
+    const autohide = window.mksSettings && window.mksSettings.get('taskbarAutohide') === true;
+    buildMenu(event.clientX, event.clientY, 'Barra de tareas', [
+      ['Mostrar escritorio', showDesktop, false],
+      null,
+      ['Abrir el Panel de control', () => {
+        if (typeof openApp === 'function') openApp('settings');
+      }, false],
+      [autohide ? 'Mostrar siempre la barra' : 'Ocultar la barra automáticamente', () => {
+        if (window.mksSettings) window.mksSettings.set('taskbarAutohide', !autohide);
+      }, false],
+    ]);
+  }
+
   function bind() {
     const taskbar = $('.taskbar');
     if (!taskbar) return;
     taskbar.addEventListener('contextmenu', (event) => {
       const button = event.target.closest('.taskapp');
-      if (!button) return;
+      if (!button) {
+        if (event.target.closest('.clock') || event.target.closest('.mks-tray-icon') || event.target.closest('.start')) return;
+        event.preventDefault();
+        taskbarAreaMenu(event);
+        return;
+      }
       event.preventDefault();
       taskbarMenu(event, button);
     });
+    taskbar.addEventListener('dblclick', (event) => {
+      if (event.target.closest('.taskapp') || event.target.closest('.clock') || event.target.closest('.mks-tray-icon') || event.target.closest('.start')) return;
+      showDesktop();
+    });
     const clock = $('.clock');
     if (clock) {
+      clock.addEventListener('click', (event) => {
+        event.preventDefault();
+        if ($('#mksClockPanel')) { removeMenus(); return; }
+        clockPanel({ clientX: event.clientX, clientY: event.clientY });
+      });
       clock.addEventListener('contextmenu', (event) => {
         event.preventDefault();
         clockPanel(event);
