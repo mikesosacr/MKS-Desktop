@@ -89,3 +89,10 @@
 .mks-place.locked:hover{border-color:#c9a96a;background:linear-gradient(#fffbf2,#f8efd8)}
 .mks-place-lock{display:block;margin-top:2px;color:#a0762a;font-size:10px}
 .mks-place.locked img{opacity:.75}
+
+/* MKS_BROWSER_V1 — ventana Navegador */
+.mks-browser-view{position:absolute;inset:0;display:flex;flex-direction:column;background:#0b1620}
+.mks-browser-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#f4f9fc,#dbe9f3);border-bottom:1px solid #b3ccdc;color:#33566f}
+.mks-browser-url{flex:1;padding:4px 8px;border:1px solid #a7c2d4;border-radius:3px;background:#fff;color:#2a5470;font:12px Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mks-browser-state{color:#5f7f96;font-size:11px}
+.mks-browser-frame{flex:1;min-height:0;width:100%;border:0;background:#000}

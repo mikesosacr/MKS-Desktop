@@ -1020,6 +1020,7 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
   <div class="shortcut" tabindex="0" data-open="system"><span class="ico"><img src="/icons/mks-aero/computer.svg" alt="" width="42" height="42" draggable="false"></span><span>Equipo</span></div>
   <div class="shortcut" tabindex="0" data-open="terminal"><span class="ico"><img src="/icons/mks-aero/terminal.svg" alt="" width="42" height="42" draggable="false"></span><span>Terminal</span></div>
   <div class="shortcut" tabindex="0" data-open="about"><span class="ico"><img src="/icons/mks-aero/security.svg" alt="" width="42" height="42" draggable="false"></span><span>Acerca de MKS</span></div>
+   <div class="shortcut" tabindex="0" data-open="browser"><span class="ico"><img src="/icons/mks-aero/network.svg" alt="" width="42" height="42" draggable="false"></span><span>Navegador</span></div>
    <div class="shortcut" tabindex="0" data-open="network"><span class="ico"><img src="/icons/mks-aero/network.svg" alt="" width="42" height="42" draggable="false"></span><span>Conexiones de red</span></div>
    <div class="shortcut" tabindex="0" data-open="audio"><span class="ico"><img src="/icons/mks-aero/volume.svg" alt="" width="42" height="42" draggable="false"></span><span>Volumen</span></div>
    <div class="shortcut" tabindex="0" data-open="trash"><span class="ico"><img src="/icons/mks-aero/trash-empty.svg" alt="Papelera vacía" width="42" height="42" draggable="false"></span><span>Papelera de reciclaje</span></div>
@@ -1203,6 +1204,10 @@ settings:{title:"Panel de control",icon:"<img class='mks-app-icon' src='/icons/m
     <p class="mks-set-note">Las preferencias personales se guardan en este navegador. La configuración privilegiada del servidor (unidades systemd, credenciales, usuarios del sistema) se administra desde la Terminal.</p>
    </div>
   </div>
+ </div>`},
+ browser:{title:"Navegador",icon:"<img class='mks-app-icon' src='/icons/mks-aero/network.svg' alt=''>",toolbar:"Navegador Chromium real del servidor",body:`<div class="mks-browser-view">
+  <div class="mks-browser-bar"><button type="button" class="mks-btn" data-browser-reload title="Recargar">⟳</button><span class="mks-browser-url" id="mksBrowserUrl">https://129.153.217.162/</span><span class="mks-browser-state" id="mksBrowserState">Conectando…</span></div>
+  <iframe class="mks-browser-frame" id="mksBrowserFrame" title="Navegador" allow="clipboard-read; clipboard-write"></iframe>
  </div>`},
  trash:{title:"Papelera de reciclaje",icon:"<img class='mks-app-icon' src='/icons/mks-aero/trash.svg' alt=''>",toolbar:"Papelera · elementos eliminados del disco",body:`<div class="mks-trash-view">
   <div class="mks-trash-toolbar"><span class="mks-trash-hint">Los elementos eliminados se conservan con su ruta original y se pueden restaurar.</span><button type="button" class="mks-btn" data-trash-refresh>Actualizar</button></div>
@@ -1462,6 +1467,7 @@ document.addEventListener("click",async e=>{
 });
 
 function initApp(key,w){
+  if(key==="browser")initBrowserApp(w);
   if(key==="settings"&&window.mksSettings)window.mksSettings.open(w);
   if(key==="network"&&window.mksSystemApps)window.mksSystemApps.network.open(w);
   if(key==="audio"&&window.mksSystemApps)window.mksSystemApps.audio.open(w);
@@ -1470,6 +1476,17 @@ function initApp(key,w){
  if(key==="monitor"&&window.mksSystemApps)window.mksSystemApps.monitor.open(w);
  if(key==="system"&&window.mksSystemApps)window.mksSystemApps.system.open(w);
  if(key==="terminal")initTerminal(w);
+}
+function initBrowserApp(w){
+ const frame=w.querySelector("#mksBrowserFrame");
+ const state=w.querySelector("#mksBrowserState");
+ if(!frame||w.dataset.browserReady==="1")return;
+ w.dataset.browserReady="1";
+ const url="/apps/browser/vnc.html?autoconnect=1&resize=scale&reconnect=1";
+ frame.src=url;
+ frame.addEventListener("load",()=>{ if(state)state.textContent="Navegador listo"; });
+ const reload=w.querySelector("[data-browser-reload]");
+ if(reload)reload.addEventListener("click",()=>{ frame.src=url; if(state)state.textContent="Recargando…"; });
 }
 function initTerminal(w){
  const output=w.querySelector("#terminalOutput");

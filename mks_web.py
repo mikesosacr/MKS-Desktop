@@ -6,10 +6,13 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from http.cookies import SimpleCookie
 from collections import defaultdict, deque
-import os, json, time, re, hmac, hashlib, secrets, threading, shlex, subprocess
+import os, json, time, re, hmac, hashlib, secrets, threading, shlex, subprocess, socket, select, http.client
 
 WEB_ROOT = "/home/ubuntu/mks-desktop"
 API_ROOT = "http://127.0.0.1:8766"
+BROWSER_APP_HOST = "127.0.0.1"
+BROWSER_APP_PORT = 6080
+BROWSER_APP_PREFIX = "/apps/browser"
 PUBLIC_ORIGIN = "https://129.153.217.162"
 COOKIE = "mks_session"
 IDLE_TIMEOUT = 1800
@@ -41,6 +44,8 @@ def verify_password(password):
 
 
 class MKSHandler(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=WEB_ROOT, **kwargs)
 
@@ -48,10 +53,12 @@ class MKSHandler(SimpleHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Frame-Options", "DENY")
-        self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+        same_origin_frame = getattr(self, "_mks_same_origin_frame", False)
+        self.send_header("X-Frame-Options", "SAMEORIGIN" if same_origin_frame else "DENY")
+        self.send_header("Content-Security-Policy", "frame-ancestors 'self'" if same_origin_frame else "frame-ancestors 'none'")
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         super().end_headers()
+        self._mks_same_origin_frame = False
 
     def send_json(self, status, data, headers=()):
         body = json.dumps(data, ensure_ascii=False).encode()
@@ -307,7 +314,118 @@ class MKSHandler(SimpleHTTPRequestHandler):
                    f"{COOKIE}={token}; Path=/; Max-Age={MAX_SESSION_AGE}; HttpOnly; Secure; SameSite=Strict"),)
         self.send_json(200, {"ok": True, "authenticated": True}, cookie)
 
+    def browser_app_request(self):
+        """Reenvia una peticion HTTP al appliance noVNC (loopback)."""
+        origin = self.headers.get("Origin", "").rstrip("/")
+        if origin and not hmac.compare_digest(origin, PUBLIC_ORIGIN):
+            return self.send_json(403, {"error": "Origen no permitido"})
+        if not self.authenticated():
+            return self.send_json(401, {"error": "Sesion no autenticada"})
+        target = self.path[len(BROWSER_APP_PREFIX):] or "/"
+        if not target.startswith("/"):
+            return self.send_json(404, {"error": "Ruta no disponible"})
+        forwarded = {}
+        for header, value in self.headers.items():
+            if header.lower() in ("host", "connection", "origin", "referer", "content-length", "keep-alive"):
+                continue
+            forwarded[header] = value
+        forwarded["Host"] = "%s:%d" % (BROWSER_APP_HOST, BROWSER_APP_PORT)
+        forwarded["Origin"] = PUBLIC_ORIGIN
+        forwarded["Connection"] = "close"
+        try:
+            upstream = http.client.HTTPConnection(BROWSER_APP_HOST, BROWSER_APP_PORT, timeout=30)
+            upstream.request("GET", target, headers=forwarded)
+            response = upstream.getresponse()
+            body = response.read()
+            status = response.status
+            upstream_headers = response.getheaders()
+            upstream.close()
+        except (OSError, ValueError, http.client.HTTPException):
+            return self.send_json(502, {"error": "No se pudo contactar el navegador"})
+        self.send_response(status)
+        for name, value in upstream_headers:
+            if name.lower() in ("content-length", "connection", "transfer-encoding", "date", "server", "keep-alive", "x-frame-options", "content-security-policy"):
+                continue
+            self.send_header(name, value)
+        self._mks_same_origin_frame = True
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if body:
+            self.wfile.write(body)
+        return True
+
+    def browser_app_websocket(self):
+        """Tunel WebSocket crudo hacia noVNC, tras validar sesion y origen."""
+        origin = self.headers.get("Origin", "").rstrip("/")
+        if origin and not hmac.compare_digest(origin, PUBLIC_ORIGIN):
+            return self.send_json(403, {"error": "Origen no permitido"})
+        if not self.authenticated():
+            return self.send_json(401, {"error": "Sesion no autenticada"})
+        key = self.headers.get("Sec-WebSocket-Key", "")
+        if not key:
+            return self.send_json(400, {"error": "WebSocket no valido"})
+        upstream = socket.create_connection((BROWSER_APP_HOST, BROWSER_APP_PORT), timeout=10)
+        target = self.path[len(BROWSER_APP_PREFIX):] or "/"
+        if not target.startswith("/"):
+            upstream.close()
+            return self.send_json(404, {"error": "Ruta no disponible"})
+        # noVNC abre el WebSocket en /websockify; se reescribe a la raiz del appliance.
+        if target.startswith("/websockify"):
+            target = "/"
+        handshake = [
+            "GET %s HTTP/1.1" % target,
+            "Host: %s:%d" % (BROWSER_APP_HOST, BROWSER_APP_PORT),
+            "Upgrade: websocket",
+            "Connection: Upgrade",
+            "Sec-WebSocket-Key: %s" % key,
+            "Sec-WebSocket-Version: 13",
+            "Origin: %s" % PUBLIC_ORIGIN,
+            "",
+            "",
+        ]
+        upstream.sendall("\r\n".join(handshake).encode("utf-8"))
+        response = upstream.recv(4096)
+        if b"101" not in response.split(b"\r\n")[0]:
+            upstream.close()
+            return self.send_json(502, {"error": "No se pudo abrir el navegador"})
+        self.send_response(101, "Switching Protocols")
+        self.send_header("Upgrade", "websocket")
+        self.send_header("Connection", "Upgrade")
+        self.send_header("Sec-WebSocket-Accept", self.ws_accept(key))
+        self.end_headers()
+        self.wfile.flush()
+        client = self.connection
+        client.setblocking(False)
+        upstream.setblocking(False)
+        try:
+            while True:
+                readable, _, _ = select.select([client, upstream], [], [], 30)
+                if not readable:
+                    break
+                for source in readable:
+                    data = source.recv(65536)
+                    if not data:
+                        return True
+                    (upstream if source is client else client).sendall(data)
+        except (OSError, ValueError):
+            pass
+        finally:
+            try:
+                upstream.close()
+            except OSError:
+                pass
+        return True
+
+    def ws_accept(self, key):
+        import base64
+        digest = hashlib.sha1((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode("utf-8")).digest()
+        return base64.b64encode(digest).decode("ascii")
+
     def do_GET(self):
+        if self.path.startswith(BROWSER_APP_PREFIX):
+            if self.headers.get("Upgrade", "").lower() == "websocket":
+                return self.browser_app_websocket()
+            return self.browser_app_request()
         path = urlsplit(self.path).path
 
         if path == "/terminal/ws":
