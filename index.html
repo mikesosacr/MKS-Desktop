@@ -1085,7 +1085,12 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
 <div class="taskbar" inert>
  <button class="start" id="startBtn" title="Inicio"><span class="start-orb"><img class="mks-brand-mark" src="/icons/mks-aero/mks-logo.svg" alt="" draggable="false"></span></button>
  <div class="taskapps" id="taskapps"></div>
- <div class="tray"><button type="button" class="mks-tray-icon" data-open="audio" title="Volumen del sistema" aria-label="Volumen del sistema"><img src="/icons/mks-aero/volume.svg" alt=""></button><button type="button" class="mks-tray-icon" data-open="network" title="Conexiones de red" aria-label="Conexiones de red"><img src="/icons/mks-aero/network.svg" alt=""></button><button type="button" class="clock" id="mksClock" title="Reloj y calendario" aria-label="Reloj y calendario"><span id="time">--:--</span><span id="date">--/--/----</span></button></div>
+ <div class="tray">
+  <button type="button" class="mks-tray-icon" id="mksTrayAudio" data-tray="audio" title="Volumen del sistema" aria-label="Volumen del sistema" aria-haspopup="dialog"><img src="/icons/mks-aero/volume.svg" alt=""><span class="mks-tray-badge" id="mksTrayAudioBadge" hidden></span></button>
+  <button type="button" class="mks-tray-icon" id="mksTrayNetwork" data-tray="network" title="Conexiones de red" aria-label="Conexiones de red" aria-haspopup="dialog"><img src="/icons/mks-aero/network.svg" alt=""><span class="mks-tray-badge" id="mksTrayNetworkBadge" hidden></span></button>
+  <button type="button" class="clock" id="mksClock" title="Reloj y calendario" aria-label="Reloj y calendario"><span id="time">--:--</span><span id="date">--/--/----</span></button>
+  <button type="button" class="mks-tray-desktop" id="mksTrayDesktop" title="Mostrar escritorio" aria-label="Mostrar escritorio"><span></span></button>
+ </div>
 </div>
 
 <script>

@@ -17,3 +17,61 @@
 .mks-context-menu .mks-menu-heading{padding:6px 11px 5px;color:#3f6a88;font-weight:600;font-size:11px;border-bottom:1px solid #c3d9e5;margin-bottom:3px}
 .mks-menu-sep{height:1px;margin:4px 6px;background:#c3d9e5}
 .taskapp{cursor:pointer}
+
+/* ---------- MKS_TRAY_V2 — bandeja del sistema coherente y panel rapido ---------- */
+.tray{height:42px;display:flex;align-items:center;gap:4px;padding:0 6px 0 10px;border-left:1px solid rgba(255,255,255,.22);color:#eaf7ff;text-shadow:0 1px 2px rgba(4,26,48,.85)}
+.tray .mks-tray-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid transparent;border-radius:5px;background:transparent;color:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+.tray .mks-tray-icon:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28)}
+.tray .mks-tray-icon:focus-visible{outline:2px solid #9be0ff;outline-offset:1px}
+.tray .mks-tray-icon[aria-expanded="true"]{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4)}
+.tray .mks-tray-icon img{width:18px;height:18px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,20,40,.7))}
+.tray .mks-tray-badge{position:absolute;right:2px;bottom:2px;min-width:7px;height:7px;border-radius:50%;background:#ff9a52;box-shadow:0 0 0 1px rgba(3,28,52,.75)}
+.tray .mks-tray-badge.warn{background:#ffca57}
+.tray .mks-tray-badge.bad{background:#ff6b5e}
+.tray .clock{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:74px;height:32px;padding:2px 8px;border:1px solid transparent;border-radius:5px;background:transparent;color:inherit;font:inherit;line-height:1.15;cursor:pointer;transition:background .15s,border-color .15s}
+.tray .clock:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28)}
+.tray .clock:focus-visible{outline:2px solid #9be0ff;outline-offset:1px}
+.tray #time{font-size:12px;font-weight:600;letter-spacing:.2px}
+.tray #date{font-size:10px;color:#bfe0f2;opacity:.9}
+.tray .mks-tray-desktop{display:inline-flex;align-items:flex-end;justify-content:center;width:12px;height:34px;padding:0 2px 0 0;border:0;border-left:1px solid rgba(255,255,255,.18);background:transparent;cursor:pointer}
+.tray .mks-tray-desktop span{display:block;width:3px;height:24px;border-radius:2px;background:rgba(232,248,255,.55);transition:background .15s,height .15s}
+.tray .mks-tray-desktop:hover span{height:30px;background:#dff5ff}
+.tray .mks-tray-desktop:focus-visible{outline:2px solid #9be0ff;outline-offset:1px}
+
+/* Panel rapido de la bandeja */
+.mks-tray-panel{position:fixed;z-index:100320;width:290px;padding:0;overflow:hidden;border:1px solid #7ea8c6;border-radius:9px;background:linear-gradient(150deg,rgba(248,252,255,.98),rgba(214,236,249,.97));box-shadow:0 16px 44px rgba(4,32,58,.55),inset 0 1px #fff;backdrop-filter:blur(18px);font:12px "Segoe UI",Tahoma,sans-serif;color:#1d3d57}
+.mks-tray-panel-head{display:flex;align-items:center;gap:8px;padding:9px 11px;background:linear-gradient(#e9f6ff,#b6dcf4);border-bottom:1px solid #9cc2d9;color:#17435f;font-weight:600}
+.mks-tray-panel-head img{width:16px;height:16px;object-fit:contain}
+.mks-tray-panel-head strong{flex:1}
+.mks-tray-panel-head button{width:20px;height:20px;padding:0;border:1px solid #8fb2c9;border-radius:4px;background:linear-gradient(#fff,#dcebf5);color:#2b5773;font-size:12px;line-height:1;cursor:pointer}
+.mks-tray-panel-head button:hover{background:linear-gradient(#fff,#c2e2f7)}
+.mks-tray-panel-body{padding:10px 12px;max-height:320px;overflow:auto}
+.mks-tray-panel-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #cfe0ea;font-size:11.5px}
+.mks-tray-panel-row:last-child{border-bottom:0}
+.mks-tray-panel-row span{color:#5f8299}
+.mks-tray-panel-row b{color:#17435f;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.mks-tray-panel-state{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;border:1px solid #bcd6e6;border-radius:6px;background:linear-gradient(150deg,#fff,#eef7fc)}
+.mks-tray-panel-state.warn{border-color:#e0c68d;background:linear-gradient(150deg,#fffdf5,#fdf2d8)}
+.mks-tray-panel-state.bad{border-color:#e0b1a9;background:linear-gradient(150deg,#fff8f6,#fdecea)}
+.mks-tray-panel-state i{width:9px;height:9px;flex:none;border-radius:50%;background:#3bb46f;box-shadow:0 0 6px rgba(59,180,111,.6)}
+.mks-tray-panel-state.warn i{background:#e8a33d;box-shadow:0 0 6px rgba(232,163,61,.6)}
+.mks-tray-panel-state.bad i{background:#d9584a;box-shadow:0 0 6px rgba(217,88,74,.6)}
+.mks-tray-panel-state strong{display:block;font-size:12px;color:#17435f}
+.mks-tray-panel-state small{display:block;margin-top:2px;color:#5f8299;font-size:11px;line-height:1.45}
+.mks-tray-panel-actions{display:flex;gap:6px;padding:9px 12px;border-top:1px solid #c3d9e5;background:rgba(255,255,255,.45)}
+.mks-tray-panel-actions button{flex:1;padding:6px 8px;border:1px solid #9dbdd2;border-radius:4px;background:linear-gradient(#fff,#dcebf5);color:#22506f;font:11px "Segoe UI",Tahoma,sans-serif;cursor:pointer}
+.mks-tray-panel-actions button:hover{background:linear-gradient(#fff,#c2e2f7)}
+.mks-tray-panel-actions button.primary{border-color:#4f92bc;background:linear-gradient(#f2fbff,#b7ddf6);font-weight:600}
+
+[data-mks-theme="aero-dark"] .mks-tray-panel{border-color:#33526e;background:linear-gradient(150deg,rgba(26,43,60,.98),rgba(17,28,39,.97));color:#c2dbec;box-shadow:0 16px 44px rgba(0,0,0,.6),inset 0 1px rgba(255,255,255,.08)}
+[data-mks-theme="aero-dark"] .mks-tray-panel-head{background:linear-gradient(#24405c,#1b3046);border-bottom-color:#2e4a63;color:#dceeff}
+[data-mks-theme="aero-dark"] .mks-tray-panel-head button{border-color:#3f6482;background:linear-gradient(#33506b,#22364a);color:#cfe6f7}
+[data-mks-theme="aero-dark"] .mks-tray-panel-row{border-bottom-color:#22384c}
+[data-mks-theme="aero-dark"] .mks-tray-panel-row span{color:#8db3cd}
+[data-mks-theme="aero-dark"] .mks-tray-panel-row b{color:#cfe6f7}
+[data-mks-theme="aero-dark"] .mks-tray-panel-state{border-color:#2e4a63;background:linear-gradient(150deg,#1a2b3c,#152433)}
+[data-mks-theme="aero-dark"] .mks-tray-panel-state strong{color:#dceeff}
+[data-mks-theme="aero-dark"] .mks-tray-panel-state small{color:#8db3cd}
+[data-mks-theme="aero-dark"] .mks-tray-panel-actions{border-top-color:#2e4a63;background:rgba(12,24,36,.4)}
+[data-mks-theme="aero-dark"] .mks-tray-panel-actions button{border-color:#3f6482;background:linear-gradient(#33506b,#22364a);color:#cfe6f7}
+[data-mks-theme="aero-dark"] .mks-tray-panel-actions button.primary{border-color:#4f92bc;background:linear-gradient(#2f6d96,#1e4a70);color:#f2fbff}

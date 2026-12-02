@@ -21,7 +21,8 @@
   }
 
   function removeMenus() {
-    $$('#mksTaskMenu,#mksClockPanel').forEach((element) => element.remove());
+    $$('#mksTaskMenu,#mksClockPanel,#mksTrayPanel').forEach((element) => element.remove());
+    $$('.mks-tray-icon').forEach((element) => element.setAttribute('aria-expanded', 'false'));
     document.removeEventListener('pointerdown', onOutside, true);
     document.removeEventListener('keydown', onKeyDown, true);
   }
@@ -29,8 +30,10 @@
   function onOutside(event) {
     const menu = $('#mksTaskMenu');
     const panel = $('#mksClockPanel');
+    const tray = $('#mksTrayPanel');
     if (menu && !menu.contains(event.target) && !event.target.closest('.taskapp')) removeMenus();
     else if (panel && !panel.contains(event.target) && !event.target.closest('.clock')) removeMenus();
+    else if (tray && !tray.contains(event.target) && !event.target.closest('.mks-tray-icon')) removeMenus();
   }
 
   function onKeyDown(event) {
@@ -178,6 +181,147 @@
     ]);
   }
 
+  /* ------------------- Panel rapido de la bandeja ------------------- */
+
+  function formatBytes(value) {
+    const bytes = Number(value) || 0;
+    if (bytes < 1024) return bytes + ' B';
+    const units = ['KB', 'MB', 'GB', 'TB'];
+    let size = bytes / 1024;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit += 1; }
+    return size.toFixed(size >= 10 ? 0 : 1) + ' ' + units[unit];
+  }
+
+  function positionTrayPanel(panel, anchor) {
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    let left = 6;
+    let top = Math.max(6, innerHeight - rect.height - 8);
+    if (anchor) {
+      const anchorRect = anchor.getBoundingClientRect();
+      left = Math.max(6, Math.min(anchorRect.left + anchorRect.width / 2 - rect.width / 2, innerWidth - rect.width - 8));
+      top = anchorRect.top - rect.height - 8;
+      if (top < 6) top = Math.min(innerHeight - rect.height - 8, anchorRect.bottom + 8);
+    }
+    panel.style.left = Math.round(left) + 'px';
+    panel.style.top = Math.round(Math.max(6, Math.min(top, innerHeight - rect.height - 8))) + 'px';
+  }
+
+  function trayPanelShell(kind, title, icon, anchor) {
+    removeMenus();
+    const panel = document.createElement('div');
+    panel.id = 'mksTrayPanel';
+    panel.className = 'mks-tray-panel';
+    panel.dataset.kind = kind;
+    if (anchor && anchor.id) panel.dataset.anchorId = anchor.id;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', title);
+    panel.innerHTML =
+      '<div class="mks-tray-panel-head">' +
+      '<img src="/icons/mks-aero/' + icon + '" alt="">' +
+      '<strong>' + escapeHtml(title) + '</strong>' +
+      '<button type="button" aria-label="Cerrar">✕</button></div>' +
+      '<div class="mks-tray-panel-body"><div class="mks-tray-panel-row"><span>Consultando…</span><b></b></div></div>' +
+      '<div class="mks-tray-panel-actions">' +
+      '<button type="button" data-tray-action="refresh">Actualizar</button>' +
+      '<button type="button" class="primary" data-tray-action="open">Abrir ventana</button></div>';
+    document.body.appendChild(panel);
+    positionTrayPanel(panel, anchor);
+    panel.querySelector('.mks-tray-panel-head button').addEventListener('click', removeMenus);
+    panel.querySelector('[data-tray-action="refresh"]').addEventListener('click', () => loadTrayPanel(kind, panel));
+    panel.querySelector('[data-tray-action="open"]').addEventListener('click', () => {
+      removeMenus();
+      if (typeof openApp === 'function') openApp(kind);
+    });
+    attachDismiss();
+    return panel;
+  }
+
+  async function loadTrayPanel(kind, panel) {
+    const body = panel.querySelector('.mks-tray-panel-body');
+    if (!body) return;
+    const anchor = panel.dataset.anchorId ? document.getElementById(panel.dataset.anchorId) : null;
+    body.innerHTML = '<div class="mks-tray-panel-state"><i></i><div><strong>Consultando…</strong><small>Leyendo el estado real del servidor.</small></div></div>';
+    try {
+      if (kind === 'audio') {
+        const response = await fetch('/api/system/audio', { credentials: 'same-origin', cache: 'no-store' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        const mixer = data.mixer || {};
+        if (data.available) {
+          body.innerHTML =
+            '<div class="mks-tray-panel-state"><i></i><div><strong>Audio disponible</strong><small>' +
+            escapeHtml((data.server && data.server.name) || 'Servidor de audio activo') + '</small></div></div>' +
+            '<div class="mks-tray-panel-row"><span>Volumen maestro</span><b>' +
+            escapeHtml(mixer.master_percent === undefined || mixer.master_percent === null ? '—' : mixer.master_percent + '%') + '</b></div>' +
+            '<div class="mks-tray-panel-row"><span>Estado</span><b>' + (mixer.muted ? 'Silenciado' : 'Activo') + '</b></div>' +
+            ((data.sinks || []).map((sink) => '<div class="mks-tray-panel-row"><span>Salida</span><b>' + escapeHtml(sink.name) + '</b></div>').join('') || '');
+        } else {
+          body.innerHTML =
+            '<div class="mks-tray-panel-state warn"><i></i><div><strong>Sin dispositivo de audio</strong><small>' +
+            escapeHtml(data.detail || 'Este servidor no expone salida de audio.') + '</small></div></div>';
+        }
+        setTrayBadge('#mksTrayAudioBadge', data.available ? '' : '!', data.available ? '' : 'warn');
+      } else {
+        const response = await fetch('/api/system/network', { credentials: 'same-origin', cache: 'no-store' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        const interfaces = (data.interfaces || []).filter((item) => item.up);
+        const addresses = (data.addresses || []).filter((entry) => entry.address !== '127.0.0.1');
+        const online = interfaces.length > 0;
+        body.innerHTML =
+          '<div class="mks-tray-panel-state' + (online ? '' : ' bad') + '"><i></i><div><strong>' +
+          (online ? 'Conectado' : 'Sin interfaces activas') + '</strong><small>' +
+          escapeHtml(data.hostname || 'server') + ' · ' + interfaces.length + ' interface(s) activa(s)</small></div></div>' +
+          '<div class="mks-tray-panel-row"><span>Puerta de enlace</span><b>' +
+          escapeHtml(data.default_gateway || 'No configurada') + '</b></div>' +
+          interfaces.map((item) => {
+            const address = addresses.filter((entry) => entry.interface === item.name).map((entry) => entry.address + '/' + entry.prefix).join(', ');
+            return '<div class="mks-tray-panel-row"><span>' + escapeHtml(item.name) + '</span><b>' +
+              escapeHtml(address || 'Sin IPv4') + '</b></div>' +
+              '<div class="mks-tray-panel-row"><span>Tráfico</span><b>↓ ' + formatBytes(item.rx_bytes) + ' · ↑ ' + formatBytes(item.tx_bytes) + '</b></div>';
+          }).join('');
+        setTrayBadge('#mksTrayNetworkBadge', online ? '' : '!', online ? '' : 'bad');
+      }
+    } catch (error) {
+      body.innerHTML = '<div class="mks-tray-panel-state bad"><i></i><div><strong>No se pudo consultar</strong><small>' +
+        escapeHtml(error.message) + '</small></div></div>';
+    }
+    positionTrayPanel(panel, anchor);
+  }
+
+  function setTrayBadge(selector, text, kind) {
+    const badge = $(selector);
+    if (!badge) return;
+    if (!text) { badge.hidden = true; badge.textContent = ''; return; }
+    badge.hidden = false;
+    badge.textContent = text;
+    badge.className = 'mks-tray-badge' + (kind ? ' ' + kind : '');
+  }
+
+  function openTrayPanel(kind, anchor) {
+    const title = kind === 'audio' ? 'Volumen del sistema' : 'Conexiones de red';
+    const icon = kind === 'audio' ? 'volume.svg' : 'network.svg';
+    const panel = trayPanelShell(kind, title, icon, anchor);
+    $$('.mks-tray-icon').forEach((element) => element.setAttribute('aria-expanded', 'false'));
+    if (anchor) anchor.setAttribute('aria-expanded', 'true');
+    loadTrayPanel(kind, panel);
+  }
+
+  async function refreshTrayBadges() {
+    // Solo se consulta cuando hay sesion: antes del acceso la API responderia 401.
+    const lock = document.getElementById('mkLock');
+    if (lock && !lock.hidden) return;
+    try {
+      const response = await fetch('/api/system/network', { credentials: 'same-origin', cache: 'no-store' });
+      if (!response.ok) return;
+      const data = await response.json();
+      const online = (data.interfaces || []).some((item) => item.up);
+      setTrayBadge('#mksTrayNetworkBadge', online ? '' : '!', online ? '' : 'bad');
+    } catch (error) { /* sin datos: sin insignia */ }
+  }
+
   function bind() {
     const taskbar = $('.taskbar');
     if (!taskbar) return;
@@ -214,10 +358,22 @@
     }
     const trayIcons = $$('.mks-tray-icon');
     trayIcons.forEach((icon) => {
+      icon.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const kind = icon.dataset.tray || 'network';
+        if ($('#mksTrayPanel') && $('#mksTrayPanel').dataset.kind === kind) { removeMenus(); return; }
+        openTrayPanel(kind, icon);
+      });
       icon.addEventListener('contextmenu', (event) => {
         event.preventDefault();
+        const kind = icon.dataset.tray || 'network';
         buildMenu(event.clientX, event.clientY, icon.getAttribute('aria-label') || 'Bandeja', [
-          ['Abrir ' + (icon.getAttribute('aria-label') || 'panel'), () => icon.click()],
+          ['Abrir ' + (icon.getAttribute('aria-label') || 'panel'), () => openTrayPanel(kind, icon)],
+          null,
+          ['Abrir la ventana completa', () => {
+            if (typeof openApp === 'function') openApp(kind);
+          }, false],
           null,
           ['Ocultar este indicador', async () => {
             const accepted = window.mksAeroAsk
@@ -225,15 +381,27 @@
               : false;
             if (!accepted) return;
             icon.style.display = 'none';
-            try { localStorage.setItem('mksTrayHidden-' + icon.dataset.open, '1'); } catch (error) { /* ignorar */ }
+            try { localStorage.setItem('mksTrayHidden-' + (icon.dataset.tray || icon.dataset.open), '1'); } catch (error) { /* ignorar */ }
           }, false],
         ]);
       });
     });
+    const desktopButton = $('#mksTrayDesktop');
+    if (desktopButton) {
+      desktopButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        showDesktop();
+      });
+    }
+    refreshTrayBadges();
+    // Las insignias se refrescan periodicamente una vez iniciada la sesion.
+    window.setInterval(() => refreshTrayBadges(), 60000);
     // Restaurar indicadores ocultos previamente
     trayIcons.forEach((icon) => {
       try {
-        if (localStorage.getItem('mksTrayHidden-' + icon.dataset.open) === '1') icon.style.display = 'none';
+        const key = 'mksTrayHidden-' + (icon.dataset.tray || icon.dataset.open);
+        if (localStorage.getItem(key) === '1') icon.style.display = 'none';
       } catch (error) { /* ignorar */ }
     });
   }
