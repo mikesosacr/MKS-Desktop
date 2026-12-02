@@ -79,3 +79,12 @@ Rama `master`, commit base `e0064abc874342686193fa2e0b38a15915269807`, con `inde
 - El tema oscuro cubre de forma global todas las ventanas (contraste WCAG sin infracciones).
 - La barra de tareas responde a clic simple en el reloj, menu contextual y Mostrar escritorio.
 - La API Rust y la Terminal no se modificaron en estos bloques.
+
+### Actualizacion 2 de diciembre de 2026 (bloques 55-57)
+
+- Los programas instalados muestran su icono real del servidor (indice de
+  `/usr/share/icons` y `/usr/share/pixmaps` construido en la API Rust).
+- La bandeja del sistema tiene panel rapido con el estado real de red y audio,
+  insignias de estado y boton de Mostrar escritorio.
+- Las aplicaciones graficas del menu Inicio se lanzan en la sesion virtual
+  (DISPLAY :99) y se manejan desde la ventana Navegador (noVNC).

@@ -94,3 +94,26 @@
    marco por usar el fondo del ancestro. Se debe usar el fondo propio del elemento.
 5. **El reloj solo abria con clic derecho.** La barra parecia inerte porque el panel de
    calendario no respondia al clic simple, que es lo que espera el usuario.
+
+### Bloques 55 a 57
+
+| # | Tema | Resultado |
+|---|---|---|
+| 55 | Biblioteca de iconos reales | Indice del sistema en Rust + endpoint de bytes; 22/22 seguridad y 13/13 iconos en el menu |
+| 56 | Bandeja del sistema | Panel rapido con datos reales, insignias y Mostrar escritorio; 23/23 E2E |
+| 57 | Aplicaciones graficas | Lanzamiento en la sesion :99 y manejo desde el navegador; 19/19 y E2E con noVNC conectado |
+
+### Errores y aprendizajes
+
+1. **Puerto ocupado en las pruebas.** Una instancia de prueba anterior seguia
+   escuchando en 18765 y el test midio la instancia vieja (404 en rutas nuevas).
+   Cada prueba aislada debe usar un puerto exclusivo y comprobar que el proceso
+   levantado es el que responde.
+2. **tiny_http no tiene from_bytes.** La version instalada usa
+   `Response::from_data`; compilar antes de reiniciar evita dejar el binario
+   viejo en produccion.
+3. **Procesos zombis.** Las apps graficas lanzadas deben guardarse como Popen y
+   recogerse con wait() para que /proc/<pid> desaparezca al cerrarlas.
+4. **Iconos simbolicos y con sufijo.** `display-im7.q16` no existe como nombre
+   simple: el indice del sistema debe buscar por nombre de archivo real y no
+   solo por el nombre de la entrada .desktop.
