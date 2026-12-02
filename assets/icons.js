@@ -19,6 +19,7 @@
     trashFull: 'system/recycle-bin-full.svg',
     settings: 'system/control-panel.svg',
     calculator: 'system/calculator.svg',
+    notepad: 'system/notepad.svg',
     calendar: 'system/calendar.svg',
     notepad: 'system/notepad.svg',
     paint: 'system/paint.svg',

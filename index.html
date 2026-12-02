@@ -655,6 +655,24 @@ body{background:#176eb2}
 }
 
 
+/* MKS_APPS_V1 — Bloc de notas y Calculadora (diseno de la referencia) */
+.mks-notepad{display:flex;flex-direction:column;height:100%;background:#fff}
+.mks-notepad-area{flex:1;min-height:0;border:0;padding:10px 12px;resize:none;font:13px Consolas,monospace;color:#1a2430;outline:0;user-select:text}
+.mks-notepad-status{flex:none;padding:4px 10px;border-top:1px solid #d3dce8;background:#eef3f9;color:#5f7f96;font-size:11px}
+.mks-calc{display:flex;flex-direction:column;height:100%;background:#fff}
+.mks-calc-display{padding:12px 10px;text-align:right;font-size:26px;background:#eef3f9;border-bottom:1px solid #d3dce8;min-height:52px;overflow:hidden;color:#1a2430}
+.mks-calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;flex:1}
+.mks-calc-keys button{font-size:16px;border:1px solid #8a97a8;border-radius:4px;background:linear-gradient(#fff,#dfe6ee 50%,#cdd5df 51%,#e6ebf1);color:#1a2430;cursor:pointer}
+.mks-calc-keys button:hover{background:linear-gradient(#fff,#eef4fa 50%,#dde4ec 51%,#f1f5f9)}
+.mks-calc-keys button:active{background:#bcd}
+.mks-openwith{display:flex;flex-direction:column;gap:2px;min-width:210px}
+.mks-openwith button{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid transparent;border-radius:3px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.mks-openwith button:hover:not(:disabled){background:linear-gradient(#eaf6ff,#c7e4fb)}
+.mks-openwith button img{width:20px;height:20px;object-fit:contain}
+[data-mks-theme="aero-dark"] .mks-notepad-status,[data-mks-theme="aero-dark"] .mks-calc-display{background:#101c28;border-color:#2e4a63;color:#c3d9ea}
+[data-mks-theme="aero-dark"] .mks-calc-keys button{border-color:#3f6482;background:linear-gradient(#33506b,#22364a);color:#cfe6f7}
+[data-mks-theme="aero-dark"] .mks-calc-keys button:hover{background:linear-gradient(#3e6180,#2a4258)}
+
 /* MKS_AVATARS_V1 — selector de avatar por cuenta autorizada */
 .mks-avatar-list{display:flex;flex-direction:column;gap:8px;margin:2px 0 10px}
 .mks-avatar-row{display:flex;align-items:center;gap:12px;padding:9px 11px;border:1px solid #c1d8e6;border-radius:7px;background:linear-gradient(150deg,#fff,#f2f9fd)}
@@ -962,6 +980,7 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
 <link rel="stylesheet" href="/assets/shell.css">
 <script src="/assets/icons.js" defer></script>
 <script src="/assets/shell.js" defer></script>
+<script src="/assets/apps.js" defer></script>
 <script src="/assets/startmenu.js" defer></script>
 </head>
 <body>
@@ -1088,6 +1107,8 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
     <button class="program-item" data-open="monitor"><span class="program-icon"><img src="/icons/aero-glass/system/task-manager.svg" alt=""></span><span>Monitor del sistema</span></button>
     <button class="program-item" data-open="terminal"><span class="program-icon"><img src="/icons/aero-glass/system/terminal.svg" alt=""></span><span>Terminal Linux</span></button>
     <button class="program-item" data-open="about"><span class="program-icon"><img src="/icons/aero-glass/actions/info.svg" alt=""></span><span>Acerca de MKS Desktop</span></button>
+    <button class="program-item" data-open="reference:notepad"><span class="program-icon"><img src="/icons/aero-glass/system/notepad.svg" alt=""></span><span>Bloc de notas</span></button>
+    <button class="program-item" data-open="reference:calculator"><span class="program-icon"><img src="/icons/aero-glass/system/calculator.svg" alt=""></span><span>Calculadora</span></button>
    </div>
    <button class="all-programs" id="allPrograms">Todos los programas <span>▶</span></button>
    <label class="start-search"><input id="startSearch" type="search" placeholder="Buscar programas"><span>🔍</span></label>
@@ -1281,7 +1302,12 @@ function openApp(key){
   else if(key==="system"&&window.mksSystemApps)window.mksSystemApps.system.open(w);
   return;
  }
- const s=specs[key];if(!s)return;
+ let s=specs[key];
+ if(!s&&key.startsWith("dynamic:")){
+  const dynamic=window.mksDynamicApps&&window.mksDynamicApps[key.slice(8)];
+  if(dynamic){s=dynamic;key="dynamic-"+key.slice(8)}
+ }
+ if(!s)return;
  w=document.createElement("section");w.className="window";w.id="win-"+key;w.dataset.title=s.title;
  w.style.left=(Math.max(10,Math.min(innerWidth-340,100+seq*24)))+"px";
  w.style.top=(Math.max(12,Math.min(innerHeight-260,65+seq*20)))+"px";seq++;
@@ -1338,6 +1364,13 @@ function toggleMax(w){
 }
 document.addEventListener("click",e=>{
  const open=e.target.closest("[data-open]");
+ if(open&&open.dataset.open.startsWith("reference:")){
+  const which=open.dataset.open.slice("reference:".length);
+  if(which==="notepad"&&window.mksApps)window.mksApps.notepad("","Sin titulo");
+  else if(which==="calculator"&&window.mksApps)window.mksApps.calculator();
+  startmenu.classList.remove("open");
+  return;
+ }
  if(open){
   const welcome=document.getElementById("welcome");
   if(welcome && open.closest("#welcome")){

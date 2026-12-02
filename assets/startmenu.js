@@ -20,6 +20,12 @@
     { id: 'about', name: 'Acerca de MKS Desktop', icon: 'about', category: 'Sistema' },
   ];
 
+  // Apps del escritorio de referencia, conectadas al backend real.
+  const REFERENCE_APPS = [
+    { id: 'reference:notepad', name: 'Bloc de notas', icon: 'notepad', category: 'Aplicaciones' },
+    { id: 'reference:calculator', name: 'Calculadora', icon: 'calculator', category: 'Aplicaciones' },
+  ];
+
   const BASE_PLACES = [
     { label: 'Carpeta personal', path: '/home/ubuntu', icon: 'folder' },
     { label: 'Escritorio', path: '/home/ubuntu/Escritorio', icon: 'folderDesktop' },
@@ -157,6 +163,12 @@
     if (input) input.value = '';
     $('#startmenu')?.classList.remove('open');
     if (result.kind === 'app') {
+      if (result.app.id.startsWith('reference:')) {
+        const which = result.app.id.slice('reference:'.length);
+        if (which === 'notepad') window.mksApps.notepad('', 'Sin título');
+        else if (which === 'calculator') window.mksApps.calculator();
+        return;
+      }
       openApp(result.app.id);
       return;
     }
@@ -241,7 +253,8 @@
     const box = resultsBox();
     const query = state.query;
     if (!query.trim()) { hideResults(); return; }
-    const apps = searchApps(query).map((app) => ({ kind: 'app', app, label: app.name, icon: app.icon, hint: app.category }));
+    const reference = REFERENCE_APPS.filter((app) => !query.trim() || app.name.toLowerCase().includes(query.toLowerCase()));
+    const apps = searchApps(query).concat(reference).map((app) => ({ kind: 'app', app, label: app.name, icon: app.icon, hint: app.category }));
     const places = searchPlaces(query).map((place) => ({ kind: 'place', label: place.label, icon: place.icon, hint: place.path, path: place.path }));
     const settings = searchSettings(query).map((item) => ({ kind: 'setting', label: item.label, icon: 'settings', hint: item.hint }));
     const systemApps = searchSystemApps(query).map((app) => ({
