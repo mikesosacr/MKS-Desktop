@@ -71,8 +71,14 @@
 .mks-set-about code{padding:1px 5px;border:1px solid #cfdde7;border-radius:3px;background:#f4f9fc;font:11px Consolas,monospace;color:#2a5273}
 
 /* ---------- Preferencias globales del escritorio ---------- */
-[data-mks-icons="large"] .shortcut{width:106px}
-[data-mks-icons="large"] .shortcut .ico img{width:54px;height:54px}
+/* Los iconos del escritorio se dimensionan con un selector de id en index.html,
+   por lo que estas reglas necesitan la misma especificidad para aplicarse. */
+:root[data-mks-icons="large"] #desktop .shortcuts .shortcut{width:106px;height:108px}
+:root[data-mks-icons="large"] #desktop .shortcuts .shortcut .ico{width:58px;height:58px}
+:root[data-mks-icons="large"] #desktop .shortcuts .shortcut .ico img{width:54px;height:54px}
+:root[data-mks-icons="normal"] #desktop .shortcuts .shortcut{width:92px;height:94px}
+:root[data-mks-icons="normal"] #desktop .shortcuts .shortcut .ico{width:48px;height:48px}
+:root[data-mks-icons="normal"] #desktop .shortcuts .shortcut .ico img{width:46px;height:46px}
 .mks-taskbar-auto .taskbar{transform:translateY(36px);transition:transform .22s ease}
 .mks-taskbar-auto .taskbar:hover,.mks-taskbar-auto .taskbar:focus-within{transform:translateY(0)}
 .mks-no-effects *,.mks-no-effects *:before,.mks-no-effects *:after{transition:none!important;animation:none!important;backdrop-filter:none!important}

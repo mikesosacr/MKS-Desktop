@@ -58,14 +58,51 @@
     return true;
   }
 
+  let iconObserver = null;
+
+  function currentIconPack() {
+    try {
+      return readAll().iconPack === 'compact' ? 'mks-compact' : 'mks-aero';
+    } catch (error) {
+      return 'mks-aero';
+    }
+  }
+
+  function rewriteIcon(image) {
+    if (!image || image.tagName !== 'IMG') return;
+    const source = image.getAttribute('src') || '';
+    const wanted = currentIconPack();
+    if (source.includes('/icons/mks-aero/')) {
+      image.setAttribute('src', source.replace('/icons/mks-aero/', '/icons/' + wanted + '/'));
+    } else if (source.includes('/icons/mks-compact/')) {
+      image.setAttribute('src', source.replace('/icons/mks-compact/', '/icons/' + wanted + '/'));
+    }
+  }
+
   function applyIconPack(pack) {
     const wanted = pack === 'compact' ? 'mks-compact' : 'mks-aero';
-    document.querySelectorAll('img[src*="/icons/mks-aero/"]').forEach((image) => {
-      image.src = image.src.replace('/icons/mks-aero/', '/icons/' + wanted + '/');
+    document.querySelectorAll('img').forEach((image) => {
+      const source = image.getAttribute('src') || '';
+      if (source.includes('/icons/mks-aero/')) {
+        image.setAttribute('src', source.replace('/icons/mks-aero/', '/icons/' + wanted + '/'));
+      } else if (source.includes('/icons/mks-compact/')) {
+        image.setAttribute('src', source.replace('/icons/mks-compact/', '/icons/' + wanted + '/'));
+      }
     });
-    document.querySelectorAll('img[src*="/icons/mks-compact/"]').forEach((image) => {
-      if (wanted !== 'mks-compact') image.src = image.src.replace('/icons/mks-compact/', '/icons/mks-aero/');
-    });
+    // Los iconos que se anaden despues (Explorador, Papelera, Inicio, Panel)
+    // tambien deben respetar el paquete elegido.
+    if (!iconObserver && document.documentElement) {
+      iconObserver = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          mutation.addedNodes.forEach((node) => {
+            if (!node || node.nodeType !== 1) return;
+            rewriteIcon(node);
+            if (node.querySelectorAll) node.querySelectorAll('img').forEach(rewriteIcon);
+          });
+        });
+      });
+      iconObserver.observe(document.documentElement, { childList: true, subtree: true });
+    }
   }
 
   function applyAll() {
@@ -402,7 +439,7 @@
   const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
 
   window.mksSettings = {
-    get, set, applyAll, reset, populate, bind,
+    get, set, applyAll, reset, populate, bind, applyIconPack,
     open: function (root) {
       if (!root) return;
       bind(root);
