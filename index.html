@@ -1366,7 +1366,7 @@ function fileIcon(name,isDir){
 }
 async function fetchJson(url){const response=await fetch(url,{cache:"no-store"});const data=await response.json().catch(()=>({error:"Respuesta inválida de la API"}));if(response.status===401)window.mksSession?.expired();if(!response.ok)throw new Error(data.error||("HTTP "+response.status));return data}
 async function action(payload){
- const response=await fetch("/api/files/action",{
+ const response=await fetch("/api/fs/action",{
   method:"POST",
   credentials:"same-origin",
   headers:{"Content-Type":"application/json","Accept":"application/json"},
@@ -2429,7 +2429,7 @@ tick();setInterval(tick,1000);
 /* MKS EXPLORER TRASH ACTIONS v4 */
 (function(){
  let dragPath="", dragName="", busy=false;
- const itemSel="#explorerFiles .fileitem[data-file-path]";
+ const itemSel="#explorerFiles .fileitem[data-file-path],#mksFsEntries .mks-fs-row[data-entry],#mksFsEntries .mks-fs-tile[data-entry]";
 
  function toast(msg,type){
   if(typeof window.mksAeroToast==="function")window.mksAeroToast(msg,type||"success");
@@ -2454,7 +2454,8 @@ tick();setInterval(tick,1000);
   try{
    await action({action:"trash",path:path});
    await refreshTrashDesktopIcon();
-   await loadExplorer(explorer.path,{push:false});
+   if(window.mksExplorer&&typeof window.mksExplorer.refresh==="function")await window.mksExplorer.refresh();
+   else if(typeof loadExplorer==="function"&&explorer)await loadExplorer(explorer.path,{push:false});
    toast("«"+name+"» se movió a la Papelera.");
    const tw=windows&&windows.trash;
    if(tw&&!tw.classList.contains("hidden")&&typeof loadTrash==="function")await loadTrash(tw);
@@ -2466,8 +2467,8 @@ tick();setInterval(tick,1000);
  document.addEventListener("dragstart",function(e){
   const el=e.target.closest&&e.target.closest(itemSel);
   if(!el)return;
-  dragPath=el.dataset.filePath||"";
-  dragName=el.dataset.fileName||dragPath.split("/").pop()||"Elemento";
+  dragPath=el.dataset.filePath||el.dataset.entry||"";
+  dragName=el.dataset.fileName||(el.dataset.entry||dragPath).split("/").pop()||"Elemento";
   if(e.dataTransfer){
    e.dataTransfer.effectAllowed="move";
    e.dataTransfer.setData("text/plain",dragPath);

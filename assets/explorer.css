@@ -34,6 +34,15 @@
 .mks-fs-tile small{color:#6c879a;font-size:10px}
 .mks-fs-tile:hover{border-color:#a4cce2;background:#f2fbff}
 .mks-fs-tile.selected{border-color:#579bc3;background:linear-gradient(#eaf8ff,#c2e3f5)}
+
+/* Arrastrar y soltar */
+.mks-fs-row[draggable="true"],.mks-fs-tile[draggable="true"]{cursor:grab}
+.mks-fs-row[draggable="true"]:active,.mks-fs-tile[draggable="true"]:active{cursor:grabbing}
+.mks-fs-dragging{opacity:.45}
+.mks-fs-drop-target{outline:2px solid #3f8fbd;outline-offset:-2px;background:linear-gradient(#e6f6ff,#bfe4f8)!important;border-radius:4px}
+.mks-place-trash.mks-fs-drop-target,#win-trash.mks-fs-drop-target{outline:3px solid #3f8fbd;outline-offset:-3px;background:linear-gradient(#e6f6ff,#bfe4f8)!important}
+[data-mks-theme="aero-dark"] .mks-fs-drop-target{outline-color:#59b8e0;background:linear-gradient(#1e3a52,#163049)!important}
+[data-mks-theme="aero-dark"] .mks-place-trash.mks-fs-drop-target,[data-mks-theme="aero-dark"] #win-trash.mks-fs-drop-target{outline-color:#59b8e0;background:linear-gradient(#1e3a52,#163049)!important}
 .mks-fs-empty{padding:34px 16px;text-align:center;color:#6b879b;line-height:1.7}
 .mks-fs-empty.mks-error{color:#9a4037}
 .mks-fs-retry{margin-top:10px;border:1px solid #9dbbce;border-radius:3px;background:linear-gradient(#fff,#d5e7f1);padding:6px 12px;cursor:pointer}
@@ -89,10 +98,3 @@
 .mks-place.locked:hover{border-color:#c9a96a;background:linear-gradient(#fffbf2,#f8efd8)}
 .mks-place-lock{display:block;margin-top:2px;color:#a0762a;font-size:10px}
 .mks-place.locked img{opacity:.75}
-
-/* MKS_BROWSER_V1 — ventana Navegador */
-.mks-browser-view{position:absolute;inset:0;display:flex;flex-direction:column;background:#0b1620}
-.mks-browser-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#f4f9fc,#dbe9f3);border-bottom:1px solid #b3ccdc;color:#33566f}
-.mks-browser-url{flex:1;padding:4px 8px;border:1px solid #a7c2d4;border-radius:3px;background:#fff;color:#2a5470;font:12px Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mks-browser-state{color:#5f7f96;font-size:11px}
-.mks-browser-frame{flex:1;min-height:0;width:100%;border:0;background:#000}

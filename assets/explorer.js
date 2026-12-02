@@ -240,7 +240,7 @@
     if (state.view === 'icons') {
       container.className = 'mks-fs-entries mks-fs-icons';
       container.innerHTML = state.entries.map((entry) => (
-        '<div class="mks-fs-tile' + (state.selection.has(entry.path) ? ' selected' : '') + '" tabindex="0" data-entry="' + escapeHtml(entry.path) + '">' +
+        '<div class="mks-fs-tile' + (state.selection.has(entry.path) ? ' selected' : '') + '" tabindex="0" draggable="true" data-entry="' + escapeHtml(entry.path) + '">' +
         '<img src="' + iconFor(entry) + '" alt=""><span>' + escapeHtml(entry.name) + '</span>' +
         '<small>' + (entry.is_dir ? 'Carpeta' : formatBytes(entry.size)) + '</small></div>'
       )).join('');
@@ -250,7 +250,7 @@
     container.innerHTML =
       '<div class="mks-fs-row mks-fs-head"><span>Nombre</span><span>Tamaño</span><span>Modificado</span><span>Tipo</span></div>' +
       state.entries.map((entry) => (
-        '<div class="mks-fs-row' + (state.selection.has(entry.path) ? ' selected' : '') + '" tabindex="0" data-entry="' + escapeHtml(entry.path) + '">' +
+        '<div class="mks-fs-row' + (state.selection.has(entry.path) ? ' selected' : '') + '" tabindex="0" draggable="true" data-entry="' + escapeHtml(entry.path) + '">' +
         '<span class="mks-fs-name"><img src="' + iconFor(entry) + '" alt="">' +
         (entry.is_symlink ? '<i class="mks-link" title="Enlace simbólico">↗</i>' : '') +
         escapeHtml(entry.name) + '</span>' +
@@ -546,6 +546,122 @@
     }
   }
 
+  /* ---------------------- Arrastrar y soltar ---------------------- */
+
+  let dragState = null;
+
+  function draggableElement(target) {
+    return target && target.closest
+      ? target.closest('.mks-fs-row[data-entry],.mks-fs-tile[data-entry]')
+      : null;
+  }
+
+  function entryByPath(path) {
+    return state.entries.find((item) => item.path === path) || null;
+  }
+
+  function clearDragMarks() {
+    $$('.mks-fs-dragging,.mks-fs-drop-target').forEach((element) => {
+      element.classList.remove('mks-fs-dragging', 'mks-fs-drop-target');
+    });
+  }
+
+  async function moveEntryTo(sourcePath, destinationPath) {
+    if (!sourcePath || !destinationPath || sourcePath === destinationPath) return;
+    if (destinationPath.indexOf(sourcePath + '/') === 0) {
+      toast('No se puede mover una carpeta dentro de sí misma.', 'error');
+      return;
+    }
+    const source = entryByPath(sourcePath);
+    const name = source ? source.name : sourcePath.split('/').pop();
+    const accepted = window.mksAeroAsk
+      ? await window.mksAeroAsk('Mover elemento', '¿Mover «' + name + '» a la carpeta «' + destinationPath.split('/').pop() + '»?', 'Mover')
+      : true;
+    if (!accepted) return;
+    try {
+      await action({ action: 'move', path: sourcePath, destination: destinationPath });
+      toast('«' + name + '» se movió a «' + destinationPath.split('/').pop() + '».');
+      await load(state.path, { push: false });
+    } catch (error) {
+      toast('No se pudo mover el elemento: ' + error.message, 'error');
+    }
+  }
+
+  function bindDragAndDrop(root) {
+    if (!root || root.dataset.mksDragBound === '1') return;
+    root.dataset.mksDragBound = '1';
+    root.addEventListener('dragstart', (event) => {
+      const element = draggableElement(event.target);
+      if (!element) return;
+      const path = element.dataset.entry;
+      const entry = entryByPath(path);
+      dragState = { path, name: entry ? entry.name : path.split('/').pop() };
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', path);
+        event.dataTransfer.setData('application/x-mks-path', path);
+      }
+      element.classList.add('mks-fs-dragging');
+    });
+    root.addEventListener('dragend', () => {
+      clearDragMarks();
+      dragState = null;
+    });
+    root.addEventListener('dragover', (event) => {
+      const element = draggableElement(event.target);
+      if (!element || !dragState) return;
+      const entry = entryByPath(element.dataset.entry);
+      if (!entry || !entry.is_dir || element.dataset.entry === dragState.path) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      element.classList.add('mks-fs-drop-target');
+    });
+    root.addEventListener('dragleave', (event) => {
+      const element = draggableElement(event.target);
+      if (element && !element.contains(event.relatedTarget)) element.classList.remove('mks-fs-drop-target');
+    });
+    root.addEventListener('drop', async (event) => {
+      const element = draggableElement(event.target);
+      if (!element || !dragState) return;
+      const entry = entryByPath(element.dataset.entry);
+      if (!entry || !entry.is_dir) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const source = dragState.path;
+      const destination = element.dataset.entry;
+      clearDragMarks();
+      dragState = null;
+      await moveEntryTo(source, destination);
+    });
+  }
+
+  function bindTrashDropTargets() {
+    if (document.documentElement.dataset.mksTrashDropBound === '1') return;
+    document.documentElement.dataset.mksTrashDropBound = '1';
+    document.addEventListener('dragover', (event) => {
+      const target = event.target.closest && event.target.closest('.mks-place-trash,#win-trash');
+      if (!target || !dragState) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      target.classList.add('mks-fs-drop-target');
+    });
+    document.addEventListener('dragleave', (event) => {
+      const target = event.target.closest && event.target.closest('.mks-place-trash,#win-trash');
+      if (target && !target.contains(event.relatedTarget)) target.classList.remove('mks-fs-drop-target');
+    });
+    document.addEventListener('drop', async (event) => {
+      const target = event.target.closest && event.target.closest('.mks-place-trash,#win-trash');
+      if (!target || !dragState) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const source = dragState.path;
+      const name = dragState.name;
+      clearDragMarks();
+      dragState = null;
+      await trashEntries([{ path: source, name: name }]);
+    });
+  }
+
   async function trashEntries(entries) {
     if (!entries.length) return;
     const label = entries.length === 1 ? '«' + entries[0].name + '»' : entries.length + ' elementos';
@@ -564,6 +680,7 @@
     }
     if (moved) toast(moved + (moved === 1 ? ' elemento movido a la Papelera.' : ' elementos movidos a la Papelera.'));
     await load(state.path, { push: false });
+    refreshDesktopTrashIcon(-1);
     if (window.mksDesktop && typeof window.mksDesktop.refreshTrash === 'function') window.mksDesktop.refreshTrash();
   }
 
@@ -682,8 +799,21 @@
   function refreshDesktopTrashIcon(count) {
     const img = document.querySelector('.shortcut[data-open="trash"] .ico img');
     if (!img) return;
+    // Si no se indica el numero, se consulta el estado real de la Papelera.
+    if (count < 0) {
+      if (typeof window.refreshTrashDesktopIcon === 'function') {
+        window.refreshTrashDesktopIcon();
+        return;
+      }
+      api('/api/fs/trash').then((data) => {
+        const items = Array.isArray(data.items) ? data.items : [];
+        refreshDesktopTrashIcon(items.length);
+      }).catch(() => { /* se conserva el icono actual */ });
+      return;
+    }
     const full = count > 0;
-    const src = full ? '/icons/mks-aero/trash-full.svg' : '/icons/mks-aero/trash-empty.svg';
+    const pack = (window.mksSettings && window.mksSettings.get('iconPack') === 'compact') ? 'mks-compact' : 'mks-aero';
+    const src = full ? '/icons/' + pack + '/trash-full.svg' : '/icons/' + pack + '/trash-empty.svg';
     if (!img.src.endsWith(src)) img.src = src;
     img.alt = full ? 'Papelera con elementos' : 'Papelera vacía';
   }
@@ -787,6 +917,7 @@
       await trashRequest('/api/fs/trash/restore', id);
       toast('«' + name + '» restaurado en su ubicación original.');
       await openTrashView();
+      refreshDesktopTrashIcon(-1);
     } catch (error) {
       toast('No se pudo restaurar: ' + error.message, 'error');
     }
@@ -801,6 +932,7 @@
       await trashRequest('/api/fs/trash/delete', id);
       toast('«' + name + '» eliminado definitivamente.');
       await openTrashView();
+      refreshDesktopTrashIcon(-1);
     } catch (error) {
       toast('No se pudo eliminar: ' + error.message, 'error');
     }
@@ -831,6 +963,7 @@
     }
     toast(removed + (removed === 1 ? ' elemento eliminado definitivamente.' : ' elementos eliminados definitivamente.'));
     await openTrashView();
+    refreshDesktopTrashIcon(-1);
   }
 
   /* ---------------------- Eventos ---------------------- */
@@ -838,6 +971,9 @@
   function bind(root) {
     if (root.dataset.mksFsBound === '1') return;
     root.dataset.mksFsBound = '1';
+    bindDragAndDrop(root);
+    bindTrashDropTargets();
+    refreshDesktopTrashIcon(-1);
 
     root.addEventListener('click', (event) => {
       const crumb = event.target.closest('[data-crumb]');
@@ -1014,6 +1150,7 @@
     async open(root) {
       if (!root) return;
       bind(root);
+      refreshDesktopTrashIcon(-1);
       if (state.trashView) { openTrashView(); return; }
       if (window.mksSettings) {
         state.view = window.mksSettings.get('explorerView');
@@ -1030,10 +1167,18 @@
         renderEntries();
       }
     },
-    refresh: () => (state.trashView ? openTrashView() : load(state.path, { push: false })),
+    refresh: () => {
+      refreshDesktopTrashIcon(-1);
+      return state.trashView ? openTrashView() : load(state.path, { push: false });
+    },
     navigateTo: (target) => navigate(target),
     openTrash: () => openTrashView(),
     refreshIfTrash: () => { if (state.trashView) openTrashView(); },
+    refreshTrashIcon: () => refreshDesktopTrashIcon(-1),
     state,
   };
+
+  // El icono de la Papelera del escritorio se mantiene al dia aunque la
+  // papelera se modifique desde otra ventana o desde otro dispositivo.
+  window.setInterval(() => refreshDesktopTrashIcon(-1), 30000);
 })();
