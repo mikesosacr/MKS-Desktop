@@ -202,6 +202,7 @@ class MKSHandler(SimpleHTTPRequestHandler):
         api_post_routes = (
             "/api/files/action", "/api/trash/restore", "/api/trash/delete",
             "/api/fs/action", "/api/fs/trash/restore", "/api/fs/trash/delete",
+            "/api/admin/users", "/api/admin/users/admin", "/api/admin/users/delete",
         )
         if path in api_post_routes:
             origin = self.headers.get("Origin", "")
@@ -330,6 +331,7 @@ class MKSHandler(SimpleHTTPRequestHandler):
                 "/api/system/filesystems", "/api/system/performance",
                 "/api/system/users",
                 "/api/system/apps",
+                "/api/admin/users",
             )
             if path not in allowed:
                 self.send_json(404, {"error": "Ruta API no disponible"})

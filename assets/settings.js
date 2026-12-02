@@ -28,6 +28,7 @@
     { id: 'explorer', label: 'Explorador de archivos', icon: 'folder.svg' },
     { id: 'system', label: 'Sistema', icon: 'settings.svg' },
     { id: 'users', label: 'Usuarios y sesiones', icon: 'security.svg' },
+    { id: 'admin', label: 'Administración de usuarios', icon: 'security.svg' },
     { id: 'about', label: 'Acerca de MKS', icon: 'security.svg' },
   ];
 
@@ -100,6 +101,7 @@
     });
     if (id === 'system') loadSystemInfo();
     if (id === 'users') loadUsers();
+    if (id === 'admin') loadAdminSection();
   }
 
   async function loadSystemInfo() {
@@ -156,6 +158,164 @@
     } catch (error) {
       box.innerHTML = '<div class="mks-set-error">No se pudo consultar los usuarios: ' + escapeHtml(error.message) + '</div>';
     }
+  }
+
+/* Fragmento añadido a settings.js: seccion de administracion de usuarios.
+   Se inserta antes de la definicion de escapeHtml mediante el script de build. */
+
+  async function apiRequest(url, options) {
+    const response = await fetch(url, Object.assign({ cache: 'no-store', credentials: 'same-origin' }, options || {}));
+    const data = await response.json().catch(() => ({ error: 'Respuesta inválida del servidor' }));
+    if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+    return data;
+  }
+
+  function notify(message, type) {
+    if (window.mksAeroToast) window.mksAeroToast(message, type || 'success');
+  }
+
+  let adminUsers = [];
+
+  async function loadAdminSection() {
+    const box = $('#mksAdminUsers');
+    if (box) box.innerHTML = '<div class="mks-set-loading">Consultando las cuentas del sistema…</div>';
+    try {
+      const data = await apiRequest('/api/admin/users');
+      const protectedNames = ['ubuntu', 'root', 'opc', 'hestiaweb'];
+      adminUsers = (Array.isArray(data.users) ? data.users : []).map((user) => ({
+        name: user.name,
+        uid: user.uid,
+        home: user.home,
+        shell: user.shell,
+        admin: !!user.admin,
+        protected: protectedNames.indexOf(user.name) >= 0,
+      }));
+      renderAdminUsers();
+    } catch (error) {
+      if (box) box.innerHTML = '<div class="mks-set-error">No se pudo consultar las cuentas: ' + escapeHtml(error.message) + '</div>';
+    }
+  }
+
+  function renderAdminUsers() {
+    const box = $('#mksAdminUsers');
+    if (!box) return;
+    if (!adminUsers.length) {
+      box.innerHTML = '<div class="mks-set-loading">Consultando las cuentas del sistema…</div>';
+      return;
+    }
+    box.innerHTML = '<div class="mks-admin-users">' + adminUsers.map((user) => (
+      '<div class="mks-admin-user" data-name="' + escapeHtml(user.name) + '">' +
+      '<div class="mks-admin-user-head"><strong>' + escapeHtml(user.name) + '</strong>' +
+      (user.admin ? '<span class="mks-admin-badge">Administrador</span>' : '<span class="mks-admin-badge normal">Usuario</span>') +
+      (user.protected ? '<span class="mks-admin-badge lock">Protegida</span>' : '') +
+      '</div>' +
+      '<small>UID ' + user.uid + ' · ' + escapeHtml(user.home) + ' · ' + escapeHtml(user.shell) + '</small>' +
+      (user.protected ? '' :
+        '<div class="mks-admin-user-actions">' +
+        '<button type="button" class="mks-btn" data-admin-toggle="' + escapeHtml(user.name) + '" data-admin-current="' + (user.admin ? '1' : '0') + '">' +
+        (user.admin ? 'Quitar administrador' : 'Hacer administrador') + '</button>' +
+        '<button type="button" class="mks-btn danger" data-admin-delete="' + escapeHtml(user.name) + '">Eliminar cuenta</button>' +
+        '</div>') +
+      '</div>'
+    )).join('') + '</div>';
+  }
+
+  async function createAdminUser() {
+    const name = ($('#mksAdminName') || {}).value || '';
+    const password = ($('#mksAdminPass') || {}).value || '';
+    const confirm = ($('#mksAdminConfirm') || {}).value || '';
+    const admin = ($('#mksAdminSudo') || {}).checked || false;
+    if (!name.trim()) { notify('Escribí un nombre de usuario.', 'error'); return; }
+    if (password.length < 12) { notify('La contraseña debe tener al menos 12 caracteres.', 'error'); return; }
+    if (password !== confirm) { notify('Las contraseñas no coinciden.', 'error'); return; }
+    const button = $('#mksAdminCreate');
+    if (button) button.disabled = true;
+    try {
+      await apiRequest('/api/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ name: name.trim(), password, admin }),
+      });
+      notify('Cuenta «' + name.trim() + '» creada' + (admin ? ' con permisos de administrador.' : '.'));
+      $('#mksAdminName').value = '';
+      $('#mksAdminPass').value = '';
+      $('#mksAdminConfirm').value = '';
+      $('#mksAdminSudo').checked = false;
+      await loadAdminSection();
+    } catch (error) {
+      notify('No se pudo crear la cuenta: ' + error.message, 'error');
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function toggleAdmin(name, currentAdmin) {
+    const target = adminUsers.filter((user) => user.name === name)[0];
+    const promoted = currentAdmin !== '1';
+    const accepted = window.mksAeroAsk
+      ? await window.mksAeroAsk(
+          'Administración de usuarios',
+          promoted
+            ? '¿Conceder permisos de administrador a «' + name + '»? Podrá usar sudo en el servidor.'
+            : '¿Retirar los permisos de administrador de «' + name + '»?',
+          promoted ? 'Conceder administrador' : 'Retirar administrador'
+        )
+      : false;
+    if (!accepted) return;
+    try {
+      await apiRequest('/api/admin/users/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ name, admin: promoted }),
+      });
+      notify(promoted ? '«' + name + '» ahora es administrador.' : '«' + name + '» ya no es administrador.');
+      if (target) target.admin = promoted;
+      renderAdminUsers();
+    } catch (error) {
+      notify('No se pudo modificar la cuenta: ' + error.message, 'error');
+    }
+  }
+
+  async function deleteAdminUser(name) {
+    const accepted = window.mksAeroAsk
+      ? await window.mksAeroAsk(
+          'Eliminar cuenta',
+          '¿Eliminar la cuenta «' + name + '» y su carpeta personal? Esta acción no se puede deshacer.',
+          'Eliminar cuenta'
+        )
+      : false;
+    if (!accepted) return;
+    try {
+      await apiRequest('/api/admin/users/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      notify('Cuenta «' + name + '» eliminada.');
+      adminUsers = adminUsers.filter((user) => user.name !== name);
+      renderAdminUsers();
+    } catch (error) {
+      notify('No se pudo eliminar la cuenta: ' + error.message, 'error');
+    }
+  }
+
+  function bindAdminSection(root) {
+    if (!root || root.dataset.mksAdminBound === '1') return;
+    root.dataset.mksAdminBound = '1';
+    root.addEventListener('click', (event) => {
+      const create = event.target.closest('#mksAdminCreate');
+      if (create) { createAdminUser(); return; }
+      const toggle = event.target.closest('[data-admin-toggle]');
+      if (toggle) { toggleAdmin(toggle.dataset.adminToggle, toggle.dataset.adminCurrent); return; }
+      const remove = event.target.closest('[data-admin-delete]');
+      if (remove) { deleteAdminUser(remove.dataset.adminDelete); return; }
+    });
+    root.addEventListener('keydown', (event) => {
+      if (event.target && event.target.id === 'mksAdminConfirm' && event.key === 'Enter') {
+        event.preventDefault();
+        createAdminUser();
+      }
+    });
   }
 
   function escapeHtml(value) {
@@ -246,6 +406,7 @@
     open: function (root) {
       if (!root) return;
       bind(root);
+      bindAdminSection(root);
       buildNavigation(root);
       populate(root);
       showSection(activeSection());

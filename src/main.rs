@@ -6,6 +6,10 @@ use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tiny_http::{Header, Response, Server, StatusCode};
 
+mod fsapi;
+mod sysinfo;
+mod admin;
+
 const ROOT: &str = "/home/ubuntu/mks-files";
 const TRASH: &str = "/home/ubuntu/mks-files/.Papelera";
 const MAX_BODY: u64 = 65536;
@@ -341,6 +345,32 @@ fn disk_info() -> Response<std::io::Cursor<Vec<u8>>> {
     }
 }
 
+fn fs_reply(result: fsapi::ApiResult<Value>) -> Response<std::io::Cursor<Vec<u8>>> {
+    match result {
+        Ok(value) => reply(value, 200),
+        Err((message, status)) => reply(json!({"error": message}), status),
+    }
+}
+
+fn fs_action(data: &Value) -> Response<std::io::Cursor<Vec<u8>>> {
+    let action = data.get("action").and_then(Value::as_str).unwrap_or("");
+    let path = data.get("path").and_then(Value::as_str).unwrap_or("");
+    let name = data.get("name").and_then(Value::as_str).unwrap_or("");
+    let destination = data.get("destination").and_then(Value::as_str).unwrap_or("");
+    let content = data.get("content").and_then(Value::as_str).unwrap_or("");
+    let result = match action {
+        "mkdir" => fsapi::make_directory(path, name),
+        "newfile" => fsapi::create_file(path, name, content),
+        "rename" => fsapi::rename_item(path, name),
+        "copy" => fsapi::copy_item(path, destination),
+        "move" => fsapi::move_item(path, destination),
+        "write" => fsapi::write_text(path, content),
+        "trash" => fsapi::trash_item(path),
+        _ => Err(("Acción no permitida.".to_string(), 400)),
+    };
+    fs_reply(result)
+}
+
 fn main() {
     let server = Server::http("127.0.0.1:8766").expect("No se pudo iniciar MKS API");
     println!("MKS API escuchando en 127.0.0.1:8766");
@@ -348,6 +378,7 @@ fn main() {
         let url = request.url().to_string();
         let method = request.method().as_str().to_string();
         let route = url.split('?').next().unwrap_or("");
+        let params = fsapi::query_params(&url);
         let response = match (method.as_str(), route) {
             ("GET", "/api/health") => reply(json!({"service":"mks-api","status":"ok"}), 200),
             ("GET", "/api/system/memory") => match fs::read_to_string("/proc/meminfo") {
@@ -369,6 +400,112 @@ fn main() {
             ("GET", "/api/files") => list_files(&url),
             ("GET", "/api/trash") => list_trash(),
             ("GET", "/api/system/disk") => disk_info(),
+            ("GET", "/api/system/info") => fs_reply(sysinfo::info()),
+            ("GET", "/api/system/cpu") => fs_reply(sysinfo::cpu_usage()),
+            ("GET", "/api/system/network") => fs_reply(sysinfo::network()),
+            ("GET", "/api/system/audio") => fs_reply(sysinfo::audio()),
+            ("GET", "/api/system/processes") => fs_reply(sysinfo::processes(25)),
+            ("GET", "/api/system/filesystems") => fs_reply(sysinfo::filesystems()),
+            ("GET", "/api/system/users") => fs_reply(sysinfo::users()),
+            ("GET", "/api/system/apps") => fs_reply(sysinfo::apps()),
+            ("GET", "/api/admin/users") => fs_reply(admin::list_users()),
+            ("POST", "/api/admin/users") => {
+                let mut body = String::new();
+                let read_result = request.as_reader().take(MAX_BODY + 1).read_to_string(&mut body);
+                match read_result {
+                    Ok(_) if body.len() <= MAX_BODY as usize => match serde_json::from_str::<Value>(&body) {
+                        Ok(data) if data.is_object() => fs_reply(admin::create_user(&data)),
+                        _ => reply(json!({"error":"JSON no válido"}), 400),
+                    },
+                    _ => reply(json!({"error":"Solicitud demasiado grande o ilegible"}), 413),
+                }
+            }
+            ("POST", "/api/admin/users/admin") => {
+                let mut body = String::new();
+                let read_result = request.as_reader().take(MAX_BODY + 1).read_to_string(&mut body);
+                match read_result {
+                    Ok(_) if body.len() <= MAX_BODY as usize => match serde_json::from_str::<Value>(&body) {
+                        Ok(data) if data.is_object() => fs_reply(admin::set_admin(&data)),
+                        _ => reply(json!({"error":"JSON no válido"}), 400),
+                    },
+                    _ => reply(json!({"error":"Solicitud demasiado grande o ilegible"}), 413),
+                }
+            }
+            ("POST", "/api/admin/users/delete") => {
+                let mut body = String::new();
+                let read_result = request.as_reader().take(MAX_BODY + 1).read_to_string(&mut body);
+                match read_result {
+                    Ok(_) if body.len() <= MAX_BODY as usize => match serde_json::from_str::<Value>(&body) {
+                        Ok(data) if data.is_object() => fs_reply(admin::delete_user(&data)),
+                        _ => reply(json!({"error":"JSON no válido"}), 400),
+                    },
+                    _ => reply(json!({"error":"Solicitud demasiado grande o ilegible"}), 413),
+                }
+            }
+            ("GET", "/api/system/performance") => fs_reply(sysinfo::performance()),
+            ("GET", "/api/fs/list") => {
+                let path = fsapi::param(&params, "path").unwrap_or("/");
+                let sort = fsapi::param(&params, "sort").unwrap_or("name");
+                let order = fsapi::param(&params, "order").unwrap_or("asc");
+                fs_reply(fsapi::list(path, sort, order))
+            }
+            ("GET", "/api/fs/file") => {
+                let path = fsapi::param(&params, "path").unwrap_or("");
+                fs_reply(fsapi::read_text(path))
+            }
+            ("GET", "/api/fs/search") => {
+                let path = fsapi::param(&params, "path").unwrap_or("/");
+                let query = fsapi::param(&params, "q").unwrap_or("");
+                fs_reply(fsapi::search(path, query))
+            }
+            ("GET", "/api/fs/disks") => fs_reply(fsapi::disks()),
+            ("GET", "/api/fs/trash") => fs_reply(fsapi::list_trash()),
+            ("GET", "/api/fs/download") => {
+                let path = fsapi::param(&params, "path").unwrap_or("");
+                match fsapi::prepare_download(path) {
+                    Ok((bytes, content_type, name)) => {
+                        let type_header = Header::from_bytes("Content-Type", content_type.as_bytes())
+                            .unwrap_or_else(|_| Header::from_bytes("Content-Type", &b"application/octet-stream"[..]).unwrap());
+                        let disposition = format!("attachment; filename=\"{}\"", name.replace('"', ""));
+                        let disposition_header = Header::from_bytes("Content-Disposition", disposition.as_bytes())
+                            .unwrap_or_else(|_| Header::from_bytes("Content-Disposition", &b"attachment"[..]).unwrap());
+                        Response::from_data(bytes)
+                            .with_status_code(StatusCode(200))
+                            .with_header(type_header)
+                            .with_header(disposition_header)
+                    }
+                    Err((message, status)) => reply(json!({"error": message}), status),
+                }
+            }
+            ("POST", "/api/fs/action") => {
+                let mut body = String::new();
+                let read_result = request.as_reader().take(MAX_BODY + 1).read_to_string(&mut body);
+                match read_result {
+                    Ok(_) if body.len() <= MAX_BODY as usize => match serde_json::from_str::<Value>(&body) {
+                        Ok(data) if data.is_object() => fs_action(&data),
+                        _ => reply(json!({"error":"JSON no válido"}), 400),
+                    },
+                    _ => reply(json!({"error":"Solicitud demasiado grande o ilegible"}), 413),
+                }
+            }
+            ("POST", "/api/fs/trash/restore") | ("POST", "/api/fs/trash/delete") => {
+                let mut body = String::new();
+                let read_result = request.as_reader().take(MAX_BODY + 1).read_to_string(&mut body);
+                match read_result {
+                    Ok(_) if body.len() <= MAX_BODY as usize => match serde_json::from_str::<Value>(&body) {
+                        Ok(data) if data.is_object() => {
+                            let id = data.get("id").and_then(Value::as_str).unwrap_or("");
+                            if route == "/api/fs/trash/restore" {
+                                fs_reply(fsapi::restore_trash(id))
+                            } else {
+                                fs_reply(fsapi::delete_trash(id))
+                            }
+                        }
+                        _ => reply(json!({"error":"JSON no válido"}), 400),
+                    },
+                    _ => reply(json!({"error":"Solicitud demasiado grande o ilegible"}), 413),
+                }
+            }
             ("POST", "/api/files/action") | ("POST", "/api/trash/restore") | ("POST", "/api/trash/delete") => {
                 let mut body = String::new();
                 let read_result = request.as_reader().take(MAX_BODY + 1).read_to_string(&mut body);

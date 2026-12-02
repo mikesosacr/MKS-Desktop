@@ -1180,7 +1180,19 @@ settings:{title:"Panel de control",icon:"<img class='mks-app-icon' src='/icons/m
      <div class="mks-set-row"><label>Preferencias del escritorio<small>Se guardan en este navegador mediante almacenamiento local</small></label><output>Perfil MKS local</output></div>
      <p class="mks-set-note">La creación, modificación o eliminación de cuentas de Ubuntu requiere privilegios de administrador y se realiza desde la Terminal con las herramientas del sistema (<code>adduser</code>, <code>usermod</code>, <code>passwd</code>). MKS Desktop no expone operaciones privilegiadas al navegador por seguridad.</p>
     </section>
-    <section class="mks-set-section" data-section="about" role="tabpanel">
+    <section class="mks-set-section" data-section="admin" role="tabpanel">
+     <h3>Crear cuenta del sistema</h3>
+     <div class="mks-admin-form">
+      <div class="mks-set-row"><label for="mksAdminName">Nombre de usuario<small>3-32 caracteres: minúsculas, números, guion o guion bajo</small></label><input id="mksAdminName" type="text" class="mks-admin-input" autocomplete="off" maxlength="32" placeholder="p. ej. mksadmin"></div>
+      <div class="mks-set-row"><label for="mksAdminPass">Contraseña<small>Mínimo 12 caracteres</small></label><input id="mksAdminPass" type="password" class="mks-admin-input" autocomplete="new-password" maxlength="128" placeholder="••••••••"></div>
+      <div class="mks-set-row"><label for="mksAdminConfirm">Repetir contraseña</label><input id="mksAdminConfirm" type="password" class="mks-admin-input" autocomplete="new-password" maxlength="128" placeholder="••••••••"></div>
+      <div class="mks-set-row"><label for="mksAdminSudo">Conceder permisos de administrador<small>Añade la cuenta al grupo sudo de Ubuntu</small></label><input id="mksAdminSudo" type="checkbox"></div>
+      <div class="mks-admin-actions"><button type="button" class="mks-btn" id="mksAdminCreate">Crear usuario</button></div>
+     </div>
+     <h3>Cuentas existentes</h3>
+     <div id="mksAdminUsers"><div class="mks-set-loading">Consultando las cuentas del sistema…</div></div>
+     <p class="mks-set-note">Estas operaciones se ejecutan con privilegios reales a través de un servicio dedicado del sistema (<code>mks-privileged.service</code>) que solo permite crear, eliminar y conceder o retirar el grupo administrador. Las cuentas del sistema y del servicio están protegidas. La sesión de MKS Desktop sigue siendo la tuya; esta sección administra las cuentas de Ubuntu del VPS.</p>
+    </section>    <section class="mks-set-section" data-section="about" role="tabpanel">
      <h3>Acerca de MKS Desktop</h3>
      <div class="mks-set-about"><img src="/icons/mks-aero/mks-logo.svg" alt="MKS Desktop" width="72" height="72">
       <div><strong>MKS Desktop</strong><span>Escritorio web ligero con identidad MKS Aero</span>
