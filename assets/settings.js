@@ -336,6 +336,88 @@
     }
   }
 
+  const AVATAR_CHOICES = [
+    { icon: 'system/user.svg', label: 'Usuario' },
+    { icon: 'system/user-admin.svg', label: 'Administrador' },
+    { icon: 'system/shield.svg', label: 'Escudo' },
+    { icon: 'system/shield-lock.svg', label: 'Seguridad' },
+    { icon: 'system/terminal.svg', label: 'Terminal' },
+    { icon: 'system/control-panel.svg', label: 'Panel' },
+    { icon: 'system/task-manager.svg', label: 'Monitor' },
+    { icon: 'devices/computer.svg', label: 'Equipo' },
+    { icon: 'devices/server.svg', label: 'Servidor' },
+    { icon: 'devices/router.svg', label: 'Red' },
+    { icon: 'network/browser.svg', label: 'Navegador' },
+    { icon: 'folders/folder-documents.svg', label: 'Documentos' },
+    { icon: 'media/volume.svg', label: 'Volumen' },
+  ];
+
+  async function loadAuthorizedUsers() {
+    try {
+      const response = await fetch('/auth/users', { credentials: 'same-origin', cache: 'no-store' });
+      const data = await response.json();
+      return Array.isArray(data.users) ? data.users : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  async function renderAvatars(box) {
+    if (!box) return;
+    const users = await loadAuthorizedUsers();
+    if (!users.length) {
+      box.innerHTML = '<div class="mks-set-note">No se pudieron consultar las cuentas autorizadas.</div>';
+      return;
+    }
+    box.innerHTML = users.map((user) => (
+      '<div class="mks-avatar-row" data-avatar-user="' + escapeHtml(user.name) + '">' +
+      '<img src="/icons/aero-glass/' + escapeHtml(user.avatar || 'system/user.svg') + '" alt="">' +
+      '<div class="mks-avatar-info"><strong>' + escapeHtml(user.name) + '</strong>' +
+      '<small>' + (user.root ? 'Cuenta root' : 'Cuenta autorizada por root') + '</small></div>' +
+      '<div class="mks-avatar-choices">' +
+      AVATAR_CHOICES.map((choice) => (
+        '<button type="button" class="mks-avatar-choice" data-avatar-icon="' + escapeHtml(choice.icon) + '" ' +
+        'title="' + escapeHtml(choice.label) + '" aria-label="' + escapeHtml(choice.label) + '">' +
+        '<img src="/icons/aero-glass/' + escapeHtml(choice.icon) + '" alt=""></button>'
+      )).join('') +
+      '</div></div>'
+    )).join('');
+  }
+
+  async function setAvatar(user, icon) {
+    try {
+      const response = await fetch('/auth/avatar', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ name: user, icon: icon }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) {
+        if (window.mksAeroToast) window.mksAeroToast(data.error || 'No se pudo guardar el avatar.', 'error');
+        return;
+      }
+      if (window.mksAeroToast) window.mksAeroToast('Avatar de «' + user + '» actualizado.', 'success');
+      const box = $('#mksSetAvatars');
+      if (box) await renderAvatars(box);
+    } catch (error) {
+      if (window.mksAeroToast) window.mksAeroToast('No se pudo guardar el avatar: ' + error.message, 'error');
+    }
+  }
+
+  function bindAvatarChoices(root) {
+    if (!root || root.dataset.mksAvatarBound === '1') return;
+    root.dataset.mksAvatarBound = '1';
+    root.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-avatar-icon]');
+      if (!button) return;
+      const row = button.closest('[data-avatar-user]');
+      if (!row) return;
+      setAvatar(row.dataset.avatarUser, button.dataset.avatarIcon);
+    });
+  }
+
   function bindAdminSection(root) {
     if (!root || root.dataset.mksAdminBound === '1') return;
     root.dataset.mksAdminBound = '1';
@@ -444,6 +526,8 @@
       if (!root) return;
       bind(root);
       bindAdminSection(root);
+      bindAvatarChoices(root);
+      renderAvatars($('#mksSetAvatars', root));
       buildNavigation(root);
       populate(root);
       showSection(activeSection());

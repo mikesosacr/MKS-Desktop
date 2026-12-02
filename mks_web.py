@@ -403,12 +403,6 @@ class MKSHandler(SimpleHTTPRequestHandler):
             self.send_json(200, {"ok": True, "authenticated": False}, cookie)
             return
 
-        if path == "/auth/users":
-            # Lista publica minima: solo las cuentas autorizadas por root.
-            users = authorized_users()
-            self.send_json(200, {"users": users, "count": len(users)})
-            return
-
         if path == "/auth/avatar":
             origin = self.headers.get("Origin", "")
             if not origin or not hmac.compare_digest(origin.rstrip("/"), PUBLIC_ORIGIN):
@@ -748,6 +742,12 @@ class MKSHandler(SimpleHTTPRequestHandler):
 
         if path == "/auth/session":
             self.send_json(200, {"authenticated": self.authenticated()})
+            return
+
+        if path == "/auth/users":
+            # Lista publica minima: solo las cuentas autorizadas por root.
+            users = authorized_users()
+            self.send_json(200, {"users": users, "count": len(users)})
             return
 
         if path.startswith(APP_ICON_PREFIX):

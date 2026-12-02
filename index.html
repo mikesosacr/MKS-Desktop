@@ -602,6 +602,17 @@ body{background:#176eb2}
 .mk-avatar svg{width:57px;height:57px;filter:drop-shadow(0 4px 12px #0005)}
 .mk-lock-name{font-size:25px;font-weight:400;letter-spacing:.2px;text-shadow:0 2px 18px #0005}
 .mk-lock-hint{margin:12px 0 22px;color:#d1e4ef;font-size:13px}
+.mk-lock-users{display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 auto 14px;max-width:min(430px,92vw)}
+.mk-lock-users.visible{display:flex}
+.mk-lock-user{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:86px;padding:8px 4px;border:1px solid #ffffff28;border-radius:9px;background:#ffffff10;color:#e8f6ff;font:11px "Segoe UI",Tahoma,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.mk-lock-user:hover{background:#ffffff1f;border-color:#ffffff55;transform:translateY(-1px)}
+.mk-lock-user.selected{border-color:#9be0ff;background:#ffffff26;box-shadow:0 0 0 1px #9be0ff55}
+.mk-lock-user img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,20,40,.6))}
+.mk-lock-user span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-lock-user .mk-lock-user-tag{font-size:9px;color:#bfe6ff;letter-spacing:.4px;text-transform:uppercase}
+.mk-avatar.has-user{background:linear-gradient(145deg,#ffffff38,#a4d8ed18)}
+.mk-avatar.has-user svg{display:none}
+.mk-avatar.has-user img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 4px 12px #0005)}
 .mk-password-wrap{display:none;margin:0 auto;width:min(285px,85vw)}
 .mk-password-wrap.visible{display:block}
 .mk-password-form{display:flex;align-items:center;border-bottom:1px solid #d8edf4a0}
@@ -643,6 +654,23 @@ body{background:#176eb2}
  #mkLock:before,#mkLock:after{animation:none}
 }
 
+
+/* MKS_AVATARS_V1 — selector de avatar por cuenta autorizada */
+.mks-avatar-list{display:flex;flex-direction:column;gap:8px;margin:2px 0 10px}
+.mks-avatar-row{display:flex;align-items:center;gap:12px;padding:9px 11px;border:1px solid #c1d8e6;border-radius:7px;background:linear-gradient(150deg,#fff,#f2f9fd)}
+.mks-avatar-row>img{width:38px;height:38px;flex:none;object-fit:contain}
+.mks-avatar-info{min-width:120px;flex:1}
+.mks-avatar-info strong{display:block;color:#17435f;font-size:13px}
+.mks-avatar-info small{display:block;margin-top:2px;color:#5f7f96;font-size:11px}
+.mks-avatar-choices{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:280px}
+.mks-avatar-choice{width:28px;height:28px;padding:2px;border:1px solid transparent;border-radius:5px;background:transparent;cursor:pointer}
+.mks-avatar-choice:hover{border-color:#8fc0dd;background:#e9f6ff}
+.mks-avatar-choice:focus-visible{outline:2px solid #4b9fd0;outline-offset:1px}
+.mks-avatar-choice img{width:100%;height:100%;object-fit:contain}
+[data-mks-theme="aero-dark"] .mks-avatar-row{border-color:#2e4a63;background:linear-gradient(150deg,#1a2b3c,#152433)}
+[data-mks-theme="aero-dark"] .mks-avatar-info strong{color:#cfe6f7}
+[data-mks-theme="aero-dark"] .mks-avatar-info small{color:#7fa2ba}
+[data-mks-theme="aero-dark"] .mks-avatar-choice:hover{border-color:#4a86ac;background:#22364a}
 
 /* MKS Aero SVG desktop icons */
 .shortcut .ico img {
@@ -938,6 +966,7 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
 
 <div id="mkLock" role="dialog" aria-modal="true" aria-label="Bloqueo de MKS Desktop">
  <div class="mk-lock-center">
+  <div class="mk-lock-users" id="mkLockUsers" role="listbox" aria-label="Usuarios autorizados"></div>
   <button type="button" class="mk-avatar" id="mkAvatar" aria-label="Desbloquear MKS Desktop">
    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
     <circle cx="32" cy="22" r="12" fill="#e9f8ff" fill-opacity=".94"/>
@@ -1185,6 +1214,8 @@ settings:{title:"Panel de control",icon:"<img class='mks-app-icon' src='/icons/a
 <section class="mks-set-section" data-section="users" role="tabpanel">
      <h3>Cuentas de Ubuntu en este servidor</h3>
      <div id="mksSetUsersInfo"><div class="mks-set-loading">Consultando las cuentas del sistema…</div></div>
+     <h3>Avatares de las cuentas autorizadas</h3>
+     <div id="mksSetAvatars" class="mks-avatar-list"><div class="mks-set-loading">Consultando cuentas autorizadas…</div></div>
      <h3>Sesión de MKS Desktop</h3>
      <div class="mks-set-row"><label>Usuario del servicio<small>Cuenta del sistema con la que se ejecutan el puente web y la API</small></label><output id="mksSetServiceUser">ubuntu</output></div>
      <div class="mks-set-row"><label>Preferencias del escritorio<small>Se guardan en este navegador mediante almacenamiento local</small></label><output>Perfil MKS local</output></div>
@@ -1478,7 +1509,13 @@ document.addEventListener("click",async e=>{
 
 function initApp(key,w){
   if(key==="browser")initBrowserApp(w);
-  if(key==="settings"&&window.mksSettings)window.mksSettings.open(w);
+  if(key==="settings"&&window.mksSettings){
+   window.mksSettings.open(w);
+   if(window.mksSessionUser){
+    const host=w.querySelector("#mksSetHost");
+    if(host)host.textContent=window.mksSessionUser;
+   }
+  }
   if(key==="network"&&window.mksSystemApps)window.mksSystemApps.network.open(w);
   if(key==="audio"&&window.mksSystemApps)window.mksSystemApps.audio.open(w);
  if(key==="trash"&&window.mksTrash)window.mksTrash.open(w);
@@ -1853,7 +1890,51 @@ tick();setInterval(tick,1000);
  const $=id=>document.getElementById(id);
  const lock=$("mkLock"),wrap=$("mkPasswordWrap"),password=$("mkPassword");
  const form=$("mkLoginForm"),hint=$("mkLockHint"),error=$("mkLockError");
+ const usersBox=$("mkLockUsers"),avatarBox=$("mkAvatar");
  let busy=false;
+ let authorizedUsers=[];
+ let selectedUser="";
+
+ function avatarUrl(name){
+  const entry=authorizedUsers.find(item=>item.name===name);
+  const icon=entry&&entry.avatar?entry.avatar:"system/user.svg";
+  return "/icons/aero-glass/"+icon;
+ }
+ function renderUsers(){
+  if(!usersBox)return;
+  usersBox.innerHTML=authorizedUsers.map(user=>(
+   '<button type="button" class="mk-lock-user'+(user.name===selectedUser?" selected":"")+'" role="option" data-user="'+user.name+'" aria-selected="'+(user.name===selectedUser?"true":"false")+'">'+
+   '<img src="'+avatarUrl(user.name)+'" alt="">'+
+   '<span>'+user.name+'</span>'+
+   (user.root?'<span class="mk-lock-user-tag">root</span>':'')+
+   '</button>'
+  )).join("");
+  usersBox.classList.toggle("visible",authorizedUsers.length>1);
+  if(avatarBox){
+   const inner=avatarBox.querySelector("img")||document.createElement("img");
+   inner.src=avatarUrl(selectedUser);inner.alt=selectedUser||"MKS Desktop";
+   if(!avatarBox.contains(inner))avatarBox.appendChild(inner);
+   avatarBox.classList.toggle("has-user",!!selectedUser);
+  }
+ }
+ async function loadAuthorizedUsers(){
+  try{
+   const r=await fetch("/auth/users",{credentials:"same-origin",cache:"no-store"});
+   const d=await r.json();
+   authorizedUsers=Array.isArray(d.users)?d.users:[];
+   if(!authorizedUsers.some(user=>user.name===selectedUser)){
+    selectedUser=authorizedUsers.length?authorizedUsers[0].name:"";
+   }
+   renderUsers();
+  }catch(e){authorizedUsers=[];renderUsers()}
+ }
+ usersBox&&usersBox.addEventListener("click",e=>{
+  const button=e.target.closest("[data-user]");
+  if(!button)return;
+  selectedUser=button.dataset.user||"";
+  renderUsers();
+  reveal();
+ });
 
  function isLocallyLocked(){
   try{return sessionStorage.getItem("mksDesktopLocked")==="1"}catch(e){return false}
@@ -1870,7 +1951,8 @@ tick();setInterval(tick,1000);
   hint.textContent="Pulsa Enter o haz clic para entrar";
   error.textContent="";
   password.value="";
-  requestAnimationFrame(()=>$("mkAvatar")?.focus());
+  loadAuthorizedUsers();
+ requestAnimationFrame(()=>$("mkAvatar")?.focus());
  }
  function lockDesktop(){
   try{sessionStorage.setItem("mksDesktopLocked","1")}catch(e){}
@@ -1881,6 +1963,10 @@ tick();setInterval(tick,1000);
   lock.hidden=true;
   password.value="";
   error.textContent="";
+  if(selectedUser){
+   window.mksSessionUser=selectedUser;
+   const host=$("mksSetHost");if(host)host.textContent=selectedUser;
+  }
   try{sessionStorage.removeItem("mksDesktopLocked")}catch(e){}
   requestAnimationFrame(()=>$("startBtn")?.focus());
  }
@@ -1927,7 +2013,7 @@ tick();setInterval(tick,1000);
    const r=await fetch("/auth/login",{
     method:"POST",credentials:"same-origin",cache:"no-store",
     headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({password:value})
+    body:JSON.stringify({password:value,user:selectedUser})
    });
    const d=await r.json().catch(()=>({}));
    if(!r.ok)throw new Error(d.error||(r.status===429?"Demasiados intentos. Espera unos minutos.":"No se pudo iniciar sesión."));
