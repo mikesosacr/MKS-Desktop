@@ -159,12 +159,23 @@
     attachDismiss();
   }
 
+  let hiddenByShell = [];
   function showDesktop() {
-    $$('.window').forEach((element) => {
-      if (element.classList.contains('hidden')) return;
-      element.classList.add('hidden');
-    });
-    $$('.taskapp').forEach((button) => button.classList.remove('active'));
+    const open = $$('.window').filter((element) => !element.classList.contains('hidden'));
+    if (open.length) {
+      hiddenByShell = open;
+      open.forEach((element) => element.classList.add('hidden'));
+      $$('.taskapp').forEach((button) => button.classList.remove('active'));
+      return;
+    }
+    if (hiddenByShell.length) {
+      const restore = hiddenByShell;
+      hiddenByShell = [];
+      restore.forEach((element) => {
+        element.classList.remove('hidden');
+        if (window.mksShell && typeof window.mksShell.focusWindow === 'function') window.mksShell.focusWindow(element);
+      });
+    }
   }
 
   function taskbarAreaMenu(event) {
@@ -406,7 +417,7 @@
     });
   }
 
-  window.mksTaskMenus = { bind, removeMenus };
+  window.mksTaskMenus = { bind, removeMenus, showDesktop };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bind);
   } else {

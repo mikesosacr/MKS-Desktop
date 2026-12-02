@@ -959,7 +959,9 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
 <link rel="stylesheet" href="/assets/taskmenu.css">
 <script src="/assets/taskmenu.js" defer></script>
 <link rel="stylesheet" href="/assets/startmenu.css">
+<link rel="stylesheet" href="/assets/shell.css">
 <script src="/assets/icons.js" defer></script>
+<script src="/assets/shell.js" defer></script>
 <script src="/assets/startmenu.js" defer></script>
 </head>
 <body>
@@ -1283,6 +1285,7 @@ function openApp(key){
  w=document.createElement("section");w.className="window";w.id="win-"+key;w.dataset.title=s.title;
  w.style.left=(Math.max(10,Math.min(innerWidth-340,100+seq*24)))+"px";
  w.style.top=(Math.max(12,Math.min(innerHeight-260,65+seq*20)))+"px";seq++;
+ w.classList.add("active-window");
  w.innerHTML=`<div class="titlebar"><span class="wicon">${s.icon}</span><span class="wtitle">${s.title}</span><div class="wcontrols"><button class="wbtn" data-action="min" title="Minimizar" aria-label="Minimizar"><img src="/icons/aero-glass/window/win-minimize.svg" alt=""></button><button class="wbtn" data-action="max" title="Maximizar" aria-label="Maximizar"><img src="/icons/aero-glass/window/win-maximize.svg" alt=""></button><button class="wbtn close" data-action="close" title="Cerrar" aria-label="Cerrar"><img src="/icons/aero-glass/window/win-close.svg" alt=""></button></div></div><div class="toolbar">${s.toolbar}</div><div class="wcontent">${s.body}</div><div class="status">MKS Desktop</div><div class="resize"></div>`;
  desktop.appendChild(w);windows[key]=w;
  attachTaskButton(key,w,s.title,s.icon);
@@ -1325,8 +1328,11 @@ function toggleMax(w){
  }
  const b=w.querySelector('[data-action="max"]');
  if(b){
-  b.textContent=w.classList.contains("maximized")?"❐":"□";
-  b.title=w.classList.contains("maximized")?"Restaurar":"Maximizar";
+  const maxed=w.classList.contains("maximized");
+  const image=b.querySelector("img");
+  if(image)image.setAttribute("src",maxed?"/icons/aero-glass/window/win-restore.svg":"/icons/aero-glass/window/win-maximize.svg");
+  else b.textContent=maxed?"❐":"□";
+  b.title=maxed?"Restaurar":"Maximizar";
   b.setAttribute("aria-label",b.title);
  }
 }
