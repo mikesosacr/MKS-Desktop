@@ -1053,7 +1053,6 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
     <button class="program-item" data-open="about"><span class="program-icon"><img src="/icons/mks-aero/security.svg" alt=""></span><span>Acerca de MKS Desktop</span></button>
    </div>
    <button class="all-programs" id="allPrograms">Todos los programas <span>▶</span></button>
-    <button class="all-programs" id="systemAppsBtn" type="button">Aplicaciones de Ubuntu <span>▣</span></button>
    <label class="start-search"><input id="startSearch" type="search" placeholder="Buscar programas"><span>🔍</span></label>
   </section>
   <section class="start-right">
@@ -1339,9 +1338,6 @@ const allPrograms=document.getElementById("allPrograms");
 if(allPrograms)allPrograms.onclick=()=>{
  document.querySelectorAll(".program-item").forEach(b=>b.style.display="flex");
  if(startSearch){startSearch.value="";startSearch.focus();}
-};
-const systemAppsBtn=document.getElementById("systemAppsBtn");
-if(systemAppsBtn)systemAppsBtn.onclick=()=>{
  if(window.mksStartMenu)window.mksStartMenu.showSystemApps();
 };
 const explorer={path:"Escritorio",history:["Escritorio"],index:0,entries:[],query:"",request:0,loaded:false};

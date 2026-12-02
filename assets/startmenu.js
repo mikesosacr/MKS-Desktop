@@ -364,7 +364,7 @@
     state.results = collected;
     state.query = '';
     state.active = -1;
-    box.innerHTML = '<div class="mks-start-group">Aplicaciones de Ubuntu detectadas</div>' +
+    box.innerHTML = '<div class="mks-start-group">Aplicaciones de Ubuntu · Todos los programas</div>' +
       collected.map((result, index) => (
         '<button type="button" role="option" aria-selected="false" class="mks-start-item" data-index="' + index + '">' +
         '<img src="/icons/mks-aero/' + result.icon + '" alt="">' +
