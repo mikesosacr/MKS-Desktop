@@ -1,4 +1,18 @@
-/* MKS_SETTINGS_V2 — navegación por secciones y sección Sistema */
+/* MKS_SETTINGS_V3 — Panel de control unificado.
+ * Fusiona la navegacion por secciones (V2) con las reglas visuales de la V1
+ * que se perdieron al migrar: fondo del escritorio, miniaturas, filas,
+ * iconos grandes, barra auto-ocultable y modo sin efectos.
+ * Los temas (claro/oscuro/suave) se aplican desde assets/themes.css.
+ */
+
+/* ---------- Contenedor y cabecera ---------- */
+.mks-set-view{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(145deg,#fff,#f0f8fc);font:12px "Segoe UI",Tahoma,sans-serif;color:#1d3d57;padding:0 0 14px}
+.mks-set-head{display:flex;align-items:center;gap:14px;margin:16px 18px 12px;padding:15px 18px;border:1px solid #aecbde;border-radius:6px;background:linear-gradient(115deg,#fff,#e3f2fb 62%,#c9e5f4);box-shadow:inset 0 1px #fff}
+.mks-set-head img{width:52px;height:52px;filter:drop-shadow(0 3px 3px #24527633)}
+.mks-set-head h2{margin:0 0 3px;font-size:22px;font-weight:400;color:#215778}
+.mks-set-head p{margin:0;color:#5f8299;font-size:12px}
+
+/* ---------- Navegacion por secciones ---------- */
 .mks-set-body{display:flex;flex:1;min-height:0}
 .mks-set-nav{width:210px;flex:none;display:flex;flex-direction:column;gap:2px;padding:12px 8px;overflow:auto;background:linear-gradient(160deg,#eef6fb,#d8e9f5);border-right:1px solid #bdd3e2}
 .mks-set-nav button{display:flex;align-items:center;gap:9px;width:100%;min-height:34px;padding:7px 10px;border:1px solid transparent;border-radius:4px;background:transparent;color:#2a5273;text-align:left;font:12px "Segoe UI",Tahoma,sans-serif;cursor:pointer}
@@ -6,24 +20,35 @@
 .mks-set-nav button:hover{border-color:#a8ccdf;background:linear-gradient(#fff,#cfe6f5)}
 .mks-set-nav button.active{border-color:#5da4d2;background:linear-gradient(#fff,#b3d9f0);color:#164268;font-weight:600;box-shadow:inset 0 1px #fff}
 .mks-set-content{flex:1;min-width:0;display:flex;flex-direction:column;overflow:auto;padding:14px 18px 18px}
-.mks-set-section{display:none;flex-direction:column;gap:4px}
+.mks-set-section{display:none;flex-direction:column;gap:4px;margin:0 0 12px;padding:13px 15px;border:1px solid #c1d8e6;border-radius:6px;background:linear-gradient(150deg,#fff,#f4fafd);box-shadow:inset 0 1px #fff}
 .mks-set-section.active{display:flex}
 .mks-set-section h3{margin:12px 0 8px;color:#3b6888;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
 .mks-set-section h3:first-child{margin-top:0}
 .mks-set-loading{padding:20px;color:#68889c;text-align:center}
 .mks-set-error{padding:14px;border:1px solid #d9b3ab;border-radius:5px;background:#fdf3f1;color:#9a4037;font-size:12px}
-.mks-set-system-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;padding:14px;border:1px solid #c1d8e6;border-radius:6px;background:linear-gradient(150deg,#fff,#f2f9fd)}
-.mks-set-system-grid dt{color:#5f7f96}
-.mks-set-system-grid dd{margin:0;color:#17435f;font-weight:600;overflow-wrap:anywhere}
-.mks-set-about{display:flex;align-items:flex-start;gap:16px;padding:14px;border:1px solid #c1d8e6;border-radius:6px;background:linear-gradient(150deg,#fff,#eef7fc)}
-.mks-set-about img{filter:drop-shadow(0 3px 4px #24527633)}
-.mks-set-about strong{display:block;color:#215778;font-size:15px;font-weight:600}
-.mks-set-about span{display:block;margin-top:4px;color:#5f7f96;font-size:12px;line-height:1.6}
-.mks-set-about code{padding:1px 5px;border:1px solid #cfdde7;border-radius:3px;background:#f4f9fc;font:11px Consolas,monospace;color:#2a5273}
-.mks-set-note{line-height:1.65}
-@media(max-width:760px){.mks-set-nav{width:150px}.mks-set-content{padding:10px}}
-/* Seccion Usuarios */
-/* Sección Usuarios del Panel de control */
+
+/* ---------- Filas de preferencia ---------- */
+.mks-set-row{display:flex;align-items:center;gap:14px;padding:8px 2px;border-bottom:1px dashed #dbe8f0}
+.mks-set-row:last-child{border-bottom:0}
+.mks-set-row label{flex:1;min-width:0;display:block;color:#2d5470;font:600 13px "Segoe UI",Tahoma,sans-serif}
+.mks-set-row label small{display:block;margin-top:3px;color:#7d99ac;font-size:11px;font-weight:400;line-height:1.5;overflow-wrap:anywhere}
+.mks-set-row select{height:30px;min-width:170px;border:1px solid #97b4c7;border-radius:3px;background:#fff;color:#1f4a67;font:12px "Segoe UI",Tahoma,sans-serif;padding:0 6px}
+.mks-set-row input[type="checkbox"]{width:17px;height:17px;flex:none;accent-color:#247cae}
+.mks-set-row output{min-width:120px;padding:5px 10px;border:1px solid #c1d8e6;border-radius:4px;background:#eef5f9;color:#2a5273;font:12px "Segoe UI",sans-serif;font-weight:600}
+.mks-set-note{margin:10px 18px 0;color:#66889d;font-size:11px;line-height:1.65}
+.mks-set-reset{display:flex;justify-content:flex-end;margin:12px 18px 0}
+
+/* ---------- Fondo del escritorio (miniaturas) ---------- */
+.mks-set-walls{display:flex;gap:9px;flex-wrap:wrap;padding:4px 0}
+.mks-set-wall{width:92px;height:58px;border:2px solid transparent;border-radius:5px;cursor:pointer;box-shadow:0 1px 3px #123a5833;position:relative;overflow:hidden}
+.mks-set-wall[data-wall="aero1"]{background:radial-gradient(ellipse at 20% 15%,rgba(125,238,238,.5),transparent 45%),linear-gradient(145deg,#087f9d,#0b507f 70%,#073a65)}
+.mks-set-wall[data-wall="aero2"]{background:linear-gradient(150deg,#123a6d,#1c5d9e 40%,#3f8fc9 75%,#7fc4e8)}
+.mks-set-wall[data-wall="aero3"]{background:linear-gradient(145deg,#0d5c46,#128a66 45%,#27a97c 78%,#7fe0b8)}
+.mks-set-wall[data-wall="aero4"]{background:radial-gradient(ellipse at 30% 15%,#1b2a4a,#0d1526 72%)}
+.mks-set-wall.active{border-color:#eaf9ff;box-shadow:0 0 0 2px #59b8e0,0 2px 6px #123a5855}
+.mks-set-wall span{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;font-size:10px;color:#fff;background:rgba(6,32,56,.55);text-align:center}
+
+/* ---------- Seccion Usuarios y Administracion ---------- */
 .mks-set-users{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-bottom:10px}
 .mks-set-user{padding:10px 12px;border:1px solid #c1d8e6;border-radius:6px;background:linear-gradient(150deg,#fff,#f2f9fd)}
 .mks-set-user.admin{border-color:#c9a96a;background:linear-gradient(150deg,#fffdf6,#f8f0dc)}
@@ -32,4 +57,24 @@
 .mks-set-user-kind{margin-left:auto;padding:2px 8px;border:1px solid #c1d8e6;border-radius:9px;background:#eef5f9;color:#5f7f96;font-size:10px;white-space:nowrap}
 .mks-set-user.admin .mks-set-user-kind{border-color:#c9a96a;background:#f8ecd2;color:#8a6a26}
 .mks-set-user small{display:block;margin-top:5px;color:#5f7f96;font-size:11px;overflow-wrap:anywhere}
-.mks-set-row output{min-width:120px;padding:5px 10px;border:1px solid #c1d8e6;border-radius:4px;background:#eef5f9;color:#2a5273;font:12px "Segoe UI",sans-serif;font-weight:600}
+.mks-admin-form{display:flex;flex-direction:column;gap:4px}
+.mks-admin-input{width:min(260px,44%);min-width:0;height:30px;padding:5px 8px;border:1px solid #97b4c7;border-radius:3px;background:#fff;color:#1f4a67;font:12px "Segoe UI",Tahoma,sans-serif}
+.mks-admin-input:focus-visible{outline:2px solid #4b9fd0;outline-offset:2px}
+.mks-admin-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.mks-set-system-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;padding:14px;border:1px solid #c1d8e6;border-radius:6px;background:linear-gradient(150deg,#fff,#f2f9fd)}
+.mks-set-system-grid dt{color:#5f7f96}
+.mks-set-system-grid dd{margin:0;color:#17435f;font-weight:600;overflow-wrap:anywhere}
+.mks-set-about{display:flex;align-items:flex-start;gap:16px;padding:14px;border:1px solid #c1d8e6;border-radius:6px;background:linear-gradient(150deg,#fff,#eef7fc)}
+.mks-set-about img{filter:drop-shadow(0 3px 4px #24527633)}
+.mks-set-about strong{display:block;color:#215778;font-size:15px;font-weight:600}
+.mks-set-about span{display:block;margin-top:4px;color:#5f7f96;font-size:12px;line-height:1.6}
+.mks-set-about code{padding:1px 5px;border:1px solid #cfdde7;border-radius:3px;background:#f4f9fc;font:11px Consolas,monospace;color:#2a5273}
+
+/* ---------- Preferencias globales del escritorio ---------- */
+[data-mks-icons="large"] .shortcut{width:106px}
+[data-mks-icons="large"] .shortcut .ico img{width:54px;height:54px}
+.mks-taskbar-auto .taskbar{transform:translateY(36px);transition:transform .22s ease}
+.mks-taskbar-auto .taskbar:hover,.mks-taskbar-auto .taskbar:focus-within{transform:translateY(0)}
+.mks-no-effects *,.mks-no-effects *:before,.mks-no-effects *:after{transition:none!important;animation:none!important;backdrop-filter:none!important}
+
+@media(max-width:760px){.mks-set-nav{width:150px}.mks-set-content{padding:10px}.mks-admin-input{width:100%}}

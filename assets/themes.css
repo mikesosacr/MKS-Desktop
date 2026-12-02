@@ -95,8 +95,63 @@
 [data-mks-theme="aero-dark"] .mks-set-row select{background:#101c28;border-color:#33526e;color:#c3d9ea}
 [data-mks-theme="aero-dark"] .mks-set-row output{background:#22364a;border-color:#3f6482;color:#cfe6f7}
 
+/* ---------- Cobertura global: componentes heredados y superficies MKS ---------- */
+[data-mks-theme="aero-dark"] .welcome{background:linear-gradient(#1a2b3c,#152433);color:#c2dbec}
+[data-mks-theme="aero-dark"] .welcome h2{color:#dceeff}
+[data-mks-theme="aero-dark"] .welcome p{color:#a9c6da}
+[data-mks-theme="aero-dark"] .about-view{background:linear-gradient(145deg,#1a2b3c,#152433);color:#c2dbec}
+[data-mks-theme="aero-dark"] .about-view h2{color:#dceeff}
+[data-mks-theme="aero-dark"] .about-note{color:#9dbdd4}
+[data-mks-theme="aero-dark"] .mks-side-title{color:#8db3cd}
+[data-mks-theme="aero-dark"] .mks-place{color:#c2dbec}
+[data-mks-theme="aero-dark"] .mks-place:hover{border-color:#3f6a8c;background:linear-gradient(#2a4761,#1c3a58)}
+[data-mks-theme="aero-dark"] .mks-place.active{border-color:#4a86ac;background:linear-gradient(#2f6d96,#1e4a70);color:#f2fbff}
+[data-mks-theme="aero-dark"] .mks-place.locked:hover{border-color:#6a5a2a;background:linear-gradient(#3a3420,#2a2514)}
+[data-mks-theme="aero-dark"] .mks-fs-path{color:#a9cbe2}
+[data-mks-theme="aero-dark"] .mks-sys-badge{border-color:#33526e;background:linear-gradient(#1c3043,#16263a);color:#a9c6da}
+[data-mks-theme="aero-dark"] .mks-sys-badge.ok{border-color:#2f6b4c;background:linear-gradient(#17352a,#12281f);color:#8fd6ae}
+[data-mks-theme="aero-dark"] .mks-sys-hero h2{color:#dceeff}
+[data-mks-theme="aero-dark"] .mks-sys-hero p{color:#9dbdd4}
+[data-mks-theme="aero-dark"] .mks-sys-card h3{color:#8db3cd}
+[data-mks-theme="aero-dark"] .mks-sys-card dd{color:#cfe6f7}
+[data-mks-theme="aero-dark"] .mks-mon-row{color:#a9c6da;border-bottom-color:#22384c}
+[data-mks-theme="aero-dark"] .mks-mon-row span:first-child{color:#8db3cd}
+[data-mks-theme="aero-dark"] .mks-trash-empty{color:#8db3cd}
+[data-mks-theme="aero-dark"] .mks-trash-empty strong{color:#a9c6da}
+[data-mks-theme="aero-dark"] .mks-browser-bar{background:linear-gradient(#1c3043,#16263a);border-bottom-color:#2e4a63;color:#a9c6da}
+[data-mks-theme="aero-dark"] .mks-browser-url{background:#101c28;border-color:#33526e;color:#c3d9ea}
+[data-mks-theme="aero-dark"] .mks-browser-state{color:#8db3cd}
+[data-mks-theme="aero-dark"] .mks-set-view{background:linear-gradient(150deg,#16242f,#111c27);color:#c2dbec}
+[data-mks-theme="aero-dark"] .mks-set-head h2{color:#dceeff}
+[data-mks-theme="aero-dark"] .mks-set-head p{color:#9dbdd4}
+[data-mks-theme="aero-dark"] .mks-set-section{border-color:#2e4a63;background:linear-gradient(150deg,#1a2b3c,#152433);box-shadow:inset 0 1px #ffffff0d}
+[data-mks-theme="aero-dark"] .mks-set-row{border-bottom-color:#22384c}
+[data-mks-theme="aero-dark"] .mks-set-row label small{color:#7fa2ba}
+[data-mks-theme="aero-dark"] .mks-set-system-grid{border-color:#2e4a63;background:linear-gradient(150deg,#1a2b3c,#152433)}
+[data-mks-theme="aero-dark"] .mks-set-system-grid dt{color:#8db3cd}
+[data-mks-theme="aero-dark"] .mks-set-system-grid dd{color:#cfe6f7}
+[data-mks-theme="aero-dark"] .mks-set-user{border-color:#2e4a63;background:linear-gradient(150deg,#1a2b3c,#152433)}
+[data-mks-theme="aero-dark"] .mks-set-user.admin{border-color:#6a5a2a;background:linear-gradient(150deg,#332d18,#26210f)}
+[data-mks-theme="aero-dark"] .mks-set-user-head strong{color:#cfe6f7}
+[data-mks-theme="aero-dark"] .mks-set-user-kind{border-color:#3f6482;background:#22364a;color:#a9cbe2}
+[data-mks-theme="aero-dark"] .mks-set-user small{color:#7fa2ba}
+[data-mks-theme="aero-dark"] .mks-admin-input{background:#101c28;border-color:#33526e;color:#c3d9ea}
+[data-mks-theme="aero-dark"] .mks-set-wall span{background:rgba(4,16,28,.65)}
+[data-mks-theme="aero-dark"] .mks-set-note{color:#7fa2ba}
+
+/* ---------- Accesibilidad: contraste minimo en superficies claras ---------- */
+.wbtn.close{background:linear-gradient(#e79c90,#c85f52 48%,#a84339 52%,#bd5449);color:#fff}
+.mks-crumb-sep{color:#6d8ca3}
+.mks-set-row label small{color:#5f7f96}
+
 /* ---------- Tema claro suave (bajo consumo) ---------- */
 [data-mks-theme="aero-soft"] .window{backdrop-filter:none;background:#f6fafd}
 [data-mks-theme="aero-soft"] .startmenu{backdrop-filter:none}
 [data-mks-theme="aero-soft"] #mksAeroToast,[data-mks-theme="aero-soft"] .mks-context-menu,[data-mks-theme="aero-soft"] .mks-clock-panel,[data-mks-theme="aero-soft"] #mksTaskMenu{backdrop-filter:none}
 [data-mks-theme="aero-soft"] .taskbar{backdrop-filter:none;background:linear-gradient(#7fb3d9,#17557f 48%,#103a63)}
+
+/* ---------- Fondos del escritorio (data-mks-wallpaper en <html>) ---------- */
+:root[data-mks-wallpaper="aero1"] .desktop{background:radial-gradient(ellipse at 17% 12%,rgba(125,238,238,.34),transparent 38%),radial-gradient(ellipse at 86% 84%,rgba(60,120,192,.42),transparent 48%),linear-gradient(145deg,#087f9d 0%,#106f9f 36%,#0b507f 70%,#073a65 100%)}
+:root[data-mks-wallpaper="aero2"] .desktop{background:radial-gradient(ellipse at 20% 15%,rgba(110,155,255,.35),transparent 42%),radial-gradient(ellipse at 82% 85%,rgba(35,70,170,.5),transparent 52%),linear-gradient(145deg,#14409c 0%,#0a2560 45%,#051238 75%,#030a24 100%)}
+:root[data-mks-wallpaper="aero3"] .desktop{background:radial-gradient(ellipse at 22% 14%,rgba(140,255,190,.30),transparent 40%),radial-gradient(ellipse at 80% 86%,rgba(20,140,90,.48),transparent 52%),linear-gradient(145deg,#0d9a5f 0%,#07754a 40%,#054d31 72%,#032a1c 100%)}
+:root[data-mks-wallpaper="aero4"] .desktop{background:radial-gradient(ellipse at 25% 18%,rgba(170,130,255,.25),transparent 42%),radial-gradient(ellipse at 78% 82%,rgba(70,70,150,.5),transparent 54%),linear-gradient(145deg,#232338 0%,#15152a 48%,#0b0b18 78%,#050510 100%)}
