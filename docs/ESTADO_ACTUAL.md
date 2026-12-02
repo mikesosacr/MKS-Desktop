@@ -70,3 +70,12 @@ La API Rust del repositorio (`src/main.rs`) está alineada con la que está desp
 ## Estado Git observado antes de esta transformación
 
 Rama `master`, commit base `e0064abc874342686193fa2e0b38a15915269807`, con `index.html` y `mks_web.py` modificados y numerosos recursos/respaldos sin seguimiento. Todos esos archivos se conservaron; solo se versionaron los archivos del bloque verificado.
+
+## Actualizacion 2 de diciembre de 2026 (bloques 49-54)
+
+- `mks-browser.service` activo: Brave en Xvfb, x11vnc y noVNC solo en loopback (`5900`, `6080`).
+- Ventana **Navegador** operativa con cliente noVNC autenticado en `/apps/browser/`.
+- El Panel de control aplica fondo, tema, icono grande, auto-ocultar barra y modo sin efectos.
+- El tema oscuro cubre de forma global todas las ventanas (contraste WCAG sin infracciones).
+- La barra de tareas responde a clic simple en el reloj, menu contextual y Mostrar escritorio.
+- La API Rust y la Terminal no se modificaron en estos bloques.

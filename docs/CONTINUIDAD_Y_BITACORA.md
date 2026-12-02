@@ -67,3 +67,30 @@
 - Las pruebas de navegador dependen de Brave en una estación Windows; el VPS no tiene navegador instalado.
 - Red es informativa y no descubre equipos.
 - No hay vista previa ni descarga de archivos, ni copia de seguridad del contenido de usuario.
+
+## 2 de diciembre de 2026
+
+### Bloques 49 a 54
+
+| # | Tema | Resultado |
+|---|---|---|
+| 49 | Navegador grafico real (Brave + Xvfb + x11vnc + noVNC) | Proxy HTTP/WebSocket autenticado; 15/15 seguridad y 11/11 E2E |
+| 50 | Foco del campo de login | Sin recuadro; se usa el subrayado del formulario |
+| 51-53 | Fondos, tema global y Panel de control | Reglas V1 recuperadas, cobertura global del tema, 0 infracciones WCAG |
+| 54 | Barra de tareas | Clic simple en el reloj, menu del area vacia y Mostrar escritorio; 21/21 E2E |
+
+### Errores y aprendizajes
+
+1. **Clave SSH equivocada.** La PPK recuperada de la sesion truncada perteneca a otro servidor
+   (`Webserver Phoenix`). La identidad correcta estaba en la sesion PuTTY guardada
+   `servermks phoenix`. Verificar siempre la identidad antes de diagnosticar.
+2. **El panel V2 sustituyo a V1.** Al migrar el Panel de control a navegacion por secciones se
+   reemplazo `assets/settings.css` en lugar de fusionarlo, y se perdieron las reglas de
+   miniaturas de fondo, filas, iconos grandes, barra auto-ocultable y modo sin efectos.
+   Al migrar hojas de estilo hay que fusionar y comparar con la copia anterior.
+3. **Auditoria de contraste heuristica.** Clasificar "fondo claro/oscuro" daba falsos
+   positivos. El ratio WCAG real (luminancia relativa) es la comprobacion fiable.
+4. **Gradiente con fondo propio.** El boton de cierre es blanco sobre rojo: el auditor lo
+   marco por usar el fondo del ancestro. Se debe usar el fondo propio del elemento.
+5. **El reloj solo abria con clic derecho.** La barra parecia inerte porque el panel de
+   calendario no respondia al clic simple, que es lo que espera el usuario.
