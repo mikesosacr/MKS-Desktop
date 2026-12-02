@@ -195,6 +195,25 @@
     return parts.join('/') || '/';
   }
 
+  // Iconos reales de los programas instalados por el servidor.
+  // Si el archivo no existe, se recurre al icono propio de MKS.
+  function appIconUrl(app, fallback) {
+    const name = String((app && app.icon) || '').trim();
+    if (!name) return '/icons/mks-aero/' + fallback;
+    return '/icons/app/' + encodeURIComponent(name);
+  }
+
+  function fallbackIcons(box, fallbackByKind) {
+    if (!box) return;
+    box.querySelectorAll('img[data-fallback]').forEach((image) => {
+      image.onerror = () => {
+        image.onerror = null;
+        image.src = '/icons/mks-aero/' + (image.dataset.fallback || 'settings.svg');
+      };
+      if (image.complete && image.naturalWidth === 0) image.onerror();
+    });
+  }
+
   function render() {
     const box = resultsBox();
     const query = state.query;
@@ -207,6 +226,8 @@
       app,
       label: app.name,
       icon: app.terminal ? 'terminal.svg' : 'settings.svg',
+      iconUrl: appIconUrl(app, app.terminal ? 'terminal.svg' : 'settings.svg'),
+      iconFallback: app.terminal ? 'terminal.svg' : 'settings.svg',
       hint: app.terminal ? 'Se abre en la Terminal' : 'Aplicación gráfica del servidor',
     }));
     const files = state.files.map((file) => ({
@@ -239,13 +260,14 @@
         const index = collected.length;
         collected.push(result);
         html += '<button type="button" role="option" aria-selected="false" class="mks-start-item" data-index="' + index + '">' +
-          '<img src="/icons/mks-aero/' + result.icon + '" alt="">' +
+          '<img src="' + escapeHtml(result.iconUrl || ('/icons/mks-aero/' + result.icon)) + '" data-fallback="' + escapeHtml(result.iconFallback || result.icon) + '" alt="">' +
           '<span class="mks-start-label">' + escapeHtml(result.label) + '</span>' +
           '<span class="mks-start-hint">' + escapeHtml(result.hint) + '</span></button>';
       });
     });
     state.results = collected;
     box.innerHTML = html;
+    fallbackIcons(box);
     box.hidden = false;
     state.active = -1;
     box.scrollTop = 0;
@@ -353,6 +375,8 @@
       app,
       label: app.name,
       icon: app.terminal ? 'terminal.svg' : 'settings.svg',
+      iconUrl: appIconUrl(app, app.terminal ? 'terminal.svg' : 'settings.svg'),
+      iconFallback: app.terminal ? 'terminal.svg' : 'settings.svg',
       hint: app.terminal ? 'Se abre en la Terminal' : 'Aplicación gráfica del servidor',
     }));
     if (!collected.length) {
@@ -367,10 +391,11 @@
     box.innerHTML = '<div class="mks-start-group">Aplicaciones de Ubuntu · Todos los programas</div>' +
       collected.map((result, index) => (
         '<button type="button" role="option" aria-selected="false" class="mks-start-item" data-index="' + index + '">' +
-        '<img src="/icons/mks-aero/' + result.icon + '" alt="">' +
+        '<img src="' + escapeHtml(result.iconUrl) + '" data-fallback="' + escapeHtml(result.iconFallback) + '" alt="">' +
         '<span class="mks-start-label">' + escapeHtml(result.label) + '</span>' +
         '<span class="mks-start-hint">' + escapeHtml(result.hint) + '</span></button>'
       )).join('');
+    fallbackIcons(box);
     box.hidden = false;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);

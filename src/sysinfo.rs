@@ -1,6 +1,9 @@
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::fs;
+use std::path::Path;
 use std::process::Command;
+use std::sync::{Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -15,6 +18,190 @@ fn read_trimmed(path: &str) -> Option<String> {
     fs::read_to_string(path)
         .ok()
         .map(|value| value.trim().to_string())
+}
+
+/// Directorios donde se buscan los iconos reales de los programas instalados.
+/// Solo se admiten rutas del sistema, nunca rutas relativas ni del usuario.
+const ICON_ROOTS: [&str; 5] = [
+    "/usr/share/icons/hicolor",
+    "/usr/share/icons/Adwaita",
+    "/usr/share/icons/locolor",
+    "/usr/share/icons/default",
+    "/usr/share/pixmaps",
+];
+
+/// Tamaño máximo de un icono servido (512 KiB).
+const ICON_MAX_BYTES: u64 = 512 * 1024;
+
+/// Indice de iconos del sistema, construido una sola vez y reutilizado.
+struct IconIndex {
+    by_stem: HashMap<String, String>,
+    by_file: HashMap<String, String>,
+}
+
+fn icon_score(path: &str) -> i32 {
+    let mut score = 0;
+    if path.contains("/apps/") {
+        score += 100;
+    }
+    if path.contains("symbolic") {
+        score -= 40;
+    }
+    for (position, size) in [
+        "scalable", "512x512", "256x256", "192x192", "128x128", "96x96", "72x72", "64x64", "48x48", "36x36",
+        "32x32", "24x24", "22x22", "16x16",
+    ]
+    .iter()
+    .enumerate()
+    {
+        if path.contains(&format!("/{}/", size)) {
+            score += 20 - position as i32;
+            break;
+        }
+    }
+    score
+}
+
+fn collect_icon_files(directory: &Path, depth: usize, index: &mut IconIndex) {
+    if depth > 3 {
+        return;
+    }
+    let entries = match fs::read_dir(directory) {
+        Ok(entries) => entries,
+        Err(_) => return,
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let file_type = match entry.file_type() {
+            Ok(value) => value,
+            Err(_) => continue,
+        };
+        if file_type.is_dir() {
+            collect_icon_files(&path, depth + 1, index);
+            continue;
+        }
+        if !file_type.is_file() {
+            continue;
+        }
+        let extension = match path.extension().and_then(|value| value.to_str()) {
+            Some(value) => value.to_lowercase(),
+            None => continue,
+        };
+        if !matches!(extension.as_str(), "svg" | "png" | "xpm") {
+            continue;
+        }
+        let text = path.to_string_lossy().to_string();
+        let stem = match path.file_stem().and_then(|value| value.to_str()) {
+            Some(value) => value.to_lowercase(),
+            None => continue,
+        };
+        let file = match path.file_name().and_then(|value| value.to_str()) {
+            Some(value) => value.to_lowercase(),
+            None => continue,
+        };
+        let score = icon_score(&text);
+        let replace = match index.by_stem.get(&stem) {
+            Some(existing) => score > icon_score(existing),
+            None => true,
+        };
+        if replace {
+            index.by_stem.insert(stem, text.clone());
+        }
+        let replace = match index.by_file.get(&file) {
+            Some(existing) => score > icon_score(existing),
+            None => true,
+        };
+        if replace {
+            index.by_file.insert(file, text);
+        }
+    }
+}
+
+fn icon_index() -> &'static Mutex<IconIndex> {
+    static INDEX: OnceLock<Mutex<IconIndex>> = OnceLock::new();
+    INDEX.get_or_init(|| {
+        let mut index = IconIndex {
+            by_stem: HashMap::new(),
+            by_file: HashMap::new(),
+        };
+        for root in ICON_ROOTS {
+            collect_icon_files(Path::new(root), 0, &mut index);
+        }
+        Mutex::new(index)
+    })
+}
+
+/// Resuelve el valor Icon= de una entrada .desktop al archivo real del icono.
+fn resolve_icon(value: &str) -> Option<String> {
+    let trimmed = value.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let base = trimmed
+        .rsplit('/')
+        .next()
+        .unwrap_or(trimmed)
+        .to_lowercase();
+    let index = icon_index().lock().ok()?;
+    if let Some(found) = index.by_stem.get(&base) {
+        return Some(found.clone());
+    }
+    if let Some(found) = index.by_stem.get(&format!("{}-symbolic", base)) {
+        return Some(found.clone());
+    }
+    let short = base.split('.').next().unwrap_or(&base).to_string();
+    if let Some(found) = index.by_stem.get(&short) {
+        return Some(found.clone());
+    }
+    index.by_stem.get(&format!("{}-symbolic", short)).cloned()
+}
+
+/// Identificador opaco del icono: el nombre real del archivo dentro del indice.
+fn icon_id(path: &str) -> String {
+    Path::new(path)
+        .file_name()
+        .and_then(|value| value.to_str())
+        .unwrap_or_default()
+        .to_lowercase()
+}
+
+/// Bytes del icono solicitado por identificador.
+pub fn app_icon(id: &str) -> ApiResult<(Vec<u8>, &'static str)> {
+    let clean = id.trim().to_lowercase();
+    if clean.is_empty()
+        || clean.len() > 128
+        || !clean
+            .chars()
+            .all(|character| character.is_ascii_alphanumeric() || character == '.' || character == '-' || character == '_')
+    {
+        return Err(("Icono no valido.".to_string(), 400));
+    }
+    let index = icon_index()
+        .lock()
+        .map_err(|_| ("Indice de iconos no disponible.".to_string(), 500))?;
+    let path = index
+        .by_file
+        .get(&clean)
+        .cloned()
+        .ok_or_else(|| ("Icono no disponible.".to_string(), 404))?;
+    let metadata = fs::metadata(&path).map_err(|_| ("Icono no disponible.".to_string(), 404))?;
+    if metadata.len() > ICON_MAX_BYTES {
+        return Err(("Icono demasiado grande.".to_string(), 413));
+    }
+    let mime = match Path::new(&path)
+        .extension()
+        .and_then(|value| value.to_str())
+        .unwrap_or("")
+        .to_lowercase()
+        .as_str()
+    {
+        "svg" => "image/svg+xml",
+        "png" => "image/png",
+        "xpm" => "image/x-xpixmap",
+        _ => return Err(("Formato de icono no permitido.".to_string(), 415)),
+    };
+    let bytes = fs::read(&path).map_err(|_| ("Icono no disponible.".to_string(), 404))?;
+    Ok((bytes, mime))
 }
 
 fn os_release() -> (String, String) {
@@ -114,6 +301,7 @@ pub fn apps() -> ApiResult<Value> {
             let mut exec = String::new();
             let mut terminal = false;
             let mut categories = String::new();
+            let mut icon = String::new();
             let mut in_desktop_entry = false;
             for line in text.lines() {
                 if line.starts_with('[') {
@@ -133,6 +321,10 @@ pub fn apps() -> ApiResult<Value> {
                     terminal = value.trim().eq_ignore_ascii_case("true");
                 } else if let Some(value) = line.strip_prefix("Categories=") {
                     categories = value.trim().to_string();
+                } else if let Some(value) = line.strip_prefix("Icon=") {
+                    if icon.is_empty() {
+                        icon = value.trim().to_string();
+                    }
                 }
             }
             if name.is_empty() || exec.is_empty() {
@@ -150,11 +342,16 @@ pub fn apps() -> ApiResult<Value> {
                 .split_whitespace()
                 .collect::<Vec<_>>()
                 .join(" ");
+            // Icono real declarado por la entrada .desktop (nombre o ruta absoluta).
+            let icon_path = resolve_icon(&icon);
+            let icon_id = icon_path.as_deref().map(icon_id).unwrap_or_default();
             items.push(json!({
                 "name": name,
                 "exec": exec,
                 "terminal": terminal || !exec.starts_with('/'),
                 "categories": categories,
+                "icon": icon_id,
+                "icon_file": icon_path.unwrap_or_default(),
                 "desktop_file": path.to_string_lossy(),
             }));
         }

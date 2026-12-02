@@ -3,7 +3,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, unquote, quote
 from http.cookies import SimpleCookie
 from collections import defaultdict, deque
 import os, json, time, re, hmac, hashlib, secrets, threading, shlex, subprocess, socket, select, http.client
@@ -13,6 +13,7 @@ API_ROOT = "http://127.0.0.1:8766"
 BROWSER_APP_HOST = "127.0.0.1"
 BROWSER_APP_PORT = 6080
 BROWSER_APP_PREFIX = "/apps/browser"
+APP_ICON_PREFIX = "/icons/app/"
 PUBLIC_ORIGIN = "https://129.153.217.162"
 COOKIE = "mks_session"
 IDLE_TIMEOUT = 1800
@@ -22,6 +23,12 @@ LOGIN_MAX_ATTEMPTS = 5
 sessions = {}
 attempts = defaultdict(deque)
 lock = threading.Lock()
+
+# Iconos reales de los programas instalados. La resolucion vive en la API Rust
+# (unica fuente de verdad); el puente solo valida y reenvia los bytes.
+APP_ICON_PREFIX = "/icons/app/"
+APP_ICON_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}")
+APP_ICON_MAX_BYTES = 512 * 1024
 
 
 def read_credential():
@@ -52,13 +59,17 @@ class MKSHandler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Cache-Control", "no-store")
+        if getattr(self, "_mks_icon_cache", False):
+            self.send_header("Cache-Control", "private, max-age=86400")
+        else:
+            self.send_header("Cache-Control", "no-store")
         same_origin_frame = getattr(self, "_mks_same_origin_frame", False)
         self.send_header("X-Frame-Options", "SAMEORIGIN" if same_origin_frame else "DENY")
         self.send_header("Content-Security-Policy", "frame-ancestors 'self'" if same_origin_frame else "frame-ancestors 'none'")
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         super().end_headers()
         self._mks_same_origin_frame = False
+        self._mks_icon_cache = False
 
     def send_json(self, status, data, headers=()):
         body = json.dumps(data, ensure_ascii=False).encode()
@@ -314,6 +325,36 @@ class MKSHandler(SimpleHTTPRequestHandler):
                    f"{COOKIE}={token}; Path=/; Max-Age={MAX_SESSION_AGE}; HttpOnly; Secure; SameSite=Strict"),)
         self.send_json(200, {"ok": True, "authenticated": True}, cookie)
 
+    def send_app_icon(self, name):
+        """Reenvia a la API el icono real de un programa instalado."""
+        if not self.authenticated():
+            return self.send_json(401, {"error": "Sesión no autenticada"})
+        identifier = unquote(name)
+        if not APP_ICON_NAME.fullmatch(identifier):
+            return self.send_json(400, {"error": "Icono no válido"})
+        try:
+            upstream = http.client.HTTPConnection("127.0.0.1", 8766, timeout=15)
+            upstream.request("GET", "/api/system/app-icon/" + quote(identifier, safe=""))
+            response = upstream.getresponse()
+            body = response.read(APP_ICON_MAX_BYTES + 1)
+            status = response.status
+            content_type = response.headers.get("Content-Type", "application/octet-stream")
+            upstream.close()
+        except (OSError, ValueError, http.client.HTTPException):
+            return self.send_json(502, {"error": "No se pudo consultar el icono"})
+        if status != 200:
+            return self.send_json(status if status in (400, 404, 413, 415) else 502,
+                                  {"error": "Icono no disponible"})
+        if len(body) > APP_ICON_MAX_BYTES:
+            return self.send_json(413, {"error": "Icono demasiado grande"})
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self._mks_icon_cache = True
+        self.end_headers()
+        self.wfile.write(body)
+        return True
+
     def browser_app_request(self):
         """Reenvia una peticion HTTP al appliance noVNC (loopback)."""
         origin = self.headers.get("Origin", "").rstrip("/")
@@ -369,9 +410,7 @@ class MKSHandler(SimpleHTTPRequestHandler):
         if not target.startswith("/"):
             upstream.close()
             return self.send_json(404, {"error": "Ruta no disponible"})
-        # noVNC abre el WebSocket en /websockify; se reescribe a la raiz del appliance.
-        if target.startswith("/websockify"):
-            target = "/"
+        # Conservar /websockify: es la ruta WebSocket del servidor noVNC.
         handshake = [
             "GET %s HTTP/1.1" % target,
             "Host: %s:%d" % (BROWSER_APP_HOST, BROWSER_APP_PORT),
@@ -434,6 +473,10 @@ class MKSHandler(SimpleHTTPRequestHandler):
 
         if path == "/auth/session":
             self.send_json(200, {"authenticated": self.authenticated()})
+            return
+
+        if path.startswith(APP_ICON_PREFIX):
+            self.send_app_icon(path[len(APP_ICON_PREFIX):])
             return
 
         if path == "/api" or path.startswith("/api/"):

@@ -408,6 +408,19 @@ fn main() {
             ("GET", "/api/system/filesystems") => fs_reply(sysinfo::filesystems()),
             ("GET", "/api/system/users") => fs_reply(sysinfo::users()),
             ("GET", "/api/system/apps") => fs_reply(sysinfo::apps()),
+            ("GET", route) if route.starts_with("/api/system/app-icon/") => {
+                let raw = &route["/api/system/app-icon/".len()..];
+                let id = decode_component(raw).unwrap_or_default();
+                match sysinfo::app_icon(&id) {
+                    Ok((bytes, mime)) => {
+                        let header = Header::from_bytes("Content-Type", mime).unwrap();
+                        Response::from_data(bytes)
+                            .with_status_code(StatusCode(200))
+                            .with_header(header)
+                    }
+                    Err((message, status)) => reply(json!({"error": message}), status),
+                }
+            }
             ("GET", "/api/admin/users") => fs_reply(admin::list_users()),
             ("POST", "/api/admin/users") => {
                 let mut body = String::new();
