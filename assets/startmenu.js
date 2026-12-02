@@ -177,15 +177,38 @@
     }
   }
 
-  function openSystemApp(app) {
+  async function openSystemApp(app) {
     if (app.terminal) {
       // Las aplicaciones de consola se ejecutan en la Terminal Linux real.
       window.dispatchEvent(new CustomEvent('mks:open-terminal'));
       window.dispatchEvent(new CustomEvent('mks:terminal-command', { detail: app.exec }));
       return;
     }
-    if (window.mksAeroToast) {
-      window.mksAeroToast('«' + app.name + '» es una aplicación gráfica. Este servidor no tiene sesión gráfica activa (DISPLAY vacío), por lo que no puede mostrarse aquí; usá la Terminal para aplicaciones de consola.', 'info');
+    // Las aplicaciones graficas se lanzan en la sesion virtual del servidor
+    // (DISPLAY :99) y se manejan desde la ventana Navegador.
+    const desktopFile = String(app.desktop_file || '').split('/').pop() || '';
+    if (!desktopFile) {
+      if (window.mksAeroToast) window.mksAeroToast('No se pudo identificar la entrada de la aplicación.', 'error');
+      return;
+    }
+    if (window.mksAeroToast) window.mksAeroToast('Abriendo «' + app.name + '» en la sesión gráfica del servidor…', 'info');
+    try {
+      const response = await fetch('/apps/launch', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ desktop_file: desktopFile }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) {
+        if (window.mksAeroToast) window.mksAeroToast(data.error || 'No se pudo abrir la aplicación.', 'error');
+        return;
+      }
+      if (typeof openApp === 'function') openApp('browser');
+      if (window.mksAeroToast) window.mksAeroToast('«' + (data.name || app.name) + '» está abierto. Manejalo en la ventana Navegador.', 'success');
+    } catch (error) {
+      if (window.mksAeroToast) window.mksAeroToast('No se pudo abrir la aplicación: ' + error.message, 'error');
     }
   }
 

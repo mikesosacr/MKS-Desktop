@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote, quote
 from http.cookies import SimpleCookie
 from collections import defaultdict, deque
-import os, json, time, re, hmac, hashlib, secrets, threading, shlex, subprocess, socket, select, http.client
+import os, json, time, re, hmac, hashlib, secrets, threading, shlex, subprocess, socket, select, http.client, signal
 
 WEB_ROOT = "/home/ubuntu/mks-desktop"
 API_ROOT = "http://127.0.0.1:8766"
@@ -22,7 +22,67 @@ LOGIN_WINDOW = 300
 LOGIN_MAX_ATTEMPTS = 5
 sessions = {}
 attempts = defaultdict(deque)
+launched_apps = {}
 lock = threading.Lock()
+
+# Directorios donde pueden estar las entradas .desktop lanzables.
+DESKTOP_DIRS = ("/usr/share/applications", "/usr/local/share/applications")
+# Directorios permitidos para el ejecutable de una aplicacion grafica.
+APP_EXEC_PREFIXES = ("/usr/bin/", "/usr/local/bin/", "/opt/", "/usr/lib/")
+
+
+def read_desktop_entry(desktop_file):
+    """Lee una entrada .desktop del sistema y devuelve nombre, terminal y comando."""
+    if not isinstance(desktop_file, str) or not desktop_file:
+        return None
+    if "/" in desktop_file or "\\" in desktop_file:
+        return None
+    name = desktop_file
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.desktop", name):
+        return None
+    for directory in DESKTOP_DIRS:
+        candidate = Path(directory) / name
+        try:
+            resolved = candidate.resolve(strict=True)
+        except (OSError, RuntimeError):
+            continue
+        if resolved.parent != Path(directory).resolve():
+            continue
+        if not resolved.is_file():
+            continue
+        try:
+            text = resolved.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return None
+        title = ""
+        command = ""
+        terminal = False
+        in_entry = False
+        for line in text.splitlines():
+            if line.startswith("["):
+                in_entry = line.strip() == "[Desktop Entry]"
+                continue
+            if not in_entry:
+                continue
+            if line.startswith("Name=") and not title:
+                title = line[5:].strip()
+            elif line.startswith("Exec=") and not command:
+                command = line[5:].strip()
+            elif line.startswith("Terminal="):
+                terminal = line[9:].strip().lower() == "true"
+        if not command:
+            return None
+        for code in ("%f", "%F", "%u", "%U", "%i", "%c", "%k", "%d", "%D", "%n", "%N", "%v", "%m"):
+            command = command.replace(code, "")
+        try:
+            argv = shlex.split(command)
+        except ValueError:
+            return None
+        argv = [part for part in argv if part]
+        if not argv:
+            return None
+        return {"name": title or name, "terminal": terminal, "argv": argv}
+    return None
 
 # Iconos reales de los programas instalados. La resolucion vive en la API Rust
 # (unica fuente de verdad); el puente solo valida y reenvia los bytes.
@@ -122,6 +182,10 @@ class MKSHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
+
+        if path in ("/apps/launch", "/apps/stop"):
+            self.handle_app_action(path)
+            return
 
         if path == "/terminal/execute":
             origin = self.headers.get("Origin", "")
@@ -324,6 +388,123 @@ class MKSHandler(SimpleHTTPRequestHandler):
         cookie = (("Set-Cookie",
                    f"{COOKIE}={token}; Path=/; Max-Age={MAX_SESSION_AGE}; HttpOnly; Secure; SameSite=Strict"),)
         self.send_json(200, {"ok": True, "authenticated": True}, cookie)
+
+    def handle_app_action(self, path):
+        """Ejecuta o cierra aplicaciones graficas del servidor en la sesion :99."""
+        origin = self.headers.get("Origin", "")
+        if not origin or not hmac.compare_digest(origin.rstrip("/"), PUBLIC_ORIGIN):
+            self.send_json(403, {"error": "Origen no permitido"})
+            return
+        if not self.authenticated():
+            self.send_json(401, {"error": "Sesión no autenticada"})
+            return
+        if self.headers.get("Transfer-Encoding"):
+            self.send_json(400, {"error": "Transferencia no permitida"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length < 2 or length > 2048:
+                raise ValueError("Tamaño de solicitud no válido")
+            data = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(data, dict):
+                raise ValueError("JSON no válido")
+        except (ValueError, UnicodeDecodeError, OSError):
+            self.send_json(400, {"error": "Solicitud no válida"})
+            return
+
+        if path == "/apps/stop":
+            pid = data.get("pid")
+            if not isinstance(pid, int) or pid <= 0:
+                self.send_json(400, {"error": "Identificador no válido"})
+                return
+            with lock:
+                tracked = launched_apps.get(pid)
+            if not tracked:
+                self.send_json(404, {"error": "La aplicación no está en ejecución"})
+                return
+            child = tracked.get("process")
+            try:
+                os.killpg(os.getpgid(pid), signal.SIGTERM)
+            except (OSError, ProcessLookupError):
+                pass
+            if child is not None:
+                try:
+                    child.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(os.getpgid(pid), signal.SIGKILL)
+                    except (OSError, ProcessLookupError):
+                        pass
+                    try:
+                        child.wait(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        pass
+            with lock:
+                launched_apps.pop(pid, None)
+            self.send_json(200, {"ok": True, "stopped": pid})
+            return
+
+        desktop_file = data.get("desktop_file", "")
+        if not isinstance(desktop_file, str) or len(desktop_file) > 200:
+            self.send_json(400, {"error": "Aplicación no válida"})
+            return
+        entry = read_desktop_entry(desktop_file)
+        if not entry:
+            self.send_json(404, {"error": "La aplicación no está disponible en el servidor"})
+            return
+        if entry["terminal"]:
+            self.send_json(400, {"error": "Esta aplicación es de consola: se ejecuta en la Terminal"})
+            return
+        argv = entry["argv"]
+        if not argv:
+            self.send_json(400, {"error": "La aplicación no declara un comando válido"})
+            return
+        executable = argv[0]
+        if not executable.startswith("/") or not any(
+                executable.startswith(prefix) for prefix in ("/usr/bin/", "/usr/local/bin/", "/opt/", "/usr/lib/")):
+            self.send_json(400, {"error": "El comando de la aplicación no está permitido"})
+            return
+        if not Path(executable).is_file():
+            self.send_json(404, {"error": "El programa de la aplicación no está instalado"})
+            return
+        environment = {
+            "DISPLAY": ":99",
+            "HOME": "/home/ubuntu",
+            "PATH": "/usr/local/bin:/usr/bin:/bin",
+            "XAUTHORITY": "/home/ubuntu/.mks-browser/Xauthority",
+            "LANG": "C.UTF-8",
+            "LC_ALL": "C.UTF-8",
+            "XDG_RUNTIME_DIR": "/home/ubuntu/.mks-browser/run",
+        }
+        try:
+            Path(environment["XDG_RUNTIME_DIR"]).mkdir(parents=True, exist_ok=True)
+        except OSError:
+            environment.pop("XDG_RUNTIME_DIR", None)
+        try:
+            log = open("/home/ubuntu/.mks-browser/logs/gui-apps.log", "ab", buffering=0)
+            process = subprocess.Popen(
+                argv,
+                env=environment,
+                stdin=subprocess.DEVNULL,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+                close_fds=True,
+                cwd="/home/ubuntu",
+            )
+        except (OSError, ValueError):
+            self.send_json(502, {"error": "No se pudo iniciar la aplicación"})
+            return
+        with lock:
+            # Recoger aplicaciones terminadas para no dejar procesos zombis.
+            for old_pid in [pid for pid, item in launched_apps.items() if item.get("process") and item["process"].poll() is not None]:
+                launched_apps.pop(old_pid, None)
+            launched_apps[process.pid] = {
+                "name": entry["name"],
+                "desktop_file": desktop_file,
+                "process": process,
+            }
+        self.send_json(200, {"ok": True, "pid": process.pid, "name": entry["name"]})
 
     def send_app_icon(self, name):
         """Reenvia a la API el icono real de un programa instalado."""
