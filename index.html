@@ -101,7 +101,9 @@ body{background:#176eb2}
 }
 .wicon{font-size:19px}.wtitle{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .wcontrols{display:flex;align-self:flex-start;flex:none;margin-left:auto;position:relative;z-index:5}
-.wbtn{flex:none;width:29px;height:23px;border:1px solid #8caec5;border-top:0;margin-left:-1px;background:linear-gradient(#f8fdff,#c2dceb);color:#24455f;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:6;pointer-events:auto}
+.wbtn{flex:none;width:29px;height:23px;border:1px solid #8caec5;border-top:0;margin-left:-1px;background:linear-gradient(#f8fdff,#c2dceb);color:#24455f;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:6;pointer-events:auto;padding:0;overflow:hidden}
+.wbtn img{width:100%;height:100%;object-fit:fill;opacity:.82;pointer-events:none}
+.wbtn:hover img{opacity:1}
 .wbtn:hover{background:linear-gradient(#fff,#8cc6ef)}
 .wbtn.close{border-color:#b97474;border-radius:0 0 4px 4px;background:linear-gradient(#f7d5d2,#c95b53);color:white;width:42px}
 .wbtn.close:hover{background:linear-gradient(#ffb8ac,#e33124)}
@@ -929,6 +931,7 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
 <link rel="stylesheet" href="/assets/taskmenu.css">
 <script src="/assets/taskmenu.js" defer></script>
 <link rel="stylesheet" href="/assets/startmenu.css">
+<script src="/assets/icons.js" defer></script>
 <script src="/assets/startmenu.js" defer></script>
 </head>
 <body>
@@ -1018,18 +1021,18 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
 <div class="desktop" id="desktop" inert>
  <div class="logo">MKS<small>DESKTOP</small></div>
  <div class="shortcuts">
-  <div class="shortcut" tabindex="0" data-open="files"><span class="ico"><img src="/icons/mks-aero/folder.svg" alt="" width="42" height="42" draggable="false"></span><span>Archivos</span></div>
-  <div class="shortcut" tabindex="0" data-open="system"><span class="ico"><img src="/icons/mks-aero/computer.svg" alt="" width="42" height="42" draggable="false"></span><span>Equipo</span></div>
-  <div class="shortcut" tabindex="0" data-open="terminal"><span class="ico"><img src="/icons/mks-aero/terminal.svg" alt="" width="42" height="42" draggable="false"></span><span>Terminal</span></div>
-  <div class="shortcut" tabindex="0" data-open="about"><span class="ico"><img src="/icons/mks-aero/security.svg" alt="" width="42" height="42" draggable="false"></span><span>Acerca de MKS</span></div>
-   <div class="shortcut" tabindex="0" data-open="browser"><span class="ico"><img src="/icons/mks-aero/network.svg" alt="" width="42" height="42" draggable="false"></span><span>Navegador</span></div>
-   <div class="shortcut" tabindex="0" data-open="network"><span class="ico"><img src="/icons/mks-aero/network.svg" alt="" width="42" height="42" draggable="false"></span><span>Conexiones de red</span></div>
-   <div class="shortcut" tabindex="0" data-open="audio"><span class="ico"><img src="/icons/mks-aero/volume.svg" alt="" width="42" height="42" draggable="false"></span><span>Volumen</span></div>
-   <div class="shortcut" tabindex="0" data-open="trash"><span class="ico"><img src="/icons/mks-aero/trash-empty.svg" alt="Papelera vacía" width="42" height="42" draggable="false"></span><span>Papelera de reciclaje</span></div>
+  <div class="shortcut" tabindex="0" data-open="files"><span class="ico"><img src="/icons/aero-glass/folders/folder-desktop.svg" alt="" width="42" height="42" draggable="false"></span><span>Archivos</span></div>
+  <div class="shortcut" tabindex="0" data-open="system"><span class="ico"><img src="/icons/aero-glass/devices/computer.svg" alt="" width="42" height="42" draggable="false"></span><span>Equipo</span></div>
+  <div class="shortcut" tabindex="0" data-open="terminal"><span class="ico"><img src="/icons/aero-glass/system/terminal.svg" alt="" width="42" height="42" draggable="false"></span><span>Terminal</span></div>
+  <div class="shortcut" tabindex="0" data-open="about"><span class="ico"><img src="/icons/aero-glass/actions/info.svg" alt="" width="42" height="42" draggable="false"></span><span>Acerca de MKS</span></div>
+   <div class="shortcut" tabindex="0" data-open="browser"><span class="ico"><img src="/icons/aero-glass/network/browser.svg" alt="" width="42" height="42" draggable="false"></span><span>Navegador</span></div>
+   <div class="shortcut" tabindex="0" data-open="network"><span class="ico"><img src="/icons/aero-glass/devices/router.svg" alt="" width="42" height="42" draggable="false"></span><span>Conexiones de red</span></div>
+   <div class="shortcut" tabindex="0" data-open="audio"><span class="ico"><img src="/icons/aero-glass/media/volume.svg" alt="" width="42" height="42" draggable="false"></span><span>Volumen</span></div>
+   <div class="shortcut" tabindex="0" data-open="trash"><span class="ico"><img src="/icons/aero-glass/system/recycle-bin.svg" alt="Papelera vacía" width="42" height="42" draggable="false"></span><span>Papelera de reciclaje</span></div>
  </div>
 
  <section class="window" id="welcome" data-title="Bienvenido a MKS Desktop" style="z-index:20">
-  <div class="titlebar"><span class="wicon"><img class='mks-app-icon' src='/icons/mks-aero/mks-logo.svg' alt=''></span><span class="wtitle">Bienvenido a MKS Desktop</span><div class="wcontrols"><button class="wbtn" data-action="min">━</button><button class="wbtn" data-action="max">□</button><button class="wbtn close" data-action="close">✕</button></div></div>
+  <div class="titlebar"><span class="wicon"><img class='mks-app-icon' src='/icons/mks-aero/mks-logo.svg' alt=''></span><span class="wtitle">Bienvenido a MKS Desktop</span><div class="wcontrols"><button class="wbtn" data-action="min"><img src="/icons/aero-glass/window/win-minimize.svg" alt=""></button><button class="wbtn" data-action="max"><img src="/icons/aero-glass/window/win-maximize.svg" alt=""></button><button class="wbtn close" data-action="close"><img src="/icons/aero-glass/window/win-close.svg" alt=""></button></div></div>
   <div class="wcontent welcome">
    <div class="big"><img class="mks-welcome-logo" src="/icons/mks-aero/mks-logo.svg" alt="MKS Desktop"></div><h2>Bienvenido a MKS Desktop</h2>
    <p>Un escritorio web ligero para tu servidor. Inspirado en la experiencia clásica Aero, diseñado para funcionar desde el navegador.</p>
@@ -1049,22 +1052,22 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
     <strong>MKS Desktop</strong>
    </div>
    <div class="program-list">
-    <button class="program-item" data-open="files"><span class="program-icon"><img src="/icons/mks-aero/folder.svg" alt=""></span><span>Explorador de archivos</span></button>
-    <button class="program-item" data-open="system"><span class="program-icon"><img src="/icons/mks-aero/computer.svg" alt=""></span><span>Equipo</span></button>
-    <button class="program-item" data-open="monitor"><span class="program-icon"><img src="/icons/mks-aero/monitor.svg" alt=""></span><span>Monitor del sistema</span></button>
-    <button class="program-item" data-open="terminal"><span class="program-icon"><img src="/icons/mks-aero/terminal.svg" alt=""></span><span>Terminal Linux</span></button>
-    <button class="program-item" data-open="about"><span class="program-icon"><img src="/icons/mks-aero/security.svg" alt=""></span><span>Acerca de MKS Desktop</span></button>
+    <button class="program-item" data-open="files"><span class="program-icon"><img src="/icons/aero-glass/devices/computer.svg" alt=""></span><span>Explorador de archivos</span></button>
+    <button class="program-item" data-open="system"><span class="program-icon"><img src="/icons/aero-glass/devices/computer.svg" alt=""></span><span>Equipo</span></button>
+    <button class="program-item" data-open="monitor"><span class="program-icon"><img src="/icons/aero-glass/system/task-manager.svg" alt=""></span><span>Monitor del sistema</span></button>
+    <button class="program-item" data-open="terminal"><span class="program-icon"><img src="/icons/aero-glass/system/terminal.svg" alt=""></span><span>Terminal Linux</span></button>
+    <button class="program-item" data-open="about"><span class="program-icon"><img src="/icons/aero-glass/actions/info.svg" alt=""></span><span>Acerca de MKS Desktop</span></button>
    </div>
    <button class="all-programs" id="allPrograms">Todos los programas <span>▶</span></button>
    <label class="start-search"><input id="startSearch" type="search" placeholder="Buscar programas"><span>🔍</span></label>
   </section>
   <section class="start-right">
-   <button class="place-item" data-open="system"><span class="mks-place-icon"><img src="/icons/mks-aero/computer.svg" alt=""></span>Equipo</button>
-   <button class="place-item" data-open="files"><span class="mks-place-icon"><img src="/icons/mks-aero/folder.svg" alt=""></span>Explorador de archivos</button>
+   <button class="place-item" data-open="system"><span class="mks-place-icon"><img src="/icons/aero-glass/devices/computer.svg" alt=""></span>Equipo</button>
+   <button class="place-item" data-open="files"><span class="mks-place-icon"><img src="/icons/aero-glass/folders/folder-desktop.svg" alt=""></span>Explorador de archivos</button>
    <div class="place-separator"></div>
-   <button class="place-item" data-open="monitor"><span class="mks-place-icon"><img src="/icons/mks-aero/monitor.svg" alt=""></span>Monitor del sistema</button>
-    <button class="place-item" data-open="settings"><span class="mks-place-icon"><img src="/icons/mks-aero/settings.svg" alt=""></span>Panel de control</button>
-   <button class="place-item" data-open="about"><span class="mks-place-icon"><img src="/icons/mks-aero/security.svg" alt=""></span>Acerca de MKS</button>
+   <button class="place-item" data-open="monitor"><span class="mks-place-icon"><img src="/icons/aero-glass/system/task-manager.svg" alt=""></span>Monitor del sistema</button>
+    <button class="place-item" data-open="settings"><span class="mks-place-icon"><img src="/icons/aero-glass/system/control-panel.svg" alt=""></span>Panel de control</button>
+   <button class="place-item" data-open="about"><span class="mks-place-icon"><img src="/icons/aero-glass/actions/info.svg" alt=""></span>Acerca de MKS</button>
   </section>
  </div>
  <div class="start-footer">
@@ -1086,8 +1089,8 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
  <button class="start" id="startBtn" title="Inicio"><span class="start-orb"><img class="mks-brand-mark" src="/icons/mks-aero/mks-logo.svg" alt="" draggable="false"></span></button>
  <div class="taskapps" id="taskapps"></div>
  <div class="tray">
-  <button type="button" class="mks-tray-icon" id="mksTrayAudio" data-tray="audio" title="Volumen del sistema" aria-label="Volumen del sistema" aria-haspopup="dialog"><img src="/icons/mks-aero/volume.svg" alt=""><span class="mks-tray-badge" id="mksTrayAudioBadge" hidden></span></button>
-  <button type="button" class="mks-tray-icon" id="mksTrayNetwork" data-tray="network" title="Conexiones de red" aria-label="Conexiones de red" aria-haspopup="dialog"><img src="/icons/mks-aero/network.svg" alt=""><span class="mks-tray-badge" id="mksTrayNetworkBadge" hidden></span></button>
+  <button type="button" class="mks-tray-icon" id="mksTrayAudio" data-tray="audio" title="Volumen del sistema" aria-label="Volumen del sistema" aria-haspopup="dialog"><img src="/icons/aero-glass/media/volume.svg" alt=""><span class="mks-tray-badge" id="mksTrayAudioBadge" hidden></span></button>
+  <button type="button" class="mks-tray-icon" id="mksTrayNetwork" data-tray="network" title="Conexiones de red" aria-label="Conexiones de red" aria-haspopup="dialog"><img src="/icons/aero-glass/devices/router.svg" alt=""><span class="mks-tray-badge" id="mksTrayNetworkBadge" hidden></span></button>
   <button type="button" class="clock" id="mksClock" title="Reloj y calendario" aria-label="Reloj y calendario"><span id="time">--:--</span><span id="date">--/--/----</span></button>
   <button type="button" class="mks-tray-desktop" id="mksTrayDesktop" title="Mostrar escritorio" aria-label="Mostrar escritorio"><span></span></button>
  </div>
@@ -1095,7 +1098,7 @@ button:disabled{cursor:default!important;opacity:.46;filter:saturate(.55)}
 
 <script>
 const specs={
- files:{title:"Explorador de archivos",icon:"<img class='mks-app-icon' src='/icons/mks-aero/folder.svg' alt=''>",toolbar:"Explorador del sistema de archivos del servidor",body:`<div class="mks-explorer">
+ files:{title:"Explorador de archivos",icon:"<img class='mks-app-icon' src='/icons/aero-glass/folders/folder-desktop.svg' alt=''>",toolbar:"Explorador del sistema de archivos del servidor",body:`<div class="mks-explorer">
   <div class="mks-fs-bar"><button type="button" data-fs="back" title="Atrás">◀</button><button type="button" data-fs="forward" title="Adelante">▶</button><button type="button" data-fs="up" title="Subir">↑</button>
    <div class="mks-fs-crumbs" id="mksFsCrumbs"></div>
    <button type="button" data-fs="new-folder">Nueva carpeta</button><button type="button" data-fs="new-file">Nuevo archivo</button><button type="button" data-fs="paste" title="Pegar">📋</button><button type="button" data-fs="view" title="Cambiar vista">▦</button><button type="button" data-fs="refresh" title="Actualizar">⟳</button>
@@ -1104,26 +1107,26 @@ const specs={
    <div class="mks-fs-main"><div class="mks-fs-entries" id="mksFsEntries"></div></div></div>
   <div class="mks-fs-status"><span id="mksFsPath" class="mks-fs-path">/</span><span id="mksFsStatus">Preparando el explorador…</span></div>
  </div>`},
- system:{title:"Equipo",icon:"<img class='mks-app-icon' src='/icons/mks-aero/computer.svg' alt=''>",toolbar:"Información real del servidor Ubuntu",body:`<div class="mks-sys-view">
-  <div class="mks-sys-hero"><img src="/icons/mks-aero/computer.svg" alt=""><div><h2 id="mksSysOs">Linux</h2><p>Información del sistema y de los recursos del VPS</p></div><span class="mks-sys-badge" id="mksSysApi">Conectando</span></div>
+ system:{title:"Equipo",icon:"<img class='mks-app-icon' src='/icons/aero-glass/devices/computer.svg' alt=''>",toolbar:"Información real del servidor Ubuntu",body:`<div class="mks-sys-view">
+  <div class="mks-sys-hero"><img src="/icons/aero-glass/devices/computer.svg" alt=""><div><h2 id="mksSysOs">Linux</h2><p>Información del sistema y de los recursos del VPS</p></div><span class="mks-sys-badge" id="mksSysApi">Conectando</span></div>
   <div class="mks-sys-grid">
-   <div class="mks-sys-card"><h3><img src="/icons/mks-aero/monitor.svg" alt="">Procesador</h3><dl><dt>Modelo</dt><dd id="mksSysCpu">—</dd><dt>Núcleos</dt><dd id="mksSysCores">—</dd><dt>Carga</dt><dd id="mksSysLoad">—</dd></dl></div>
-   <div class="mks-sys-card"><h3><img src="/icons/mks-aero/memory.svg" alt="">Memoria</h3><dl><dt>Total</dt><dd id="mksSysMemory">—</dd><dt>Disponible</dt><dd id="mksSysMemoryFree">—</dd></dl></div>
-   <div class="mks-sys-card"><h3><img src="/icons/mks-aero/disk.svg" alt="">Almacenamiento</h3><dl><dt>Volúmenes</dt><dd id="mksSysDisk">—</dd></dl></div>
-   <div class="mks-sys-card"><h3><img src="/icons/mks-aero/security.svg" alt="">Sistema</h3><dl><dt>Equipo</dt><dd id="mksSysHost">—</dd><dt>Kernel</dt><dd id="mksSysKernel">—</dd><dt>Arquitectura</dt><dd id="mksSysArch">—</dd><dt>Encendido</dt><dd id="mksSysUptime">—</dd></dl></div>
+   <div class="mks-sys-card"><h3><img src="/icons/aero-glass/devices/monitor.svg" alt="">Procesador</h3><dl><dt>Modelo</dt><dd id="mksSysCpu">—</dd><dt>Núcleos</dt><dd id="mksSysCores">—</dd><dt>Carga</dt><dd id="mksSysLoad">—</dd></dl></div>
+   <div class="mks-sys-card"><h3><img src="/icons/aero-glass/devices/server.svg" alt="">Memoria</h3><dl><dt>Total</dt><dd id="mksSysMemory">—</dd><dt>Disponible</dt><dd id="mksSysMemoryFree">—</dd></dl></div>
+   <div class="mks-sys-card"><h3><img src="/icons/aero-glass/devices/drive-hdd.svg" alt="">Almacenamiento</h3><dl><dt>Volúmenes</dt><dd id="mksSysDisk">—</dd></dl></div>
+   <div class="mks-sys-card"><h3><img src="/icons/aero-glass/actions/info.svg" alt="">Sistema</h3><dl><dt>Equipo</dt><dd id="mksSysHost">—</dd><dt>Kernel</dt><dd id="mksSysKernel">—</dd><dt>Arquitectura</dt><dd id="mksSysArch">—</dd><dt>Encendido</dt><dd id="mksSysUptime">—</dd></dl></div>
   </div>
   <div class="mks-sys-status" id="mksSysStatus">Consultando datos reales del VPS…</div>
  </div>`},
- terminal:{title:"Terminal",icon:"<img class='mks-app-icon' src='/icons/mks-aero/terminal.svg' alt=''>",toolbar:"Terminal Linux · sesión del servidor",body:`<div class="terminal-shell">
+ terminal:{title:"Terminal",icon:"<img class='mks-app-icon' src='/icons/aero-glass/system/terminal.svg' alt=''>",toolbar:"Terminal Linux · sesión del servidor",body:`<div class="terminal-shell">
  <div id="mksXtermHost"></div>
  <div id="mksXtermStatus">Iniciando terminal Linux...</div>
 </div>`},
- monitor:{title:"Monitor del sistema",icon:"<img class='mks-app-icon' src='/icons/mks-aero/monitor.svg' alt=''>",toolbar:"Rendimiento real · CPU, memoria, procesos y red",body:`<div class="mks-sys-view">
-  <div class="mks-sys-hero"><img src="/icons/mks-aero/monitor.svg" alt=""><div><h2>Monitor del sistema</h2><p id="mksMonCpuModel">Midiendo el servidor…</p></div><span class="mks-sys-badge" id="mksMonCores">—</span></div>
+ monitor:{title:"Monitor del sistema",icon:"<img class='mks-app-icon' src='/icons/aero-glass/system/task-manager.svg' alt=''>",toolbar:"Rendimiento real · CPU, memoria, procesos y red",body:`<div class="mks-sys-view">
+  <div class="mks-sys-hero"><img src="/icons/aero-glass/devices/monitor.svg" alt=""><div><h2>Monitor del sistema</h2><p id="mksMonCpuModel">Midiendo el servidor…</p></div><span class="mks-sys-badge" id="mksMonCores">—</span></div>
   <div class="mks-sys-grid">
-   <div class="mks-sys-card"><h3><img src="/icons/mks-aero/monitor.svg" alt="">CPU</h3><dl><dt>Uso</dt><dd id="mksMonCpu">—</dd><dt>Carga 1/5/15</dt><dd id="mksMonLoad">—</dd></dl><div class="mks-meter"><span id="mksMonCpuMeter" style="width:0"></span></div></div>
-   <div class="mks-sys-card"><h3><img src="/icons/mks-aero/memory.svg" alt="">Memoria</h3><dl><dt>Total</dt><dd id="mksMonMemTotal">—</dd><dt>Usada</dt><dd id="mksMonMemUsed">—</dd><dt>Libre</dt><dd id="mksMonMemFree">—</dd><dt>Porcentaje</dt><dd id="mksMonMemPercent">—</dd></dl><div class="mks-meter"><span id="mksMonMemMeter" style="width:0"></span></div></div>
-   <div class="mks-sys-card"><h3><img src="/icons/mks-aero/computer.svg" alt="">Tiempo activo</h3><dl><dt>Encendido</dt><dd id="mksMonUptime">—</dd></dl></div>
+   <div class="mks-sys-card"><h3><img src="/icons/aero-glass/devices/monitor.svg" alt="">CPU</h3><dl><dt>Uso</dt><dd id="mksMonCpu">—</dd><dt>Carga 1/5/15</dt><dd id="mksMonLoad">—</dd></dl><div class="mks-meter"><span id="mksMonCpuMeter" style="width:0"></span></div></div>
+   <div class="mks-sys-card"><h3><img src="/icons/aero-glass/devices/server.svg" alt="">Memoria</h3><dl><dt>Total</dt><dd id="mksMonMemTotal">—</dd><dt>Usada</dt><dd id="mksMonMemUsed">—</dd><dt>Libre</dt><dd id="mksMonMemFree">—</dd><dt>Porcentaje</dt><dd id="mksMonMemPercent">—</dd></dl><div class="mks-meter"><span id="mksMonMemMeter" style="width:0"></span></div></div>
+   <div class="mks-sys-card"><h3><img src="/icons/aero-glass/system/clock.svg" alt="">Tiempo activo</h3><dl><dt>Encendido</dt><dd id="mksMonUptime">—</dd></dl></div>
   </div>
   <h3 class="mks-mon-title">Red</h3>
   <div class="mks-mon-list" id="mksMonNetwork"><div class="mks-mon-row">Consultando…</div></div>
@@ -1131,19 +1134,19 @@ const specs={
   <table class="mks-mon-table"><thead><tr><th>PID</th><th>Proceso</th><th>Línea de órdenes</th><th>Memoria</th><th>Hilos</th></tr></thead><tbody id="mksMonProcesses"></tbody></table>
   <div class="mks-sys-status" id="mksMonStatus">Midiendo el rendimiento real…</div>
  </div>`},
- network:{title:"Conexiones de red",icon:"<img class='mks-app-icon' src='/icons/mks-aero/network.svg' alt=''>",toolbar:"Estado real de las interfaces del servidor",body:`<div class="mks-sys-view">
-  <div class="mks-sys-hero"><img src="/icons/mks-aero/network.svg" alt=""><div><h2>Conexiones de red</h2><p>Interfaces, direcciones y tráfico real del VPS</p></div><span class="mks-sys-badge">TCP/IP</span></div>
+ network:{title:"Conexiones de red",icon:"<img class='mks-app-icon' src='/icons/aero-glass/network/browser.svg' alt=''>",toolbar:"Estado real de las interfaces del servidor",body:`<div class="mks-sys-view">
+  <div class="mks-sys-hero"><img src="/icons/aero-glass/devices/router.svg" alt=""><div><h2>Conexiones de red</h2><p>Interfaces, direcciones y tráfico real del VPS</p></div><span class="mks-sys-badge">TCP/IP</span></div>
   <div class="mks-net-summary" id="mksNetSummary"></div>
   <div class="mks-net-list" id="mksNetList"><div class="mks-fs-empty">Consultando interfaces…</div></div>
   <div class="mks-sys-status" id="mksNetStatus">Consultando interfaces de red…</div>
  </div>`},
- audio:{title:"Volumen",icon:"<img class='mks-app-icon' src='/icons/mks-aero/volume.svg' alt=''>",toolbar:"Estado real del audio del servidor",body:`<div class="mks-sys-view">
-  <div class="mks-sys-hero"><img src="/icons/mks-aero/volume.svg" alt=""><div><h2>Volumen</h2><p>Dispositivos de salida de audio del servidor</p></div><span class="mks-sys-badge" id="mksVolBadge">Consultando</span></div>
+ audio:{title:"Volumen",icon:"<img class='mks-app-icon' src='/icons/aero-glass/media/volume.svg' alt=''>",toolbar:"Estado real del audio del servidor",body:`<div class="mks-sys-view">
+  <div class="mks-sys-hero"><img src="/icons/aero-glass/media/volume.svg" alt=""><div><h2>Volumen</h2><p>Dispositivos de salida de audio del servidor</p></div><span class="mks-sys-badge" id="mksVolBadge">Consultando</span></div>
   <div class="mks-vol-box" id="mksVolDetail"><div class="mks-vol-state"><strong>Consultando…</strong></div></div>
   <div class="mks-sys-status" id="mksVolStatus">Consultando el dispositivo de audio…</div>
  </div>`},
-settings:{title:"Panel de control",icon:"<img class='mks-app-icon' src='/icons/mks-aero/settings.svg' alt=''>",toolbar:"Configuración del escritorio MKS",body:`<div class="mks-set-view" id="mksSettingsView">
-  <div class="mks-set-head"><img src="/icons/mks-aero/settings.svg" alt=""><div><h2>Panel de control</h2><p>Preferencias guardadas en este navegador y aplicadas en vivo</p></div><span class="mks-sys-badge" id="mksSetHost">MKS</span></div>
+settings:{title:"Panel de control",icon:"<img class='mks-app-icon' src='/icons/aero-glass/system/control-panel.svg' alt=''>",toolbar:"Configuración del escritorio MKS",body:`<div class="mks-set-view" id="mksSettingsView">
+  <div class="mks-set-head"><img src="/icons/aero-glass/system/control-panel.svg" alt=""><div><h2>Panel de control</h2><p>Preferencias guardadas en este navegador y aplicadas en vivo</p></div><span class="mks-sys-badge" id="mksSetHost">MKS</span></div>
   <div class="mks-set-body">
    <nav class="mks-set-nav" role="tablist" aria-label="Secciones del Panel de control"></nav>
    <div class="mks-set-content">
@@ -1216,12 +1219,12 @@ settings:{title:"Panel de control",icon:"<img class='mks-app-icon' src='/icons/m
   <div class="mks-browser-bar"><button type="button" class="mks-btn" data-browser-reload title="Recargar">⟳</button><span class="mks-browser-url" id="mksBrowserUrl">https://129.153.217.162/</span><span class="mks-browser-state" id="mksBrowserState">Conectando…</span></div>
   <iframe class="mks-browser-frame" id="mksBrowserFrame" title="Navegador" allow="clipboard-read; clipboard-write"></iframe>
  </div>`},
- trash:{title:"Papelera de reciclaje",icon:"<img class='mks-app-icon' src='/icons/mks-aero/trash.svg' alt=''>",toolbar:"Papelera · elementos eliminados del disco",body:`<div class="mks-trash-view">
+ trash:{title:"Papelera de reciclaje",icon:"<img class='mks-app-icon' src='/icons/aero-glass/system/recycle-bin.svg' alt=''>",toolbar:"Papelera · elementos eliminados del disco",body:`<div class="mks-trash-view">
   <div class="mks-trash-toolbar"><span class="mks-trash-hint">Los elementos eliminados se conservan con su ruta original y se pueden restaurar.</span><button type="button" class="mks-btn" data-trash-refresh>Actualizar</button></div>
   <div class="mks-trash-items" id="mksTrashItems"><div class="mks-trash-empty">Cargando Papelera…</div></div>
   <div class="mks-trash-status" id="mksTrashStatus">Papelera del servidor</div>
  </div>`},
- about:{title:"Acerca de MKS Desktop",icon:"<img class='mks-app-icon' src='/icons/mks-aero/security.svg' alt=''>",toolbar:"Información del producto",body:`<div class="about-view"><img class="mks-welcome-logo" src="/icons/mks-aero/mks-logo.svg" alt="MKS Desktop"><h2>MKS Desktop</h2><p>Escritorio web ligero para administrar tu servidor.</p><p class="about-note">Identidad visual MKS Aero · Recursos SVG propios<br>Funciones reales de archivos, sistema y terminal Linux.</p></div>`}
+ about:{title:"Acerca de MKS Desktop",icon:"<img class='mks-app-icon' src='/icons/aero-glass/actions/info.svg' alt=''>",toolbar:"Información del producto",body:`<div class="about-view"><img class="mks-welcome-logo" src="/icons/mks-aero/mks-logo.svg" alt="MKS Desktop"><h2>MKS Desktop</h2><p>Escritorio web ligero para administrar tu servidor.</p><p class="about-note">Identidad visual MKS Aero · Recursos SVG propios<br>Funciones reales de archivos, sistema y terminal Linux.</p></div>`}
 };
 const desktop=document.getElementById("desktop"),taskapps=document.getElementById("taskapps"),startmenu=document.getElementById("startmenu");
 let z=30,seq=0;
@@ -1249,7 +1252,7 @@ function openApp(key){
  w=document.createElement("section");w.className="window";w.id="win-"+key;w.dataset.title=s.title;
  w.style.left=(Math.max(10,Math.min(innerWidth-340,100+seq*24)))+"px";
  w.style.top=(Math.max(12,Math.min(innerHeight-260,65+seq*20)))+"px";seq++;
- w.innerHTML=`<div class="titlebar"><span class="wicon">${s.icon}</span><span class="wtitle">${s.title}</span><div class="wcontrols"><button class="wbtn" data-action="min" title="Minimizar" aria-label="Minimizar">━</button><button class="wbtn" data-action="max" title="Maximizar" aria-label="Maximizar">□</button><button class="wbtn close" data-action="close" title="Cerrar" aria-label="Cerrar">✕</button></div></div><div class="toolbar">${s.toolbar}</div><div class="wcontent">${s.body}</div><div class="status">MKS Desktop</div><div class="resize"></div>`;
+ w.innerHTML=`<div class="titlebar"><span class="wicon">${s.icon}</span><span class="wtitle">${s.title}</span><div class="wcontrols"><button class="wbtn" data-action="min" title="Minimizar" aria-label="Minimizar"><img src="/icons/aero-glass/window/win-minimize.svg" alt=""></button><button class="wbtn" data-action="max" title="Maximizar" aria-label="Maximizar"><img src="/icons/aero-glass/window/win-maximize.svg" alt=""></button><button class="wbtn close" data-action="close" title="Cerrar" aria-label="Cerrar"><img src="/icons/aero-glass/window/win-close.svg" alt=""></button></div></div><div class="toolbar">${s.toolbar}</div><div class="wcontent">${s.body}</div><div class="status">MKS Desktop</div><div class="resize"></div>`;
  desktop.appendChild(w);windows[key]=w;
  attachTaskButton(key,w,s.title,s.icon);
  w.addEventListener("pointerdown",()=>focus(w));
@@ -2444,7 +2447,7 @@ tick();setInterval(tick,1000);
   document.getElementById("mksTrashDropOverlay")?.remove();
   const overlay=document.createElement("div");
   overlay.id="mksTrashDropOverlay";
-  overlay.innerHTML='<div id="mksTrashDropZone"><img src="/icons/mks-aero/trash.svg" alt=""><strong>Papelera de reciclaje</strong><span>Soltá aquí para eliminar</span></div>';
+  overlay.innerHTML='<div id="mksTrashDropZone"><img src="/icons/aero-glass/system/recycle-bin.svg" alt=""><strong>Papelera de reciclaje</strong><span>Soltá aquí para eliminar</span></div>';
   document.body.appendChild(overlay);
  }
  async function trash(path,name){

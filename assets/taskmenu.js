@@ -219,7 +219,7 @@
     panel.setAttribute('aria-label', title);
     panel.innerHTML =
       '<div class="mks-tray-panel-head">' +
-      '<img src="/icons/mks-aero/' + icon + '" alt="">' +
+      '<img src="/icons/aero-glass/' + (kind === 'audio' ? 'media/volume.svg' : 'devices/router.svg') + '" alt="">' +
       '<strong>' + escapeHtml(title) + '</strong>' +
       '<button type="button" aria-label="Cerrar">✕</button></div>' +
       '<div class="mks-tray-panel-body"><div class="mks-tray-panel-row"><span>Consultando…</span><b></b></div></div>' +

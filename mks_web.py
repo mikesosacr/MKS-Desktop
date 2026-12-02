@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote, quote
 from http.cookies import SimpleCookie
 from collections import defaultdict, deque
-import os, json, time, re, hmac, hashlib, secrets, threading, shlex, subprocess, socket, select, http.client, signal
+import os, json, time, re, hmac, hashlib, secrets, threading, shlex, subprocess, socket, select, http.client, signal, pwd
 
 WEB_ROOT = "/home/ubuntu/mks-desktop"
 API_ROOT = "http://127.0.0.1:8766"
@@ -89,6 +89,50 @@ def read_desktop_entry(desktop_file):
 APP_ICON_PREFIX = "/icons/app/"
 APP_ICON_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}")
 APP_ICON_MAX_BYTES = 512 * 1024
+
+# Servicio privilegiado de administracion (se ejecuta como root).
+PRIVILEGED_SOCKET = "/run/mks-privileged.sock"
+SESSION_USER_KEY = "user"
+
+
+def ask_privileged(request):
+    """Consulta al servicio privilegiado por su socket Unix."""
+    try:
+        connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        connection.settimeout(10)
+        connection.connect(PRIVILEGED_SOCKET)
+        connection.sendall((json.dumps(request) + "\n").encode("utf-8"))
+        chunks = []
+        while True:
+            data = connection.recv(65536)
+            if not data:
+                break
+            chunks.append(data)
+        connection.close()
+        raw = b"".join(chunks).decode("utf-8", "replace").strip()
+        return json.loads(raw) if raw else {"ok": False, "error": "Respuesta vacía del servicio."}
+    except (OSError, ValueError):
+        return {"ok": False, "error": "El servicio de administración no está disponible."}
+
+
+def authorized_users():
+    """Cuentas autorizadas por root (grupo administrativo) con su avatar."""
+    response = ask_privileged({"action": "list_authorized_users"})
+    if not response.get("ok"):
+        return []
+    users = []
+    for item in response.get("users", []):
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("name", ""))
+        if not re.fullmatch(r"[a-z][a-z0-9_-]{0,31}", name) and name != "root":
+            continue
+        users.append({
+            "name": name,
+            "avatar": str(item.get("avatar", "security.svg")),
+            "root": bool(item.get("root")),
+        })
+    return users
 
 
 def read_credential():
@@ -344,7 +388,7 @@ class MKSHandler(SimpleHTTPRequestHandler):
             self.wfile.write(result_body)
             return
 
-        if path not in ("/auth/login", "/auth/logout"):
+        if path not in ("/auth/login", "/auth/logout", "/auth/users", "/auth/avatar"):
             self.send_json(404, {"error": "Ruta no disponible"})
             return
         if not self.origin_ok():
@@ -357,6 +401,42 @@ class MKSHandler(SimpleHTTPRequestHandler):
                 sessions.pop(token, None)
             cookie = (("Set-Cookie", f"{COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict"),)
             self.send_json(200, {"ok": True, "authenticated": False}, cookie)
+            return
+
+        if path == "/auth/users":
+            # Lista publica minima: solo las cuentas autorizadas por root.
+            users = authorized_users()
+            self.send_json(200, {"users": users, "count": len(users)})
+            return
+
+        if path == "/auth/avatar":
+            origin = self.headers.get("Origin", "")
+            if not origin or not hmac.compare_digest(origin.rstrip("/"), PUBLIC_ORIGIN):
+                self.send_json(403, {"error": "Origen no permitido"})
+                return
+            if not self.authenticated():
+                self.send_json(401, {"error": "Sesión no autenticada"})
+                return
+            if self.headers.get("Transfer-Encoding"):
+                self.send_json(400, {"error": "Transferencia no permitida"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if length < 2 or length > 2048:
+                    raise ValueError("Tamaño de solicitud no válido")
+                data = json.loads(self.rfile.read(length).decode("utf-8"))
+                if not isinstance(data, dict):
+                    raise ValueError("JSON no válido")
+            except (ValueError, UnicodeDecodeError, OSError):
+                self.send_json(400, {"error": "Solicitud no válida"})
+                return
+            name = str(data.get("name", ""))
+            icon = str(data.get("icon", ""))
+            response = ask_privileged({"action": "set_avatar", "name": name, "icon": icon})
+            if not response.get("ok"):
+                self.send_json(400, {"error": response.get("error", "No se pudo guardar el avatar.")})
+                return
+            self.send_json(200, {"ok": True, "name": name, "avatar": response.get("avatar", icon)})
             return
 
         if not self.login_allowed():
@@ -372,6 +452,9 @@ class MKSHandler(SimpleHTTPRequestHandler):
             password = data.get("password", "") if isinstance(data, dict) else ""
             if not isinstance(password, str) or len(password) > 1024:
                 password = ""
+            requested_user = data.get("user", "") if isinstance(data, dict) else ""
+            if not isinstance(requested_user, str) or len(requested_user) > 64:
+                requested_user = ""
         except (ValueError, UnicodeDecodeError):
             self.send_json(400, {"error": "Solicitud no válida"})
             return
@@ -380,14 +463,25 @@ class MKSHandler(SimpleHTTPRequestHandler):
             self.send_json(401, {"error": "Contraseña incorrecta"})
             return
 
+        # El usuario elegido debe estar autorizado por root.
+        session_user = os.environ.get("MKS_SERVICE_USER", "ubuntu")
+        avatar = "security.svg"
+        if requested_user:
+            match = next((item for item in authorized_users() if item["name"] == requested_user), None)
+            if not match:
+                self.send_json(403, {"error": "Esa cuenta no está autorizada por root."})
+                return
+            session_user = match["name"]
+            avatar = match["avatar"]
+
         token = secrets.token_urlsafe(32)
         now = time.time()
         with lock:
-            sessions[token] = {"created": now, "last": now}
+            sessions[token] = {"created": now, "last": now, SESSION_USER_KEY: session_user, "avatar": avatar}
             attempts.pop(self.client_address[0], None)
         cookie = (("Set-Cookie",
                    f"{COOKIE}={token}; Path=/; Max-Age={MAX_SESSION_AGE}; HttpOnly; Secure; SameSite=Strict"),)
-        self.send_json(200, {"ok": True, "authenticated": True}, cookie)
+        self.send_json(200, {"ok": True, "authenticated": True, "user": session_user, "avatar": avatar}, cookie)
 
     def handle_app_action(self, path):
         """Ejecuta o cierra aplicaciones graficas del servidor en la sesion :99."""
@@ -705,10 +799,14 @@ class MKSHandler(SimpleHTTPRequestHandler):
             "/vendor/xterm/xterm.css",
             "/vendor/xterm/xterm.js",
             "/vendor/xterm-fit/addon-fit.js",
+            "/icons/aero-glass/icons.json",
+            "/icons/aero-glass/aero-icons.css",
         }
         mks_icon = re.fullmatch(r"/icons/(mks-aero|mks-compact)/[A-Za-z0-9][A-Za-z0-9._-]*\.svg", path)
+        # Pack de iconos Aero Glass (CC0): categorias strictly controladas.
+        aero_icon = re.fullmatch(r"/icons/aero-glass/[a-z][a-z-]{1,20}/[A-Za-z0-9][A-Za-z0-9._-]*\.svg", path)
         mks_asset = re.fullmatch(r"/assets/[A-Za-z0-9][A-Za-z0-9._-]*\.(css|js)", path)
-        if path not in static_files and not mks_icon and not mks_asset:
+        if path not in static_files and not mks_icon and not aero_icon and not mks_asset:
             self.send_error(404, "Recurso no disponible")
             return
         super().do_GET()
@@ -825,18 +923,32 @@ def _mks_terminal_websocket(self):
         pid, master = pty.fork()
         if pid == 0:
             try:
-                os.chdir("/home/ubuntu")
+                # La Terminal se ejecuta como el usuario elegido en el acceso,
+                # siempre autorizado por root (grupo administrativo o root).
+                session = sessions.get(self.token()) or {}
+                target_user = session.get(SESSION_USER_KEY) or os.environ.get("MKS_SERVICE_USER", "ubuntu")
+                if not re.fullmatch(r"[a-z][a-z0-9_-]{0,31}", target_user) and target_user != "root":
+                    target_user = os.environ.get("MKS_SERVICE_USER", "ubuntu")
+                try:
+                    home = pwd.getpwnam(target_user).pw_dir
+                except KeyError:
+                    home = "/home/ubuntu"
+                if not os.path.isdir(home):
+                    home = "/home/ubuntu"
+                os.chdir(home)
                 env = os.environ.copy()
                 env.update({
-                    "HOME": "/home/ubuntu", "USER": "ubuntu",
-                    "LOGNAME": "ubuntu", "SHELL": "/bin/bash",
+                    "HOME": home, "USER": target_user,
+                    "LOGNAME": target_user, "SHELL": "/bin/bash",
                     "TERM": "xterm-256color",
                     "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
                     "LANG": env.get("LANG", "C.UTF-8"),
                 })
-                os.execvpe("/bin/bash", [
-                    "/bin/bash", "--noprofile", "--norc", "-i"
-                ], env)
+                shell = ["/bin/bash", "--noprofile", "--norc", "-i"]
+                if target_user != os.environ.get("MKS_SERVICE_USER", "ubuntu"):
+                    # sudo sin contrasena para las cuentas autorizadas.
+                    shell = ["/usr/bin/sudo", "-n", "-u", target_user, "--"] + shell
+                os.execvpe(shell[0], shell, env)
             except Exception:
                 os._exit(127)
 

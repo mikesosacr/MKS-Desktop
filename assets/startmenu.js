@@ -9,24 +9,24 @@
   const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
 
   const APPS = [
-    { id: 'files', name: 'Explorador de archivos', icon: 'folder.svg', category: 'Archivos' },
-    { id: 'system', name: 'Equipo', icon: 'computer.svg', category: 'Sistema' },
-    { id: 'monitor', name: 'Monitor del sistema', icon: 'monitor.svg', category: 'Sistema' },
-    { id: 'terminal', name: 'Terminal Linux', icon: 'terminal.svg', category: 'Sistema' },
-    { id: 'network', name: 'Conexiones de red', icon: 'network.svg', category: 'Sistema' },
-    { id: 'audio', name: 'Volumen', icon: 'volume.svg', category: 'Sistema' },
-    { id: 'trash', name: 'Papelera de reciclaje', icon: 'trash.svg', category: 'Archivos' },
-    { id: 'settings', name: 'Panel de control', icon: 'settings.svg', category: 'Sistema' },
-    { id: 'about', name: 'Acerca de MKS Desktop', icon: 'security.svg', category: 'Sistema' },
+    { id: 'files', name: 'Explorador de archivos', icon: 'folderDesktop', category: 'Archivos' },
+    { id: 'system', name: 'Equipo', icon: 'system', category: 'Sistema' },
+    { id: 'monitor', name: 'Monitor del sistema', icon: 'monitor', category: 'Sistema' },
+    { id: 'terminal', name: 'Terminal Linux', icon: 'terminal', category: 'Sistema' },
+    { id: 'network', name: 'Conexiones de red', icon: 'network', category: 'Sistema' },
+    { id: 'audio', name: 'Volumen', icon: 'audio', category: 'Sistema' },
+    { id: 'trash', name: 'Papelera de reciclaje', icon: 'trash', category: 'Archivos' },
+    { id: 'settings', name: 'Panel de control', icon: 'settings', category: 'Sistema' },
+    { id: 'about', name: 'Acerca de MKS Desktop', icon: 'about', category: 'Sistema' },
   ];
 
   const BASE_PLACES = [
-    { label: 'Carpeta personal', path: '/home/ubuntu', icon: 'folder.svg' },
-    { label: 'Escritorio', path: '/home/ubuntu/Escritorio', icon: 'computer.svg' },
-    { label: 'Documentos', path: '/home/ubuntu/Documentos', icon: 'documents.svg' },
-    { label: 'Descargas', path: '/home/ubuntu/Descargas', icon: 'downloads.svg' },
-    { label: 'Imágenes', path: '/home/ubuntu/Imágenes', icon: 'images.svg' },
-    { label: 'Proyectos', path: '/home/ubuntu/mks-desktop', icon: 'settings.svg' },
+    { label: 'Carpeta personal', path: '/home/ubuntu', icon: 'folder' },
+    { label: 'Escritorio', path: '/home/ubuntu/Escritorio', icon: 'folderDesktop' },
+    { label: 'Documentos', path: '/home/ubuntu/Documentos', icon: 'folderDocuments' },
+    { label: 'Descargas', path: '/home/ubuntu/Descargas', icon: 'folderDownloads' },
+    { label: 'Imágenes', path: '/home/ubuntu/Imágenes', icon: 'folderPictures' },
+    { label: 'Proyectos', path: '/home/ubuntu/mks-desktop', icon: 'folderCode' },
   ];
   // Los lugares se validan contra el disco real: solo se ofrecen los que existen.
   let PLACES = BASE_PLACES.filter((place) => place.path === '/home/ubuntu');
@@ -222,7 +222,7 @@
   // Si el archivo no existe, se recurre al icono propio de MKS.
   function appIconUrl(app, fallback) {
     const name = String((app && app.icon) || '').trim();
-    if (!name) return '/icons/mks-aero/' + fallback;
+    if (!name) return window.mksIcon ? window.mksIcon(fallback, 'folder') : '/icons/aero-glass/folders/folder.svg';
     return '/icons/app/' + encodeURIComponent(name);
   }
 
@@ -231,7 +231,7 @@
     box.querySelectorAll('img[data-fallback]').forEach((image) => {
       image.onerror = () => {
         image.onerror = null;
-        image.src = '/icons/mks-aero/' + (image.dataset.fallback || 'settings.svg');
+        image.src = window.mksIcon ? window.mksIcon(image.dataset.fallback, 'settings') : '/icons/aero-glass/system/control-panel.svg';
       };
       if (image.complete && image.naturalWidth === 0) image.onerror();
     });
@@ -243,14 +243,14 @@
     if (!query.trim()) { hideResults(); return; }
     const apps = searchApps(query).map((app) => ({ kind: 'app', app, label: app.name, icon: app.icon, hint: app.category }));
     const places = searchPlaces(query).map((place) => ({ kind: 'place', label: place.label, icon: place.icon, hint: place.path, path: place.path }));
-    const settings = searchSettings(query).map((item) => ({ kind: 'setting', label: item.label, icon: 'settings.svg', hint: item.hint }));
+    const settings = searchSettings(query).map((item) => ({ kind: 'setting', label: item.label, icon: 'settings', hint: item.hint }));
     const systemApps = searchSystemApps(query).map((app) => ({
       kind: 'system-app',
       app,
       label: app.name,
-      icon: app.terminal ? 'terminal.svg' : 'settings.svg',
-      iconUrl: appIconUrl(app, app.terminal ? 'terminal.svg' : 'settings.svg'),
-      iconFallback: app.terminal ? 'terminal.svg' : 'settings.svg',
+      icon: app.terminal ? 'terminal' : 'settings',
+      iconUrl: appIconUrl(app, app.terminal ? 'terminal' : 'settings'),
+      iconFallback: app.terminal ? 'terminal' : 'settings',
       hint: app.terminal ? 'Se abre en la Terminal' : 'Aplicación gráfica del servidor',
     }));
     const files = state.files.map((file) => ({
@@ -283,7 +283,7 @@
         const index = collected.length;
         collected.push(result);
         html += '<button type="button" role="option" aria-selected="false" class="mks-start-item" data-index="' + index + '">' +
-          '<img src="' + escapeHtml(result.iconUrl || ('/icons/mks-aero/' + result.icon)) + '" data-fallback="' + escapeHtml(result.iconFallback || result.icon) + '" alt="">' +
+          '<img src="' + escapeHtml(result.iconUrl || (window.mksIcon ? window.mksIcon(result.icon, 'folder') : '/icons/aero-glass/folders/folder.svg')) + '" data-fallback="' + escapeHtml(result.iconFallback || result.icon) + '" alt="">' +
           '<span class="mks-start-label">' + escapeHtml(result.label) + '</span>' +
           '<span class="mks-start-hint">' + escapeHtml(result.hint) + '</span></button>';
       });
@@ -398,8 +398,8 @@
       app,
       label: app.name,
       icon: app.terminal ? 'terminal.svg' : 'settings.svg',
-      iconUrl: appIconUrl(app, app.terminal ? 'terminal.svg' : 'settings.svg'),
-      iconFallback: app.terminal ? 'terminal.svg' : 'settings.svg',
+      iconUrl: appIconUrl(app, app.terminal ? 'terminal' : 'settings'),
+      iconFallback: app.terminal ? 'terminal' : 'settings',
       hint: app.terminal ? 'Se abre en la Terminal' : 'Aplicación gráfica del servidor',
     }));
     if (!collected.length) {
@@ -414,7 +414,7 @@
     box.innerHTML = '<div class="mks-start-group">Aplicaciones de Ubuntu · Todos los programas</div>' +
       collected.map((result, index) => (
         '<button type="button" role="option" aria-selected="false" class="mks-start-item" data-index="' + index + '">' +
-        '<img src="' + escapeHtml(result.iconUrl) + '" data-fallback="' + escapeHtml(result.iconFallback) + '" alt="">' +
+        '<img src="' + escapeHtml(result.iconUrl || (window.mksIcon ? window.mksIcon(result.icon, 'folder') : '/icons/aero-glass/folders/folder.svg')) + '" data-fallback="' + escapeHtml(result.iconFallback) + '" alt="">' +
         '<span class="mks-start-label">' + escapeHtml(result.label) + '</span>' +
         '<span class="mks-start-hint">' + escapeHtml(result.hint) + '</span></button>'
       )).join('');

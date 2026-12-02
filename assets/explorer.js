@@ -75,14 +75,32 @@
   }
 
   function iconFor(entry) {
-    if (entry.is_dir) return '/icons/mks-aero/folder.svg';
-    const extension = (entry.ext || '').toLowerCase();
-    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp'].includes(extension)) return '/icons/mks-aero/images.svg';
-    if (['mp3', 'wav', 'ogg', 'flac', 'm4a'].includes(extension)) return '/icons/mks-aero/music.svg';
-    if (['mp4', 'mkv', 'webm', 'avi', 'mov', 'mkv'].includes(extension)) return '/icons/mks-aero/videos.svg';
-    if (['zip', 'tar', 'gz', '7z', 'rar', 'xz', 'bz2'].includes(extension)) return '/icons/mks-aero/archive.svg';
-    if (['txt', 'md', 'log', 'csv', 'pdf', 'doc', 'docx', 'odt'].includes(extension)) return '/icons/mks-aero/documents.svg';
-    return '/icons/mks-aero/file.svg';
+    if (entry.is_dir) return window.mksIcon ? window.mksIcon('folder') : '/icons/aero-glass/folders/folder.svg';
+    const name = String(entry.name || '');
+    const extension = (entry.ext || name.split('.').pop() || '').toLowerCase();
+    if (window.mksFileIcon) return window.mksFileIcon(name, false);
+    const legacy = {
+      png: 'file-image', jpg: 'file-image', jpeg: 'file-image', gif: 'file-image',
+      webp: 'file-image', svg: 'file-image', bmp: 'file-image',
+      mp3: 'file-audio', wav: 'file-audio', ogg: 'file-audio', flac: 'file-audio', m4a: 'file-audio',
+      mp4: 'file-video', mkv: 'file-video', webm: 'file-video', avi: 'file-video', mov: 'file-video',
+      zip: 'file-archive', tar: 'file-archive', gz: 'file-archive', '7z': 'file-archive',
+      rar: 'file-archive', xz: 'file-archive', bz2: 'file-archive',
+      txt: 'file-text', md: 'file-markdown', log: 'file-log', csv: 'file-csv', pdf: 'file-pdf',
+      doc: 'file-doc', docx: 'file-doc', odt: 'file-doc', rtf: 'file-rtf',
+      html: 'file-html', htm: 'file-html', css: 'file-css', js: 'file-js', ts: 'file-ts',
+      json: 'file-json', xml: 'file-xml', yaml: 'file-yaml', yml: 'file-yaml',
+      py: 'file-python', sh: 'file-shell', bash: 'file-shell', sql: 'file-sql',
+      php: 'file-php', c: 'file-code', h: 'file-code', cpp: 'file-code',
+      iso: 'file-iso', exe: 'file-exe', dll: 'file-dll', apk: 'file-apk',
+      ttf: 'file-font', otf: 'file-font', woff: 'file-font',
+      pem: 'file-certificate', crt: 'file-certificate', key: 'file-key',
+      epub: 'file-ebook', mobi: 'file-ebook', xls: 'file-sheet', xlsx: 'file-sheet',
+      ods: 'file-sheet', ppt: 'file-slides', pptx: 'file-slides', odp: 'file-slides',
+      m3u: 'file-playlist', m3u8: 'file-playlist', srt: 'file-subtitle', vtt: 'file-subtitle',
+    };
+    const key = legacy[extension];
+    return key ? '/icons/aero-glass/files/' + key + '.svg' : '/icons/aero-glass/files/file.svg';
   }
 
   async function api(url, options) {
@@ -216,7 +234,7 @@
         '<button type="button" class="mks-place' + (state.path === place.path ? ' active' : '') + '" data-place="' + escapeHtml(place.path) + '">' +
         '<img src="/icons/mks-aero/' + place.icon + '" alt="">' + escapeHtml(place.label) + '</button>'
       )).join('') +
-      '<button type="button" class="mks-place mks-place-trash" data-trash-open><img src="/icons/mks-aero/trash.svg" alt="">Papelera</button>' +
+      '<button type="button" class="mks-place mks-place-trash" data-trash-open><img src="/icons/aero-glass/system/recycle-bin.svg" alt="">Papelera</button>' +
       (diskItems.length ? '<div class="mks-side-title">Unidades</div>' : '') +
       diskItems.map((place) => (
         '<button type="button" class="mks-place' + (state.path === place.path ? ' active' : '') +
@@ -394,7 +412,7 @@
     const overlay = ensureOverlay('mksFileEditor');
     overlay.innerHTML =
       '<div class="mks-app-window mks-editor-window">' +
-      '<div class="mks-app-title"><img src="/icons/mks-aero/documents.svg" alt="">' +
+      '<div class="mks-app-title"><img src="/icons/aero-glass/folders/folder-documents.svg" alt="">' +
       '<strong>' + escapeHtml(entry.name) + '</strong>' +
       '<button type="button" class="mks-app-close" data-editor-close aria-label="Cerrar">×</button></div>' +
       '<div class="mks-editor-path" title="' + escapeHtml(entry.path) + '">' + escapeHtml(entry.path) + '</div>' +
@@ -813,7 +831,9 @@
     }
     const full = count > 0;
     const pack = (window.mksSettings && window.mksSettings.get('iconPack') === 'compact') ? 'mks-compact' : 'mks-aero';
-    const src = full ? '/icons/' + pack + '/trash-full.svg' : '/icons/' + pack + '/trash-empty.svg';
+    const src = full
+      ? (window.mksIcon ? window.mksIcon('trashFull') : '/icons/aero-glass/system/recycle-bin-full.svg')
+      : (window.mksIcon ? window.mksIcon('trash') : '/icons/aero-glass/system/recycle-bin.svg');
     if (!img.src.endsWith(src)) img.src = src;
     img.alt = full ? 'Papelera con elementos' : 'Papelera vacía';
   }
@@ -880,7 +900,7 @@
     if (!area) return;
     if (!items.length) {
       area.className = 'mks-fs-entries';
-      area.innerHTML = '<div class="mks-fs-empty"><img src="/icons/mks-aero/trash-empty.svg" width="72" height="72" alt="">' +
+      area.innerHTML = '<div class="mks-fs-empty"><img src="/icons/aero-glass/system/recycle-bin.svg" width="72" height="72" alt="">' +
         '<br><strong>La Papelera está vacía</strong><br><span>Los elementos que elimines aparecerán aquí con su ubicación original.</span></div>';
       return;
     }
@@ -890,7 +910,7 @@
       '<button type="button" class="mks-btn danger" data-fs-trash-empty>Vaciar Papelera</button></div>' +
       items.map((item) => (
         '<div class="mks-fs-trash-item" data-trash-id="' + escapeHtml(item.id) + '">' +
-        '<img src="' + (item.is_dir ? '/icons/mks-aero/folder.svg' : '/icons/mks-aero/file.svg') + '" alt="">' +
+        '<img src="' + (item.is_dir ? (window.mksIcon ? window.mksIcon('folder') : '/icons/aero-glass/folders/folder.svg') : (window.mksIcon ? window.mksIcon('file') : '/icons/aero-glass/files/file.svg')) + '" alt="">' +
         '<div class="mks-fs-trash-info"><strong>' + escapeHtml(item.name || 'Elemento') + '</strong>' +
         '<small>' + escapeHtml(item.original_path || 'Ubicación desconocida') + '</small>' +
         '<small>Eliminado: ' + escapeHtml(formatDate(item.deleted_at)) + '</small></div>' +
@@ -917,7 +937,6 @@
       await trashRequest('/api/fs/trash/restore', id);
       toast('«' + name + '» restaurado en su ubicación original.');
       await openTrashView();
-      refreshDesktopTrashIcon(-1);
     } catch (error) {
       toast('No se pudo restaurar: ' + error.message, 'error');
     }
@@ -932,7 +951,6 @@
       await trashRequest('/api/fs/trash/delete', id);
       toast('«' + name + '» eliminado definitivamente.');
       await openTrashView();
-      refreshDesktopTrashIcon(-1);
     } catch (error) {
       toast('No se pudo eliminar: ' + error.message, 'error');
     }
@@ -963,7 +981,6 @@
     }
     toast(removed + (removed === 1 ? ' elemento eliminado definitivamente.' : ' elementos eliminados definitivamente.'));
     await openTrashView();
-    refreshDesktopTrashIcon(-1);
   }
 
   /* ---------------------- Eventos ---------------------- */
@@ -1150,7 +1167,6 @@
     async open(root) {
       if (!root) return;
       bind(root);
-      refreshDesktopTrashIcon(-1);
       if (state.trashView) { openTrashView(); return; }
       if (window.mksSettings) {
         state.view = window.mksSettings.get('explorerView');
@@ -1167,18 +1183,10 @@
         renderEntries();
       }
     },
-    refresh: () => {
-      refreshDesktopTrashIcon(-1);
-      return state.trashView ? openTrashView() : load(state.path, { push: false });
-    },
+    refresh: () => (state.trashView ? openTrashView() : load(state.path, { push: false })),
     navigateTo: (target) => navigate(target),
     openTrash: () => openTrashView(),
     refreshIfTrash: () => { if (state.trashView) openTrashView(); },
-    refreshTrashIcon: () => refreshDesktopTrashIcon(-1),
     state,
   };
-
-  // El icono de la Papelera del escritorio se mantiene al dia aunque la
-  // papelera se modifique desde otra ventana o desde otro dispositivo.
-  window.setInterval(() => refreshDesktopTrashIcon(-1), 30000);
 })();

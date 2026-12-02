@@ -23,13 +23,13 @@
   };
 
   const SECTIONS = [
-    { id: 'appearance', label: 'Apariencia y personalización', icon: 'monitor.svg' },
-    { id: 'taskbar', label: 'Barra de tareas e Inicio', icon: 'computer.svg' },
-    { id: 'explorer', label: 'Explorador de archivos', icon: 'folder.svg' },
-    { id: 'system', label: 'Sistema', icon: 'settings.svg' },
-    { id: 'users', label: 'Usuarios y sesiones', icon: 'security.svg' },
-    { id: 'admin', label: 'Administración de usuarios', icon: 'security.svg' },
-    { id: 'about', label: 'Acerca de MKS', icon: 'security.svg' },
+    { id: 'appearance', label: 'Apariencia y personalización', icon: 'settings' },
+    { id: 'taskbar', label: 'Barra de tareas e Inicio', icon: 'taskbar' },
+    { id: 'explorer', label: 'Explorador de archivos', icon: 'folderOpen' },
+    { id: 'system', label: 'Sistema', icon: 'server' },
+    { id: 'users', label: 'Usuarios y sesiones', icon: 'users' },
+    { id: 'admin', label: 'Administración de usuarios', icon: 'admin' },
+    { id: 'about', label: 'Acerca de MKS', icon: 'about' },
   ];
 
   function readAll() {
@@ -457,7 +457,7 @@
     nav.dataset.mksNavReady = '1';
     nav.innerHTML = SECTIONS.map((section) => (
       '<button type="button" role="tab" data-section-nav="' + section.id + '" aria-selected="false">' +
-      '<img src="/icons/mks-aero/' + section.icon + '" alt="">' + escapeHtml(section.label) + '</button>'
+      '<img src="' + (window.mksIcon ? window.mksIcon(section.icon, 'settings') : '/icons/aero-glass/system/control-panel.svg') + '" alt="">' + escapeHtml(section.label) + '</button>'
     )).join('');
   }
 
