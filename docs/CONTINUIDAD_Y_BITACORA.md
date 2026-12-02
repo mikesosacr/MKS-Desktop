@@ -117,3 +117,25 @@
 4. **Iconos simbolicos y con sufijo.** `display-im7.q16` no existe como nombre
    simple: el indice del sistema debe buscar por nombre de archivo real y no
    solo por el nombre de la entrada .desktop.
+
+### Bloque 58
+
+| # | Tema | Resultado |
+|---|---|---|
+| 58 | Iconos del escritorio y del paquete de tema | Compacto completo (21 iconos), paquete aplicado a iconos dinamicos y tamano funcional; 17/17 E2E |
+
+### Errores y aprendizajes
+
+1. **Las referencias por concatenacion se escapan de una busqueda literal.** El
+   menu y el Explorador construyen la ruta del icono en tiempo de ejecucion, asi
+   que un grep de `/icons/mks-aero/` no las detecta. Hay que revisar tambien los
+   nombres usados en los datos (places, tipos de archivo).
+2. **El paquete incompleto rompe al cambiar de tema.** MKS Compacto tenia 16
+   iconos frente a 21 de Aero: faltaban los usados por defecto en Descargas,
+   Imagenes, Musica, Videos y archivos comprimidos.
+3. **Especificidad CSS.** El CSS del escritorio usa un selector con id, que gana
+   a la regla del Panel de control; las preferencias de tamano necesitan la
+   misma especificidad para aplicarse.
+4. **Iconos generados despues.** Reescribir solo los img existentes deja el
+   paquete a medias cuando el contenido se dibuja despues; un MutationObserver
+   mantiene la coherencia sin tocar cada modulo.
