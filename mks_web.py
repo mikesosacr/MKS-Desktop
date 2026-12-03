@@ -827,7 +827,7 @@ class MKSHandler(SimpleHTTPRequestHandler):
         static_files = {
             "/", "/index.html",
             "/desktop.css", "/desktop.js",
-            "/icons.json", "/aero-icons.css", "/sprite.svg",
+            "/icons.json", "/aero-icons.css", "/sprite.svg", "/preview.html",
             "/vendor/xterm/xterm.css",
             "/vendor/xterm/xterm.js",
             "/vendor/xterm-fit/addon-fit.js",
@@ -843,6 +843,10 @@ class MKSHandler(SimpleHTTPRequestHandler):
         if path not in static_files and not mks_icon and not aero_icon and not mks_asset and not aero_svg and not aero_app:
             self.send_error(404, "Recurso no disponible")
             return
+        # El manual y los extras se muestran dentro de iframes de la propia app (Ayuda):
+        # permitir enmarcado SOLO del mismo origen (contra otros dominios sigue DENY).
+        if path.startswith(("/manual/", "/extras/")) or path == "/preview.html":
+            self._mks_same_origin_frame = True
         super().do_GET()
 
     def log_message(self, format, *args):
