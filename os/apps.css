@@ -24,3 +24,11 @@
 .cgm{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cd{text-align:center;color:#556;padding:2px}.cc{height:40px;padding:4px;border:1px solid #d3dce8;border-radius:4px;cursor:pointer;position:relative}.cc:hover{background:#e4f1fc}.cc.today{border-color:#3c8fd6;font-weight:700}.cc.selc{background:#cde6fb}.cc u{position:absolute;right:5px;bottom:5px;width:6px;height:6px;border-radius:50%;background:#e8590c}
 .cev{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #e1e8f0;border-radius:4px;margin-top:4px}.big{font-size:44px;text-align:center;margin:16px 0;font-variant-numeric:tabular-nums}.cgw{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .wps{display:flex;flex-wrap:wrap;gap:10px;padding:0 0 10px}.wps div{width:110px;height:72px;border:2px solid #fff;outline:1px solid #6c7683;border-radius:4px;cursor:pointer;color:#fff;display:flex;align-items:flex-end}.wps div.cur{outline:3px solid #3c8fd6}.wps span{padding:3px 6px;text-shadow:0 1px 2px #000}
+
+/* Bloque 79: .tbar nunca existió como flex — las cintas (vbar, pfoot) se envolvían
+   en columna y aplastaban el lienzo (Paint "distorsionado"). */
+.tbar{display:flex;align-items:center;gap:4px;padding:4px 8px;background:#eef3f9;border-bottom:1px solid #d3dce8;flex:none;flex-wrap:nowrap;overflow-x:auto}
+.tbar button{flex:none}
+.pfoot{flex-wrap:nowrap;gap:8px}
+.pal{flex:none;width:auto;flex-wrap:nowrap}
+.pfoot label{white-space:nowrap;flex:none}
