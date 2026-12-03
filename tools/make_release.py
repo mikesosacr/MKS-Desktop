@@ -60,7 +60,7 @@ def build(src: str, ext_id: str, version: str, name: str, notes: dict, out: str)
             if not safe(rel):
                 sys.exit(f'ruta no permitida: {rel}')
             ext = os.path.splitext(rel)[1].lower()
-            if ext not in ALLOWED:
+            if ext and ext not in ALLOWED:
                 sys.exit(f'tipo de archivo no permitido: {rel} ({ext})')
             data = open(full, 'rb').read()
             total += len(data)

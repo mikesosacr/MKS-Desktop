@@ -827,6 +827,7 @@ class MKSHandler(SimpleHTTPRequestHandler):
         static_files = {
             "/", "/index.html",
             "/desktop.css", "/desktop.js",
+            "/icons.json", "/aero-icons.css", "/sprite.svg",
             "/vendor/xterm/xterm.css",
             "/vendor/xterm/xterm.js",
             "/vendor/xterm-fit/addon-fit.js",
@@ -837,7 +838,9 @@ class MKSHandler(SimpleHTTPRequestHandler):
         # Pack de iconos Aero Glass (CC0): categorias strictly controladas.
         aero_icon = re.fullmatch(r"/icons/aero-glass/[a-z][a-z-]{1,20}/[A-Za-z0-9][A-Za-z0-9._-]*\.svg", path)
         mks_asset = re.fullmatch(r"/assets/[A-Za-z0-9][A-Za-z0-9._-]*\.(css|js)", path)
-        if path not in static_files and not mks_icon and not aero_icon and not mks_asset:
+        aero_svg = re.fullmatch(r"/svg/[a-z-]+/[A-Za-z0-9._-]+\.svg", path)
+        aero_app = re.fullmatch(r"/(apps|os|manual|extras)/[A-Za-z0-9._/-]+\.(js|css|html|md)", path)
+        if path not in static_files and not mks_icon and not aero_icon and not mks_asset and not aero_svg and not aero_app:
             self.send_error(404, "Recurso no disponible")
             return
         super().do_GET()

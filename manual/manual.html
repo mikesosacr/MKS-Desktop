@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>MKS Desktop — Manual del usuario y del desarrollador</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">body{font:15px/1.6 "Segoe UI",Arial,sans-serif;max-width:860px;margin:0 auto;padding:24px 28px 60px;color:#1a2430;background:#fff}
+h1.title{font-weight:400;font-size:30px;border-bottom:3px solid #3c8fd6;padding-bottom:10px}
+h1{font-size:24px;margin-top:2.2em;border-bottom:1px solid #d3dce8;padding-bottom:4px;color:#17436f}h2{font-size:19px;margin-top:1.8em;color:#1b5f9e}h3{font-size:16px;color:#2c5d8a}
+code{background:#eef3f9;padding:1px 5px;border-radius:3px;font:13px Consolas,"Courier New",monospace}
+pre{background:#0f1c2e;color:#dbe8f7;padding:14px 16px;border-radius:6px;overflow:auto;line-height:1.45}pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #d3dce8;padding:6px 10px;text-align:left;vertical-align:top}th{background:#eef3f9}
+nav#TOC{background:#f4f7fb;border:1px solid #d3dce8;border-radius:6px;padding:8px 18px;margin:18px 0}nav#TOC ul{padding-left:18px}a{color:#1b66b3}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">MKS Desktop — Manual del usuario y del
+desarrollador</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#qué-es-mks-desktop" id="toc-qué-es-mks-desktop">1. Qué es
+MKS Desktop</a>
+<ul>
+<li><a href="#aplicaciones-incluidas" id="toc-aplicaciones-incluidas">Aplicaciones incluidas</a></li>
+</ul></li>
+<li><a href="#instalación-y-despliegue" id="toc-instalación-y-despliegue">2. Instalación y despliegue</a>
+<ul>
+<li><a href="#en-tu-computadora" id="toc-en-tu-computadora">En tu
+computadora</a></li>
+<li><a href="#en-tu-vps-nginx" id="toc-en-tu-vps-nginx">En tu VPS
+(nginx)</a></li>
+</ul></li>
+<li><a href="#estructura-de-carpetas" id="toc-estructura-de-carpetas">3.
+Estructura de carpetas</a>
+<ul>
+<li><a href="#orden-de-carga-importante" id="toc-orden-de-carga-importante">Orden de carga (importante)</a></li>
+</ul></li>
+<li><a href="#cómo-están-creadas-las-aplicaciones-y-cómo-construir-más" id="toc-cómo-están-creadas-las-aplicaciones-y-cómo-construir-más">4.
+Cómo están creadas las aplicaciones y cómo construir más</a>
+<ul>
+<li><a href="#anatomía-de-una-app" id="toc-anatomía-de-una-app">4.1
+Anatomía de una app</a></li>
+<li><a href="#opciones-de-mks.app..." id="toc-opciones-de-mks.app...">4.2 Opciones de
+<code>MKS.app({...})</code></a></li>
+<li><a href="#cómo-se-lanza-una-app" id="toc-cómo-se-lanza-una-app">4.3
+Cómo se lanza una app</a></li>
+<li><a href="#ventanas-mks.winopciones" id="toc-ventanas-mks.winopciones">4.4 Ventanas:
+<code>MKS.win(opciones)</code></a></li>
+<li><a href="#menús" id="toc-menús">4.5 Menús</a></li>
+<li><a href="#diálogos" id="toc-diálogos">4.6 Diálogos</a></li>
+<li><a href="#sistema-de-archivos-virtual-mks.fs" id="toc-sistema-de-archivos-virtual-mks.fs">4.7 Sistema de archivos
+virtual: <code>MKS.fs</code></a></li>
+<li><a href="#datos-pequeños-ajustes-y-eventos" id="toc-datos-pequeños-ajustes-y-eventos">4.8 Datos pequeños, ajustes y
+eventos</a></li>
+<li><a href="#estilo-clases-css-listas-para-usar" id="toc-estilo-clases-css-listas-para-usar">4.9 Estilo: clases CSS
+listas para usar</a></li>
+<li><a href="#iconos" id="toc-iconos">4.10 Iconos</a></li>
+<li><a href="#receta-crear-una-app-nueva-en-5-minutos" id="toc-receta-crear-una-app-nueva-en-5-minutos">4.11 Receta: crear una
+app nueva en 5 minutos</a></li>
+</ul></li>
+<li><a href="#guía-de-uso-de-cada-aplicación" id="toc-guía-de-uso-de-cada-aplicación">5. Guía de uso de cada
+aplicación</a>
+<ul>
+<li><a href="#escritorio-y-menú-de-inicio" id="toc-escritorio-y-menú-de-inicio">5.1 Escritorio y menú de
+inicio</a></li>
+<li><a href="#explorador" id="toc-explorador">5.2 Explorador</a></li>
+<li><a href="#bloc-de-notas" id="toc-bloc-de-notas">5.3 Bloc de
+notas</a></li>
+<li><a href="#mks-browser" id="toc-mks-browser">5.4 MKS Browser</a></li>
+<li><a href="#calculadora" id="toc-calculadora">5.5 Calculadora</a></li>
+<li><a href="#paint" id="toc-paint">5.6 Paint</a></li>
+<li><a href="#reproductor-multimedia" id="toc-reproductor-multimedia">5.7 Reproductor multimedia</a></li>
+<li><a href="#visor-de-imágenes" id="toc-visor-de-imágenes">5.8 Visor de
+imágenes</a></li>
+<li><a href="#terminal" id="toc-terminal">5.9 Terminal</a></li>
+<li><a href="#administrador-de-tareas" id="toc-administrador-de-tareas">5.10 Administrador de tareas</a></li>
+<li><a href="#reloj-y-calendario" id="toc-reloj-y-calendario">5.11 Reloj
+y calendario</a></li>
+<li><a href="#panel-de-control" id="toc-panel-de-control">5.12 Panel de
+control</a></li>
+</ul></li>
+<li><a href="#datos-copias-de-seguridad-y-privacidad" id="toc-datos-copias-de-seguridad-y-privacidad">6. Datos, copias de
+seguridad y privacidad</a></li>
+<li><a href="#solución-de-problemas" id="toc-solución-de-problemas">7.
+Solución de problemas</a></li>
+<li><a href="#referencia-rápida-de-la-api" id="toc-referencia-rápida-de-la-api">8. Referencia rápida de la
+API</a></li>
+</ul>
+</nav>
+<h1 id="qué-es-mks-desktop">1. Qué es MKS Desktop</h1>
+<p>MKS Desktop es un escritorio web estilo Aero Glass que corre 100 % en
+el navegador: ventanas, barra de tareas, menú de inicio, bandeja del
+sistema y aplicaciones reales que trabajan sobre un <strong>sistema de
+archivos virtual</strong> guardado en el propio navegador (IndexedDB).
+No necesita servidor, base de datos ni compilación.</p>
+<p>Este paquete <strong>fusiona</strong> los dos paquetes anteriores: el
+escritorio con ventanas (<code>aero-desktop</code>) y el pack de 210
+iconos con el menú de inicio de muestra (<code>aero-glass-icons</code>).
+El menú de inicio de muestra original se conserva en
+<code>extras/start-menu.html</code>; el escritorio ya incluye una
+versión integrada y conectada a todas las apps.</p>
+<h2 id="aplicaciones-incluidas">Aplicaciones incluidas</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>App</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Explorador</strong></td>
+<td>Navega, crea, renombra, copia, mueve y elimina archivos; papelera
+con restaurar; búsqueda; arrastrar y soltar; importar desde tu
+computadora.</td>
+</tr>
+<tr class="even">
+<td><strong>MKS Browser</strong></td>
+<td>Navegador con pestañas, menús, marcadores, historial, zoom, buscador
+y páginas internas <code>mks://</code>.</td>
+</tr>
+<tr class="odd">
+<td><strong>Bloc de notas</strong></td>
+<td>Editor de texto completo: abrir/guardar, buscar y reemplazar, ir a
+línea, fuente, zoom, imprimir.</td>
+</tr>
+<tr class="even">
+<td><strong>Calculadora</strong></td>
+<td>Estándar y científica, memoria, historial y teclado.</td>
+</tr>
+<tr class="odd">
+<td><strong>Paint</strong></td>
+<td>Lápiz, pincel, aerosol, borrador, líneas, formas, relleno, texto,
+cuentagotas, deshacer/rehacer, filtros, guardar PNG/JPG.</td>
+</tr>
+<tr class="even">
+<td><strong>Reproductor multimedia</strong></td>
+<td>Audio y video, lista de reproducción, streams por URL, listas
+<code>.m3u</code>, aleatorio y repetir.</td>
+</tr>
+<tr class="odd">
+<td><strong>Visor de imágenes</strong></td>
+<td>Zoom, giro, volteo, presentación, fondo de escritorio.</td>
+</tr>
+<tr class="even">
+<td><strong>Terminal</strong></td>
+<td>Más de 30 comandos sobre el sistema de archivos virtual.</td>
+</tr>
+<tr class="odd">
+<td><strong>Administrador de tareas</strong></td>
+<td>Ventanas abiertas, rendimiento y uso de almacenamiento.</td>
+</tr>
+<tr class="even">
+<td><strong>Reloj y calendario</strong></td>
+<td>Calendario con eventos, alarmas, cronómetro, temporizador, reloj
+mundial.</td>
+</tr>
+<tr class="odd">
+<td><strong>Panel de control</strong></td>
+<td>Fondo, color y transparencia de ventanas, usuario, volumen,
+almacenamiento, restablecer.</td>
+</tr>
+<tr class="even">
+<td><strong>Ayuda</strong></td>
+<td>Este manual.</td>
+</tr>
+<tr class="odd">
+<td><strong>Tareas</strong></td>
+<td>Lista de pendientes; es el ejemplo que se construye paso a paso en
+el capítulo 4.</td>
+</tr>
+</tbody>
+</table>
+<h1 id="instalación-y-despliegue">2. Instalación y despliegue</h1>
+<h2 id="en-tu-computadora">En tu computadora</h2>
+<p>Abre <code>index.html</code> con doble clic (Chrome, Edge o Firefox)
+<strong>o</strong> sirve la carpeta:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> mks-desktop</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> http.server 8080      <span class="co"># y abre http://localhost:8080</span></span></code></pre></div>
+<h2 id="en-tu-vps-nginx">En tu VPS (nginx)</h2>
+<p>Copia toda la carpeta con FileZilla y sírvela como sitio
+estático:</p>
+<pre class="nginx"><code>server {
+    listen 80;
+    server_name escritorio.midominio.com;
+    root /var/www/mks-desktop;
+    index index.html;
+    location / { try_files $uri $uri/ =404; }
+}</code></pre>
+<p>Recomendaciones:</p>
+<ul>
+<li>Usa <strong>HTTPS</strong> (por ejemplo con certbot). Algunas
+funciones del navegador, como el portapapeles, solo funcionan en HTTPS o
+<code>localhost</code>.</li>
+<li>Los archivos de cada persona viven en <strong>su</strong> navegador,
+no en el servidor. Dos navegadores distintos tienen escritorios
+distintos.</li>
+</ul>
+<h1 id="estructura-de-carpetas">3. Estructura de carpetas</h1>
+<pre><code>mks-desktop/
+├── index.html            Página única: carga el CSS y los scripts en orden
+├── os/
+│   ├── kernel.js         Núcleo: utilidades, ajustes, archivos, diálogos, menús, ventanas, registro de apps
+│   ├── shell.js          Escritorio, menú de inicio, bandeja, energía y arranque (se carga al final)
+│   ├── icons.js          Mapa nombre → ruta del icono
+│   ├── desktop.css       Estilo Aero: ventanas, barra, menús, diálogos
+│   └── apps.css          Estilos propios de cada app (con prefijo por app)
+├── apps/                 Una app por archivo
+│   ├── explorer.js  notepad.js  browser.js  calc.js  paint.js  media.js
+│   ├── imageviewer.js  terminal.js  taskmgr.js  clock.js  settings.js  help.js
+│   ├── tareas.js         Ejemplo explicado en el capítulo 4
+│   └── _plantilla.js     Plantilla vacía para crear apps (no se carga)
+├── manual/               Este manual (MANUAL.md y manual.html)
+├── svg/  sprite.svg  icons.json  aero-icons.css  preview.html   Pack de 210 iconos
+└── extras/start-menu.html   Menú de inicio de muestra del paquete original</code></pre>
+<h2 id="orden-de-carga-importante">Orden de carga (importante)</h2>
+<p><code>index.html</code> carga los scripts en este orden y <strong>no
+debe cambiarse</strong>:</p>
+<ol type="1">
+<li><code>os/icons.js</code> — define <code>window.ICONS</code>.</li>
+<li><code>os/kernel.js</code> — define el objeto global
+<strong><code>MKS</code></strong> con toda la API.</li>
+<li><code>apps/*.js</code> — cada app se <strong>registra</strong> con
+<code>MKS.app({...})</code>. No abren nada al cargarse.</li>
+<li><code>os/shell.js</code> — dibuja el escritorio y el menú de inicio
+usando las apps ya registradas, carga el sistema de archivos y
+arranca.</li>
+</ol>
+<h1 id="cómo-están-creadas-las-aplicaciones-y-cómo-construir-más">4.
+Cómo están creadas las aplicaciones y cómo construir más</h1>
+<p>Una aplicación es <strong>un archivo JavaScript</strong> que hace dos
+cosas: define una función <code>open()</code> que crea una ventana y
+dibuja su interfaz, y la registra con <code>MKS.app()</code>. No hay
+frameworks: se usa DOM normal.</p>
+<h2 id="anatomía-de-una-app">4.1 Anatomía de una app</h2>
+<p>Abre <code>apps/tareas.js</code>: es una app completa de menos de 50
+líneas. Sus partes:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>(<span class="kw">function</span> () {                                   <span class="co">// IIFE: nada se filtra al ámbito global</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> { $<span class="op">,</span> H<span class="op">,</span> esc } <span class="op">=</span> MKS<span class="op">;</span>                     <span class="co">// atajos de utilidades del kernel</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">open</span>(arg) {                           <span class="co">// 1) se ejecuta al iniciar la app</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> w <span class="op">=</span> MKS<span class="op">.</span><span class="fu">win</span>({ <span class="dt">title</span><span class="op">:</span> <span class="st">&#39;Tareas&#39;</span><span class="op">,</span> <span class="dt">icon</span><span class="op">:</span> <span class="st">&#39;ok&#39;</span><span class="op">,</span> <span class="dt">w</span><span class="op">:</span> <span class="dv">380</span><span class="op">,</span> <span class="dt">h</span><span class="op">:</span> <span class="dv">440</span> })<span class="op">;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    w<span class="op">.</span><span class="at">bd</span><span class="op">.</span><span class="at">innerHTML</span> <span class="op">=</span> <span class="st">&#39;...&#39;</span><span class="op">;</span>                      <span class="co">// 2) interfaz dentro de w.bd (el área de contenido)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">// 3) eventos, 4) datos, 5) menús: w.menu([...])</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> w<span class="op">;</span>                                    <span class="co">// 6) siempre devolver la ventana</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  MKS<span class="op">.</span><span class="fu">app</span>({ <span class="dt">id</span><span class="op">:</span> <span class="st">&#39;tareas&#39;</span><span class="op">,</span> <span class="dt">name</span><span class="op">:</span> <span class="st">&#39;Tareas&#39;</span><span class="op">,</span> <span class="dt">icon</span><span class="op">:</span> <span class="st">&#39;ok&#39;</span><span class="op">,</span> open })<span class="op">;</span>   <span class="co">// 7) registrar</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>})()<span class="op">;</span></span></code></pre></div>
+<p>Para que exista, añade una línea en <code>index.html</code>,
+<strong>antes</strong> de <code>os/shell.js</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode html"><code class="sourceCode html"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">script</span> <span class="er">src</span><span class="ot">=</span><span class="st">&quot;apps/tareas.js&quot;</span><span class="dt">&gt;&lt;/</span><span class="kw">script</span><span class="dt">&gt;</span></span></code></pre></div>
+<p>Eso es todo: la app aparece en <em>Inicio ▸ Todos los programas</em>,
+en la búsqueda del menú de inicio y puede lanzarse con
+<code>MKS.launch(&#39;tareas&#39;)</code>.</p>
+<h2 id="opciones-de-mks.app...">4.2 Opciones de
+<code>MKS.app({...})</code></h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Campo</th>
+<th>Tipo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>id</code></td>
+<td>texto</td>
+<td>Identificador único, sin espacios. Se usa en
+<code>MKS.launch(id)</code> y en la terminal (<code>run id</code>).</td>
+</tr>
+<tr class="even">
+<td><code>name</code></td>
+<td>texto</td>
+<td>Nombre visible en menús y escritorio.</td>
+</tr>
+<tr class="odd">
+<td><code>icon</code></td>
+<td>texto o función</td>
+<td>Nombre de icono de <code>os/icons.js</code> (p. ej.
+<code>&#39;notepad&#39;</code>). Si es función, se evalúa cada vez (la Papelera
+cambia de icono si hay contenido).</td>
+</tr>
+<tr class="even">
+<td><code>open(arg)</code></td>
+<td>función</td>
+<td>Crea y devuelve la ventana. <code>arg</code> es lo que pasó quien la
+lanzó.</td>
+</tr>
+<tr class="odd">
+<td><code>pin</code></td>
+<td>número</td>
+<td><code>1..n</code>: aparece fija en la columna izquierda del menú de
+inicio, en ese orden.</td>
+</tr>
+<tr class="even">
+<td><code>desktop</code></td>
+<td>número</td>
+<td><code>1..n</code>: icono en el escritorio, en ese orden.</td>
+</tr>
+<tr class="odd">
+<td><code>single</code></td>
+<td>booleano</td>
+<td>Una sola ventana: si ya está abierta, se enfoca y se llama a
+<code>w.onarg(arg)</code>.</td>
+</tr>
+<tr class="even">
+<td><code>ext</code></td>
+<td>lista</td>
+<td>Extensiones que abre por defecto (p. ej. <code>[&#39;txt&#39;,&#39;md&#39;]</code>).
+Al hacer doble clic en un archivo, se usa la primera app que declare esa
+extensión.</td>
+</tr>
+<tr class="odd">
+<td><code>file</code></td>
+<td>booleano</td>
+<td>Aparece en «Abrir con…» (la app sabe abrir archivos:
+<code>arg.path</code>).</td>
+</tr>
+<tr class="even">
+<td><code>hidden</code></td>
+<td>booleano</td>
+<td>No aparece en menús (útil para apps auxiliares).</td>
+</tr>
+<tr class="odd">
+<td><code>cat</code></td>
+<td>texto</td>
+<td>Categoría informativa.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cómo-se-lanza-una-app">4.3 Cómo se lanza una app</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="fu">launch</span>(<span class="st">&#39;notepad&#39;</span>)<span class="op">;</span>                                   <span class="co">// sin argumentos</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="fu">launch</span>(<span class="st">&#39;notepad&#39;</span><span class="op">,</span> { <span class="dt">path</span><span class="op">:</span> <span class="st">&#39;/Documentos/a.txt&#39;</span> })<span class="op">;</span>    <span class="co">// abrir un archivo</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="fu">launch</span>(<span class="st">&#39;explorer&#39;</span><span class="op">,</span> <span class="st">&#39;/Imágenes&#39;</span>)<span class="op">;</span>                     <span class="co">// el Explorador acepta una ruta</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="fu">open</span>(<span class="st">&#39;/Documentos/foto.png&#39;</span>)<span class="op">;</span>                        <span class="co">// elige la app según la extensión</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="fu">openWith</span>(<span class="st">&#39;/Documentos/a.txt&#39;</span>)<span class="op">;</span>                       <span class="co">// diálogo «Abrir con…»</span></span></code></pre></div>
+<h2 id="ventanas-mks.winopciones">4.4 Ventanas:
+<code>MKS.win(opciones)</code></h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> w <span class="op">=</span> MKS<span class="op">.</span><span class="fu">win</span>({</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span><span class="op">:</span> <span class="st">&#39;Título&#39;</span><span class="op">,</span> <span class="dt">icon</span><span class="op">:</span> <span class="st">&#39;notepad&#39;</span><span class="op">,</span>   <span class="co">// texto y nombre de icono</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">w</span><span class="op">:</span> <span class="dv">600</span><span class="op">,</span> <span class="dt">h</span><span class="op">:</span> <span class="dv">400</span><span class="op">,</span>                      <span class="co">// tamaño inicial</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> <span class="dv">80</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="dv">40</span><span class="op">,</span>                        <span class="co">// posición (opcional; por defecto en cascada)</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">fixed</span><span class="op">:</span> <span class="kw">false</span><span class="op">,</span>                        <span class="co">// true = no se puede redimensionar ni maximizar con doble clic</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">beforeClose</span><span class="op">:</span> <span class="kw">async</span> () <span class="kw">=&gt;</span> <span class="kw">true</span><span class="op">,</span>       <span class="co">// devuelve false para impedir el cierre (p. ej. cambios sin guardar)</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">onclose</span><span class="op">:</span> () <span class="kw">=&gt;</span> {}                    <span class="co">// limpieza al cerrar</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>La ventana devuelta tiene:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Miembro</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>w.bd</code></td>
+<td>Contenedor de contenido (div con <code>overflow:auto</code>,
+<code>display:flex</code> en columna).</td>
+</tr>
+<tr class="even">
+<td><code>w.title(texto)</code></td>
+<td>Cambia el título (ventana y barra de tareas). Sin argumento devuelve
+el actual.</td>
+</tr>
+<tr class="odd">
+<td><code>w.menu(defs)</code></td>
+<td>Crea la barra de menús (ver 4.5).</td>
+</tr>
+<tr class="even">
+<td><code>w.status(a, b, c)</code></td>
+<td>Muestra la barra de estado con una celda por argumento.</td>
+</tr>
+<tr class="odd">
+<td><code>w.keys({ &#39;ctrl+s&#39;: fn })</code></td>
+<td>Atajos de teclado de la ventana. Formato: modificadores en este
+orden <code>ctrl+alt+shift+tecla</code>, tecla en minúscula
+(<code>&#39;f5&#39;</code>, <code>&#39;arrowleft&#39;</code>, <code>&#39; &#39;</code> para
+espacio).</td>
+</tr>
+<tr class="even">
+<td><code>w.focus() / minimize() / toggleMax()</code></td>
+<td>Controlan la ventana.</td>
+</tr>
+<tr class="odd">
+<td><code>w.close(force)</code></td>
+<td>Cierra (respeta <code>beforeClose</code> salvo
+<code>force=true</code>).</td>
+</tr>
+<tr class="even">
+<td><code>w.el</code></td>
+<td>Elemento DOM raíz de la ventana.</td>
+</tr>
+<tr class="odd">
+<td><code>w.onarg</code></td>
+<td>(si <code>single:true</code>) función llamada con el nuevo
+<code>arg</code> cuando alguien vuelve a lanzar la app.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cierre con limpieza.</strong> Si tu app registra listeners
+globales (<code>MKS.on</code>, <code>setInterval</code>,
+<code>addEventListener</code> en <code>window</code>), envuelve
+<code>w.close</code> para quitarlos:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> oc <span class="op">=</span> w<span class="op">.</span><span class="at">close</span><span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>w<span class="op">.</span><span class="at">close</span> <span class="op">=</span> <span class="kw">async</span> f <span class="kw">=&gt;</span> { <span class="kw">const</span> r <span class="op">=</span> <span class="cf">await</span> <span class="fu">oc</span>(f)<span class="op">;</span> <span class="cf">if</span> (r) { <span class="pp">clearInterval</span>(timer)<span class="op">;</span> MKS<span class="op">.</span><span class="fu">off</span>(<span class="st">&#39;fs&#39;</span><span class="op">,</span> miListener) } <span class="cf">return</span> r }<span class="op">;</span></span></code></pre></div>
+<h2 id="menús">4.5 Menús</h2>
+<p>Una barra de menús es una lista de <code>[nombre, elementos]</code>.
+Cada elemento es <code>[etiqueta, atajo, función, opciones]</code> o
+<code>&#39;-&#39;</code> (separador). El atajo es <strong>solo texto
+informativo</strong>; el atajo real se define con
+<code>w.keys</code>.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>w<span class="op">.</span><span class="fu">menu</span>([</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&#39;Archivo&#39;</span><span class="op">,</span> [</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&#39;Nuevo&#39;</span><span class="op">,</span> <span class="st">&#39;Alt+N&#39;</span><span class="op">,</span> nuevo]<span class="op">,</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&#39;Guardar&#39;</span><span class="op">,</span> <span class="st">&#39;Ctrl+S&#39;</span><span class="op">,</span> guardar<span class="op">,</span> () <span class="kw">=&gt;</span> ({ <span class="dt">off</span><span class="op">:</span> <span class="op">!</span>hayCambios })]<span class="op">,</span>   <span class="co">// opciones como función: se evalúan al abrir el menú</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;-&#39;</span><span class="op">,</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&#39;Salir&#39;</span><span class="op">,</span> <span class="st">&#39;&#39;</span><span class="op">,</span> () <span class="kw">=&gt;</span> w<span class="op">.</span><span class="fu">close</span>()]</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  ]]<span class="op">,</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&#39;Ver&#39;</span><span class="op">,</span> [[<span class="st">&#39;Ajuste de línea&#39;</span><span class="op">,</span> <span class="st">&#39;&#39;</span><span class="op">,</span> alternar<span class="op">,</span> () <span class="kw">=&gt;</span> ({ <span class="dt">check</span><span class="op">:</span> ajuste })]]]   <span class="co">// check: marca ✔</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>])<span class="op">;</span></span></code></pre></div>
+<p>Si el segundo valor de un menú es una <strong>función</strong>, se
+evalúa cada vez que se abre (así puedes listar el historial reciente,
+como hace MKS Browser). Opciones disponibles: <code>off: true</code>
+(deshabilitado), <code>check: true</code> (con marca).</p>
+<p>Menú contextual (clic derecho):
+<code>MKS.ctx(evento, [[&#39;Etiqueta&#39;, fn, {off:false,check:false}], &#39;-&#39;, ...])</code>.</p>
+<h2 id="diálogos">4.6 Diálogos</h2>
+<p>Todos devuelven promesas (usa <code>await</code>):</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> MKS<span class="op">.</span><span class="fu">alert</span>(<span class="st">&#39;Mensaje&#39;</span>)<span class="op">;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="cf">await</span> MKS<span class="op">.</span><span class="fu">confirm</span>(<span class="st">&#39;¿Seguro?&#39;</span>)) { <span class="op">...</span> }</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> nombre <span class="op">=</span> <span class="cf">await</span> MKS<span class="op">.</span><span class="fu">prompt</span>(<span class="st">&#39;Nombre:&#39;</span><span class="op">,</span> <span class="st">&#39;valor por defecto&#39;</span>)<span class="op">;</span>   <span class="co">// texto o null si se cancela</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> r <span class="op">=</span> <span class="cf">await</span> MKS<span class="op">.</span><span class="fu">dlg</span>({ <span class="dt">title</span><span class="op">:</span><span class="st">&#39;Guardar&#39;</span><span class="op">,</span> <span class="dt">icon</span><span class="op">:</span><span class="st">&#39;warning&#39;</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span><span class="st">&#39;¿Guardar cambios?&#39;</span><span class="op">,</span> <span class="dt">buttons</span><span class="op">:</span>[<span class="st">&#39;Guardar&#39;</span><span class="op">,</span><span class="st">&#39;No guardar&#39;</span><span class="op">,</span><span class="st">&#39;Cancelar&#39;</span>] })<span class="op">;</span>  <span class="co">// r.i = índice pulsado, r.v = texto del input si input:&#39;...&#39;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> ruta <span class="op">=</span> <span class="cf">await</span> MKS<span class="op">.</span><span class="fu">pick</span>({ <span class="dt">mode</span><span class="op">:</span><span class="st">&#39;open&#39;</span><span class="op">,</span> <span class="dt">exts</span><span class="op">:</span>[<span class="st">&#39;png&#39;</span><span class="op">,</span><span class="st">&#39;jpg&#39;</span>]<span class="op">,</span> <span class="dt">dir</span><span class="op">:</span><span class="st">&#39;/Imágenes&#39;</span> })<span class="op">;</span>   <span class="co">// selector de archivos; mode:&#39;save&#39; para «Guardar como»</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="fu">toast</span>(<span class="st">&#39;Mensaje breve en una esquina&#39;</span>)<span class="op">;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> m <span class="op">=</span> MKS<span class="op">.</span><span class="fu">modal</span>({ <span class="dt">title</span><span class="op">:</span><span class="st">&#39;Mi diálogo&#39;</span><span class="op">,</span> <span class="dt">w</span><span class="op">:</span><span class="dv">400</span> })<span class="op">;</span>   <span class="co">// diálogo propio: m.body, m.foot (botones), m.close(valor), m.p (promesa)</span></span></code></pre></div>
+<h2 id="sistema-de-archivos-virtual-mks.fs">4.7 Sistema de archivos
+virtual: <code>MKS.fs</code></h2>
+<p>Las rutas son absolutas con <code>/</code>. Carpetas del sistema:
+<code>/Escritorio /Documentos /Imágenes /Música /Videos /Descargas /Papelera</code>.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Función</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fs.exists(p)</code>, <code>fs.isDir(p)</code></td>
+<td>Comprobaciones.</td>
+</tr>
+<tr class="even">
+<td><code>fs.list(p)</code></td>
+<td>Nombres dentro de una carpeta (carpetas primero).</td>
+</tr>
+<tr class="odd">
+<td><code>await fs.text(p)</code></td>
+<td>Lee un archivo como texto.</td>
+</tr>
+<tr class="even">
+<td><code>fs.read(p)</code></td>
+<td>Contenido crudo: <code>string</code> o <code>Blob</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>fs.url(p)</code></td>
+<td>URL temporal (<code>blob:</code>) para usar en
+<code>&lt;img&gt;</code>, <code>&lt;audio&gt;</code>,
+<code>&lt;iframe&gt;</code>.</td>
+</tr>
+<tr class="even">
+<td><code>fs.write(p, datos, mime?)</code></td>
+<td>Crea o sobrescribe (la carpeta debe existir). Acepta texto o
+<code>Blob</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>fs.create(dir, nombre, datos, mime?)</code></td>
+<td>Crea con nombre único («a (2).txt») y devuelve la ruta.</td>
+</tr>
+<tr class="even">
+<td><code>fs.mkdir(dir, nombre)</code></td>
+<td>Crea carpeta (nombre único) y devuelve la ruta.</td>
+</tr>
+<tr class="odd">
+<td><code>fs.rename(p, nuevoNombre)</code></td>
+<td>Devuelve la nueva ruta o <code>false</code>.</td>
+</tr>
+<tr class="even">
+<td><code>fs.trash(p)</code> / <code>fs.restore(p)</code> /
+<code>fs.empty()</code></td>
+<td>Papelera. <code>trash</code> dentro de <code>/Papelera</code>
+elimina de forma definitiva.</td>
+</tr>
+<tr class="odd">
+<td><code>fs.copy(p, dirDestino)</code> /
+<code>fs.move(p, dirDestino)</code></td>
+<td>Devuelven la nueva ruta o <code>false</code>.</td>
+</tr>
+<tr class="even">
+<td><code>fs.get(p)</code></td>
+<td>Nodo crudo (<code>{k:&#39;f&#39;|&#39;d&#39;, d, t, m}</code>);
+<code>fs.size(nodo)</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>fs.join</code>, <code>fs.dir</code>, <code>fs.base</code>,
+<code>fs.ext</code></td>
+<td>Utilidades de rutas.</td>
+</tr>
+</tbody>
+</table>
+<p>Cada cambio emite el evento <code>fs</code>:
+<code>MKS.on(&#39;fs&#39;, () =&gt; redibujar())</code>. Se guarda solo
+(debounce de 250 ms) en IndexedDB.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Guardar un JSON en Documentos y abrirlo en el Bloc de notas</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> ruta <span class="op">=</span> MKS<span class="op">.</span><span class="at">fs</span><span class="op">.</span><span class="fu">create</span>(<span class="st">&#39;/Documentos&#39;</span><span class="op">,</span> <span class="st">&#39;datos.json&#39;</span><span class="op">,</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>({ <span class="dt">a</span><span class="op">:</span> <span class="dv">1</span> }<span class="op">,</span> <span class="kw">null</span><span class="op">,</span> <span class="dv">2</span>))<span class="op">;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="fu">launch</span>(<span class="st">&#39;notepad&#39;</span><span class="op">,</span> { <span class="dt">path</span><span class="op">:</span> ruta })<span class="op">;</span></span></code></pre></div>
+<h2 id="datos-pequeños-ajustes-y-eventos">4.8 Datos pequeños, ajustes y
+eventos</h2>
+<div class="sourceCode" id="cb12"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="at">data</span><span class="op">.</span><span class="fu">set</span>(<span class="st">&#39;miapp.config&#39;</span><span class="op">,</span> { <span class="dt">tema</span><span class="op">:</span> <span class="st">&#39;oscuro&#39;</span> })<span class="op">;</span>      <span class="co">// JSON en localStorage con prefijo «mks.»</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> cfg <span class="op">=</span> MKS<span class="op">.</span><span class="at">data</span><span class="op">.</span><span class="fu">get</span>(<span class="st">&#39;miapp.config&#39;</span><span class="op">,</span> { <span class="dt">tema</span><span class="op">:</span> <span class="st">&#39;claro&#39;</span> })<span class="op">;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="at">set</span><span class="op">.</span><span class="at">user</span>                      <span class="co">// ajustes del sistema: user, wall, wallPath, hue, glass, h24, vol</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="fu">setSet</span>(<span class="st">&#39;vol&#39;</span><span class="op">,</span> <span class="fl">0.5</span>)<span class="op">;</span>           <span class="co">// cambiar un ajuste (se guarda y emite &#39;settings&#39;)</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="fu">on</span>(<span class="st">&#39;fs&#39;</span><span class="op">,</span> fn)<span class="op">;</span>  MKS<span class="op">.</span><span class="fu">on</span>(<span class="st">&#39;settings&#39;</span><span class="op">,</span> k <span class="kw">=&gt;</span> <span class="op">...</span>)<span class="op">;</span>  MKS<span class="op">.</span><span class="fu">on</span>(<span class="st">&#39;focus&#39;</span><span class="op">,</span> w <span class="kw">=&gt;</span> <span class="op">...</span>)<span class="op">;</span>  MKS<span class="op">.</span><span class="fu">on</span>(<span class="st">&#39;win-close&#39;</span><span class="op">,</span> w <span class="kw">=&gt;</span> <span class="op">...</span>)<span class="op">;</span>  MKS<span class="op">.</span><span class="fu">on</span>(<span class="st">&#39;boot&#39;</span><span class="op">,</span> fn)<span class="op">;</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="fu">off</span>(<span class="st">&#39;fs&#39;</span><span class="op">,</span> fn)<span class="op">;</span>  MKS<span class="op">.</span><span class="fu">emit</span>(<span class="st">&#39;mievento&#39;</span><span class="op">,</span> datos)<span class="op">;</span></span></code></pre></div>
+<p>Usa <code>MKS.data</code> para configuración pequeña y
+<code>MKS.fs</code> para datos grandes o binarios (imágenes, audio).</p>
+<h2 id="estilo-clases-css-listas-para-usar">4.9 Estilo: clases CSS
+listas para usar</h2>
+<p>Todas las apps se ven coherentes usando estas clases (definidas en
+<code>os/desktop.css</code>):</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Clase</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>.tbar</code></td>
+<td>Barra de herramientas con fondo claro (admite <code>input</code>,
+<code>select</code>, <code>button</code>).</td>
+</tr>
+<tr class="even">
+<td><code>.btn</code> / <code>button</code> dentro de
+<code>.tbar</code></td>
+<td>Botón con degradado Aero. <code>.on</code> lo marca activo.</td>
+</tr>
+<tr class="odd">
+<td><code>.ex</code> + <code>.side</code> + <code>.files</code></td>
+<td>Disposición panel lateral + contenido.</td>
+</tr>
+<tr class="even">
+<td><code>.pl</code> y <code>.pi</code></td>
+<td>Lista seleccionable (<code>.pi.sel</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>.cev</code></td>
+<td>Fila con borde (tarjeta pequeña).</td>
+</tr>
+<tr class="even">
+<td><code>.empty</code></td>
+<td>Texto gris centrado para estados vacíos.</td>
+</tr>
+<tr class="odd">
+<td><code>[hidden]</code></td>
+<td>Oculta cualquier elemento.</td>
+</tr>
+</tbody>
+</table>
+<p>Los estilos propios de tu app van en <code>os/apps.css</code> (o en
+un <code>&lt;style&gt;</code> que insertes desde tu JS) con un
+<strong>prefijo único</strong> para no chocar (por ejemplo
+<code>.tareas-…</code>). Los colores de ventana usan las variables
+<code>--win</code> y <code>--gl</code>, así que respetan el color y la
+transparencia elegidos en el Panel de control.</p>
+<h2 id="iconos">4.10 Iconos</h2>
+<p>Hay 210 iconos. El nombre es el de <code>icons.json</code>
+(<code>notepad</code>, <code>folder-music</code>, <code>file-pdf</code>,
+<code>wifi</code>, …). Para ver todos con búsqueda abre
+<code>preview.html</code>. En JS: <code>MKS.icon(&#39;notepad&#39;, 20)</code>
+devuelve un <code>&lt;img&gt;</code> listo para insertar con
+<code>innerHTML</code>.</p>
+<h2 id="receta-crear-una-app-nueva-en-5-minutos">4.11 Receta: crear una
+app nueva en 5 minutos</h2>
+<ol type="1">
+<li>Copia <code>apps/_plantilla.js</code> a
+<code>apps/miapp.js</code>.</li>
+<li>Cambia <code>id</code>, <code>name</code>, <code>icon</code> y
+rellena <code>open()</code>.</li>
+<li>Añade <code>&lt;script src=&quot;apps/miapp.js&quot;&gt;&lt;/script&gt;</code>
+en <code>index.html</code>, antes de <code>os/shell.js</code>.</li>
+<li>Recarga. Aparece en <em>Todos los programas</em>. Ponle
+<code>pin: 10</code> para fijarla en el menú de inicio o
+<code>desktop: 13</code> para tener icono en el escritorio.</li>
+<li>Si abre archivos, añade <code>file: true</code> y
+<code>ext: [&#39;xyz&#39;]</code> y lee <code>arg.path</code> en
+<code>open()</code>.</li>
+</ol>
+<p>Ejemplo de una app que abre archivos <code>.md</code> y muestra su
+texto:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>MKS<span class="op">.</span><span class="fu">app</span>({</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">id</span><span class="op">:</span> <span class="st">&#39;vermd&#39;</span><span class="op">,</span> <span class="dt">name</span><span class="op">:</span> <span class="st">&#39;Visor de texto&#39;</span><span class="op">,</span> <span class="dt">icon</span><span class="op">:</span> <span class="st">&#39;file-markdown&#39;</span><span class="op">,</span> <span class="dt">file</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">ext</span><span class="op">:</span> [<span class="st">&#39;md&#39;</span>]<span class="op">,</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">async</span> <span class="fu">open</span>(arg) {</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> w <span class="op">=</span> MKS<span class="op">.</span><span class="fu">win</span>({ <span class="dt">title</span><span class="op">:</span> <span class="st">&#39;Visor de texto&#39;</span><span class="op">,</span> <span class="dt">icon</span><span class="op">:</span> <span class="st">&#39;file-markdown&#39;</span> })<span class="op">;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> pre <span class="op">=</span> MKS<span class="op">.</span><span class="fu">H</span>(<span class="st">&#39;pre&#39;</span><span class="op">,</span> <span class="st">&#39;&#39;</span><span class="op">,</span> w<span class="op">.</span><span class="at">bd</span>)<span class="op">;</span> pre<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">cssText</span> <span class="op">=</span> <span class="st">&#39;margin:0;padding:12px;white-space:pre-wrap;user-select:text&#39;</span><span class="op">;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    pre<span class="op">.</span><span class="at">textContent</span> <span class="op">=</span> arg<span class="op">?.</span><span class="at">path</span> <span class="op">?</span> <span class="cf">await</span> MKS<span class="op">.</span><span class="at">fs</span><span class="op">.</span><span class="fu">text</span>(arg<span class="op">.</span><span class="at">path</span>) <span class="op">:</span> <span class="st">&#39;Abre un archivo .md desde el Explorador.&#39;</span><span class="op">;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> w<span class="op">;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<h1 id="guía-de-uso-de-cada-aplicación">5. Guía de uso de cada
+aplicación</h1>
+<h2 id="escritorio-y-menú-de-inicio">5.1 Escritorio y menú de
+inicio</h2>
+<ul>
+<li><strong>Clic derecho en el escritorio:</strong> nueva carpeta, nuevo
+documento, importar archivos desde tu computadora, pegar, personalizar,
+abrir Terminal.</li>
+<li><strong>Arrastra archivos desde tu computadora</strong> al
+escritorio, al Explorador o al Bloc de notas para importarlos.</li>
+<li>Los archivos de <code>/Escritorio</code> aparecen como iconos.
+<code>F2</code> renombra, <code>Supr</code> elimina, <code>Enter</code>
+abre.</li>
+<li><strong>Menú de inicio:</strong> columna izquierda con programas
+fijados y <em>Todos los programas</em>; columna derecha con carpetas y
+herramientas. El buscador encuentra <strong>programas y
+archivos</strong> de todo el sistema. El botón de apagado tiene
+suspender, reiniciar, bloquear y cerrar sesión (cierra todas las
+ventanas).</li>
+<li><strong>Ventanas:</strong> arrastra la barra de título; doble clic
+maximiza; arrastra a un borde lateral para ocupar media pantalla o al
+borde superior para maximizar; clic derecho en el botón de la barra de
+tareas para restaurar/minimizar/cerrar. El botón del extremo derecho de
+la barra muestra el escritorio.</li>
+<li><strong>Bandeja:</strong> estado de conexión, volumen general
+(deslizador), batería (si el navegador la expone), notificaciones
+recientes y reloj (clic abre el calendario).</li>
+</ul>
+<h2 id="explorador">5.2 Explorador</h2>
+<p>Barra de direcciones editable (<code>/Documentos/Proyectos</code> o
+<code>Equipo ▸ Documentos</code>), atrás/adelante/subir, búsqueda
+recursiva en la carpeta actual, vista de iconos (con miniaturas de
+imágenes) o lista con detalles. Selección múltiple con
+<code>Ctrl</code>/<code>Mayús</code>. Cortar/copiar/pegar, arrastrar y
+soltar entre carpetas, propiedades, descargar a tu computadora. En la
+<strong>Papelera</strong>: restaurar y vaciar.</p>
+<p>Atajos: <code>Ctrl+C/X/V</code>, <code>Ctrl+A</code>,
+<code>F2</code>, <code>Supr</code>, <code>F5</code>, <code>Enter</code>,
+<code>Retroceso</code> (subir), <code>Alt+←/→</code>,
+<code>Ctrl+Mayús+N</code> (nueva carpeta).</p>
+<h2 id="bloc-de-notas">5.3 Bloc de notas</h2>
+<ul>
+<li><strong>Archivo:</strong> Nuevo (<code>Alt+N</code>), Abrir
+(<code>Ctrl+O</code>), Abrir desde mi equipo, Guardar
+(<code>Ctrl+S</code>), Guardar como (<code>Ctrl+Mayús+S</code>),
+Descargar a mi equipo, Imprimir (<code>Ctrl+P</code>).</li>
+<li><strong>Edición:</strong> deshacer/rehacer, cortar/copiar/pegar,
+<strong>Buscar</strong> (<code>Ctrl+F</code>), siguiente
+(<code>F3</code>) / anterior (<code>Mayús+F3</code>),
+<strong>Reemplazar</strong> (<code>Ctrl+H</code>) con <em>Reemplazar
+todo</em> y distinción de mayúsculas, <strong>Ir a la línea</strong>
+(<code>Ctrl+G</code>), seleccionar todo, hora y fecha
+(<code>F5</code>).</li>
+<li><strong>Formato:</strong> ajuste de línea, fuente y tamaño (se
+recuerdan), convertir a mayúsculas/minúsculas, ordenar líneas.</li>
+<li><strong>Ver:</strong> zoom (<code>Ctrl+Rueda</code>), barra de
+estado con línea, columna, caracteres y líneas.</li>
+<li>Pregunta si quieres guardar antes de cerrar o abrir otro documento.
+El título muestra <code>*</code> cuando hay cambios. La tecla
+<code>Tab</code> inserta tabulación.</li>
+</ul>
+<h2 id="mks-browser">5.4 MKS Browser</h2>
+<p><strong>Pestañas:</strong> nueva <code>Alt+T</code>, cerrar
+<code>Alt+W</code>, reabrir <code>Alt+Mayús+T</code>, clic central
+cierra, clic derecho (duplicar, cerrar las demás).
+<strong>Navegación:</strong> atrás/adelante (<code>Alt+←/→</code>),
+recargar (<code>F5</code>), inicio (<code>Alt+Inicio</code>), barra de
+direcciones (<code>Ctrl+L</code>) con sugerencias de marcadores e
+historial. Lo que escribes puede ser una URL, una ruta del sistema
+(<code>/Documentos/pagina.html</code>), <code>mks://…</code> o un
+término de búsqueda. <strong>Marcadores:</strong> estrella o
+<code>Ctrl+D</code>, barra de marcadores, administrador
+(<code>mks://bookmarks</code>) con renombrar, quitar, exportar e
+importar JSON. <strong>Historial:</strong> menú Historial,
+<code>Ctrl+H</code> o <code>mks://history</code>, con búsqueda y
+borrado. <strong>Ver:</strong> zoom por pestaña (30–300 %), pantalla
+completa (<code>F11</code>), mostrar/ocultar marcadores, código fuente.
+<strong>Archivo:</strong> abrir archivos del sistema virtual (HTML,
+imágenes, PDF, audio, video, texto) o de tu computadora, guardar página,
+imprimir. <strong>Herramientas:</strong> duplicar pestaña, abrir en el
+navegador real (↗), páginas locales de confianza, configuración
+(<code>mks://settings</code>: buscador, página de inicio, proxy).</p>
+<h3 id="páginas-html-locales">Páginas HTML locales</h3>
+<p>Un archivo <code>.html</code> del sistema virtual se muestra con sus
+imágenes, scripts y hojas de estilo relativas resueltas contra el
+sistema de archivos (<code>&lt;img src=&quot;logo.png&quot;&gt;</code> funciona si
+<code>logo.png</code> está en la misma carpeta). Por seguridad corren en
+un <em>sandbox</em> sin acceso al escritorio; si tu propia página
+necesita <code>localStorage</code> o acceso completo, activa
+<strong>Herramientas ▸ Páginas locales de confianza</strong> (solo con
+páginas tuyas).</p>
+<h3 id="límites-que-debes-conocer-por-diseño-del-navegador-web">Límites
+que debes conocer (por diseño del navegador web)</h3>
+<p>Los sitios web externos se muestran dentro de un
+<code>&lt;iframe&gt;</code>. Es una restricción de los navegadores, no
+de MKS:</p>
+<ul>
+<li>Muchos sitios (Google, YouTube, redes sociales, bancos)
+<strong>prohíben</strong> mostrarse dentro de un marco (cabeceras
+<code>X-Frame-Options</code> / <code>frame-ancestors</code>). Verás una
+página en blanco o un error. Usa el botón <strong>↗</strong> para
+abrirlos en una pestaña real.</li>
+<li>Por eso el buscador predeterminado es <strong>Wikipedia</strong>;
+Google, DuckDuckGo y Bing se abren automáticamente en una pestaña
+real.</li>
+<li>No se puede leer el título, el historial interno ni el código fuente
+de una página de otro sitio. Los botones atrás/adelante siguen los
+enlaces que abres desde MKS Browser.</li>
+<li><strong>Imprimir</strong> y <strong>Buscar en la página</strong>
+solo funcionan en páginas internas y en páginas locales de confianza; en
+sitios externos usa el navegador real (<code>Ctrl+P</code> /
+<code>Ctrl+F</code>).</li>
+<li>Si abres MKS Desktop por <strong>HTTPS</strong>, los sitios
+<code>http://</code> no pueden mostrarse (se intenta automáticamente
+<code>https://</code>).</li>
+</ul>
+<h3 id="proxy-propio-opcional">Proxy propio (opcional)</h3>
+<p>Si tienes en tu VPS un proxy que reescribe las cabeceras de marco,
+indica su prefijo en <code>mks://settings</code>, por ejemplo
+<code>https://mi-vps.com/proxy?url=</code>. MKS Browser le agregará la
+dirección codificada con <code>encodeURIComponent</code>. Un proxy
+abierto en Internet es un riesgo de seguridad: protégelo con
+autenticación y limítalo a tu uso.</p>
+<h3 id="añadir-una-página-interna-mks">Añadir una página interna
+<code>mks://</code></h3>
+<p>En <code>apps/browser.js</code>, dentro del objeto
+<code>PAGES</code>, agrega una función que devuelva HTML (usa
+<code>shell(titulo, cuerpo, js)</code>):</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>PAGES<span class="op">.</span><span class="at">hola</span> <span class="op">=</span> () <span class="kw">=&gt;</span> <span class="fu">shell</span>(<span class="st">&#39;Hola&#39;</span><span class="op">,</span> <span class="st">&#39;&lt;h1&gt;Hola&lt;/h1&gt;&lt;a data-u=&quot;mks://home&quot;&gt;Inicio&lt;/a&gt;&#39;</span>)<span class="op">;</span></span></code></pre></div>
+<p>Y añade su nombre al mapa de títulos de <code>render()</code>. Dentro
+de la página, un elemento con <code>data-u=&quot;dirección&quot;</code> navega al
+hacer clic y <code>post(&#39;comando&#39;, arg)</code> envía mensajes al
+navegador (ver <code>cmd()</code>).</p>
+<h2 id="calculadora">5.5 Calculadora</h2>
+<p>Modo <strong>Estándar</strong> y <strong>Científica</strong> (menú
+Ver): <code>sin cos tan asin acos atan log ln √ abs exp</code>,
+<code>π</code>, <code>e</code>, <code>^</code>, <code>!</code>,
+<code>mod</code>, <code>%</code>, paréntesis, grados/radianes (botón
+DEG/RAD), memoria <code>MC MR M+ M- MS</code> e historial persistente.
+Funciona con el teclado (números, <code>+ - * /</code>,
+<code>Enter</code>, <code>Retroceso</code>, <code>Esc</code>). La
+evaluación usa un analizador propio: <strong>no ejecuta código</strong>.
+Desde cualquier app puedes usar
+<code>MKS.calcEval(&#39;2*(3+4)&#39;)</code>.</p>
+<h2 id="paint">5.6 Paint</h2>
+<p>Herramientas: lápiz, pincel suave, aerosol, borrador, línea,
+rectángulo, elipse (con opción <em>Rellenar formas</em>), relleno,
+cuentagotas, texto. Clic izquierdo usa el color principal y clic derecho
+el de fondo. Paleta de 20 colores y selectores libres. Deshacer/rehacer
+(<code>Ctrl+Z/Y</code>, 30 pasos). Menú <strong>Imagen:</strong> rotar,
+voltear, invertir colores, escala de grises, sepia, tamaño del lienzo.
+<strong>Archivo:</strong> nuevo con tamaño, abrir imagen (sistema o
+computadora), guardar PNG/JPG en el sistema, descargar PNG, establecer
+como fondo. Zoom con <code>Ctrl+Rueda</code>.</p>
+<h2 id="reproductor-multimedia">5.7 Reproductor multimedia</h2>
+<p>Una sola ventana. Añade archivos del sistema, carpetas completas,
+archivos de tu computadora o <strong>URLs de streams</strong> (por
+ejemplo una emisora de radio por Internet). Controles de
+anterior/reproducir/detener/siguiente, barra de progreso, volumen,
+velocidad (0,5×–2×), aleatorio y repetir (lista/pista). Guarda y abre
+listas <code>.m3u</code>. Atajos: <code>Espacio</code>,
+<code>←</code>/<code>→</code> (±10 s). Doble clic en el video: pantalla
+completa. Los códecs son los de tu navegador.</p>
+<h2 id="visor-de-imágenes">5.8 Visor de imágenes</h2>
+<p>Abre una imagen y navega por las demás de su carpeta con
+<code>←</code>/<code>→</code>. Zoom con rueda o
+<code>+</code>/<code>-</code>, arrastrar para mover, doble clic para
+ajustar, girar, voltear, presentación automática (<code>F5</code>),
+pantalla completa, abrir en Paint, establecer como fondo, eliminar.</p>
+<h2 id="terminal">5.9 Terminal</h2>
+<p>Comandos:
+<code>help man ls cd pwd cat echo mkdir touch rm mv cp tree wc head tail grep find df open apps run ps kill calc date whoami uname uptime history neofetch curl clear exit</code>.</p>
+<ul>
+<li><code>~</code> equivale a <code>/Documentos</code>. Historial con
+↑/↓, autocompletado con <code>Tab</code>, limpiar con
+<code>Ctrl+L</code>.</li>
+<li>Redirección: <code>echo hola &gt; archivo.txt</code> y
+<code>echo mas &gt;&gt; archivo.txt</code>.</li>
+<li><code>rm</code> envía a la papelera (<code>-r</code> para carpetas).
+<code>open ruta</code> abre con la app asociada; <code>run paint</code>
+inicia una app por su id (<code>apps</code> las lista).</li>
+<li><code>curl url</code> solo funciona con sitios que permiten
+CORS.</li>
+</ul>
+<h2 id="administrador-de-tareas">5.10 Administrador de tareas</h2>
+<p>Pestaña <em>Aplicaciones</em>: ventanas abiertas con estado y
+antigüedad, <strong>Cambiar a</strong>, <strong>Finalizar
+tarea</strong>, <strong>Nueva tarea</strong>. <em>Rendimiento:</em>
+fotogramas por segundo, memoria de JavaScript (si el navegador la
+expone), núcleos, conexión y almacenamiento del navegador.
+<em>Almacenamiento:</em> uso por carpeta del sistema virtual.</p>
+<h2 id="reloj-y-calendario">5.11 Reloj y calendario</h2>
+<p>Calendario con eventos por día, <strong>alarmas</strong> (una vez o
+por días de la semana), cronómetro con vueltas, temporizador y reloj
+mundial. Las alarmas y el temporizador siguen funcionando <strong>aunque
+cierres la ventana</strong>, mientras la página esté abierta. Los
+sonidos usan el volumen general.</p>
+<h2 id="panel-de-control">5.12 Panel de control</h2>
+<p>Fondo (cuatro degradados, imagen subida desde tu computadora o
+elegida del sistema), color de ventanas, transparencia, nombre de
+usuario, reloj de 24 horas, volumen general, almacenamiento (incluye
+pedir almacenamiento persistente) y <strong>Restablecer MKS
+Desktop</strong>.</p>
+<h1 id="datos-copias-de-seguridad-y-privacidad">6. Datos, copias de
+seguridad y privacidad</h1>
+<ul>
+<li>Los archivos se guardan en <strong>IndexedDB</strong> del navegador
+(base <code>mks-os</code>); ajustes y datos de apps en
+<strong>localStorage</strong> con prefijo <code>mks.</code>.</li>
+<li>Nada se envía a ningún servidor. Borrar los datos del sitio en el
+navegador borra el escritorio.</li>
+<li>Para proteger tu trabajo: usa <strong>Descargar a mi equipo</strong>
+(Explorador, Bloc de notas, Paint) y <em>Exportar marcadores</em>. En el
+Panel de control puedes pedir <strong>almacenamiento
+persistente</strong> para que el navegador no lo limpie por falta de
+espacio.</li>
+<li>Si ves el aviso <em>«este navegador no permite guardar
+archivos»</em>, estás en modo privado o con IndexedDB bloqueado: los
+cambios se perderán al cerrar.</li>
+<li>La instalación anterior guardaba archivos en
+<code>localStorage.fs1</code>; se migran automáticamente la primera
+vez.</li>
+</ul>
+<h1 id="solución-de-problemas">7. Solución de problemas</h1>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Síntoma</th>
+<th>Causa y solución</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pantalla en blanco al abrir <code>index.html</code></td>
+<td>Abre la consola (F12). Si un <code>&lt;script&gt;</code> no carga,
+revisa que existan <code>os/</code> y <code>apps/</code> junto a
+<code>index.html</code>.</td>
+</tr>
+<tr class="even">
+<td>Un atajo no responde</td>
+<td>El foco debe estar dentro de la ventana (haz clic en ella). Los
+atajos reservados por el navegador (<code>Ctrl+T</code>,
+<code>Ctrl+W</code>, <code>Ctrl+N</code>) no se pueden interceptar: por
+eso MKS Browser usa <code>Alt+T</code>, <code>Alt+W</code> y el Bloc de
+notas usa <code>Alt+N</code>.</td>
+</tr>
+<tr class="odd">
+<td>Una web sale en blanco en MKS Browser</td>
+<td>El sitio no permite mostrarse en un marco. Usa ↗ o un proxy propio
+(capítulo 5.4).</td>
+</tr>
+<tr class="even">
+<td>«El navegador bloqueó el portapapeles»</td>
+<td>El portapapeles requiere HTTPS o <code>localhost</code>, y permiso
+del usuario. Usa <code>Ctrl+V</code> directamente.</td>
+</tr>
+<tr class="odd">
+<td>El reproductor no reproduce un archivo</td>
+<td>Formato no soportado por tu navegador (prueba MP3, MP4/H.264, WebM,
+OGG).</td>
+</tr>
+<tr class="even">
+<td>Mi app no aparece</td>
+<td>Revisa que su <code>&lt;script&gt;</code> esté en
+<code>index.html</code> <strong>antes</strong> de
+<code>os/shell.js</code> y que <code>open()</code> devuelva la
+ventana.</td>
+</tr>
+<tr class="odd">
+<td>Quiero empezar de cero</td>
+<td>Panel de control ▸ Sistema ▸ <em>Restablecer MKS Desktop</em>.</td>
+</tr>
+</tbody>
+</table>
+<h1 id="referencia-rápida-de-la-api">8. Referencia rápida de la API</h1>
+<pre class="text"><code>MKS.app({id,name,icon,open,pin,desktop,single,ext,file,hidden,cat})   registrar app
+MKS.launch(id, arg)   MKS.open(ruta)   MKS.openWith(ruta)             lanzar / abrir archivos
+MKS.win({title,icon,w,h,x,y,fixed,beforeClose,onclose})                crear ventana
+  w.bd  w.el  w.title()  w.menu()  w.status()  w.keys()  w.focus()  w.minimize()  w.toggleMax()  w.close()
+MKS.alert  MKS.confirm  MKS.prompt  MKS.dlg  MKS.pick  MKS.modal  MKS.toast
+MKS.ctx(evento, items)   MKS.menubar(contenedor, defs)
+MKS.fs.*        exists isDir list text read url write create mkdir rename trash restore empty copy move get size join dir base ext
+MKS.data.get/set   MKS.set   MKS.setSet(k,v)
+MKS.on / off / emit   eventos: fs, settings, focus, win-close, resize, notify, boot
+MKS.download(nombre, datos, mime)   MKS.pickReal(accept, multiple)   MKS.importFiles(files, dir)
+MKS.fmtSize  MKS.fmtDate  MKS.kind(nombre)  MKS.icon(nombre, px)  MKS.calcEval(expr)</code></pre>
+<p>Licencia de los iconos: CC0 / dominio público (ver
+<code>ICONS-README.md</code>).</p>
+</body>
+</html>
