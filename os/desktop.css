@@ -113,3 +113,7 @@
 .pn2 div{border-bottom:1px dashed #d3dce8;padding-bottom:4px;font-size:11px;line-height:1.4}
 .pn2 small{color:#8a97a8;margin-right:6px;font-size:10px}
 .pn2 i{color:#8a97a8;font-style:italic}
+
+/* Bloque 78: estados de arrastre y selección múltiple en el escritorio */
+.di.drop{background:rgba(255,255,255,.45);border-color:#fff}
+.di.sel{background:rgba(255,255,255,.25);border-color:#fff8}

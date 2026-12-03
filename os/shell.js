@@ -36,26 +36,77 @@ MKS.newMenu = dir => [
   ...(dir == '/Papelera' ? [['Vaciar papelera', async () => { if (await MKS.confirm('¿Vaciar la papelera? Esta acción no se puede deshacer.')) FS.empty() }]] : [])];
 
 /* ---------- escritorio ---------- */
-const D = $('#desk'); let sel = null;
+const D = $('#desk');
+let sel = new Set();        // selección múltiple de archivos del escritorio
+let anchor = null;          // último elemento con clic para selección por rango (Shift)
+function paintSel() { $$('.di', D).forEach(x => x.classList.toggle('sel', !!x.dataset.p && sel.has(x.dataset.p))) }
+function select(el, ev) {
+  if (!el) { sel.clear(); anchor = null; paintSel(); return }
+  const p = el.dataset.p;
+  if (ev && (ev.ctrlKey || ev.metaKey) && p) {           // Ctrl+clic: alterna en la selección
+    sel.has(p) ? sel.delete(p) : sel.add(p); anchor = p;
+  } else if (ev && ev.shiftKey && p && anchor) {        // Shift+clic: rango entre anchor y el elemento
+    const items = $$('.di', D).filter(x => x.dataset.p);
+    const ia = items.findIndex(x => x.dataset.p == anchor), ib = items.findIndex(x => x.dataset.p == p);
+    if (ia >= 0 && ib >= 0) { const [a, b] = ia < ib ? [ia, ib] : [ib, ia]; for (let i = a; i <= b; i++) sel.add(items[i].dataset.p) }
+  } else {                                               // clic normal: solo este
+    sel.clear(); if (p) sel.add(p); anchor = p;
+  }
+  paintSel();
+}
 function drawDesk() {
   D.innerHTML = '';
   Object.values(MKS.apps).filter(a => a.desktop).sort((a, b) => (+a.desktop || 99) - (+b.desktop || 99)).forEach(a => {
-    const e = H('div', 'di', D, icon(appIcon(a), 48) + `<div>${esc(a.name)}</div>`); e.dataset.app = a.id; e.ondblclick = () => MKS.launch(a.id);
-    e.oncontextmenu = ev => { select(e); MKS.ctx(ev, [['Abrir', () => MKS.launch(a.id)]]) };
+    const e = H('div', 'di', D, icon(appIcon(a), 48) + `<div>${esc(a.name)}</div>`); e.dataset.app = a.id;
+    const imgEl = e.querySelector('img'); if (imgEl) imgEl.draggable = false;   // evita que el <img> genere un archivo fantasma al arrastrar
+    if (a.id == 'trash') {                                                         // soltar sobre la Papelera = enviar a la papelera
+      e.ondragover = ev => { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; e.classList.add('drop') };
+      e.ondragleave = () => e.classList.remove('drop');
+      e.ondrop = ev => {
+        ev.preventDefault(); ev.stopPropagation(); e.classList.remove('drop');
+        const raw = ev.dataTransfer.getData('text/mks');
+        if (raw) JSON.parse(raw).forEach(p => { if (!FS.isSystem(p) && p != '/Papelera') FS.trash(p) });
+      };
+    }
+    e.ondblclick = () => MKS.launch(a.id);
+    e.oncontextmenu = ev => { select(e, ev); MKS.ctx(ev, [['Abrir', () => MKS.launch(a.id)]]) };
   });
   FS.list('/Escritorio').forEach(n => {
-    const p = FS.join('/Escritorio', n), e = H('div', 'di', D, icon(MKS.fileIcon(p), 48) + `<div>${esc(n)}</div>`); e.dataset.p = p;
-    e.ondblclick = () => MKS.open(p); e.oncontextmenu = ev => { select(e); MKS.ctx(ev, MKS.fileMenu(p)) };
+    const p = FS.join('/Escritorio', n), e = H('div', 'di', D, icon(MKS.fileIcon(p), 48) + `<div>${esc(n)}</div>`);
+    e.dataset.p = p; e.draggable = true;
+    const imgEl = e.querySelector('img'); if (imgEl) imgEl.draggable = false;
+    e.ondragstart = ev => {
+      if (!sel.has(p)) { sel.clear(); sel.add(p); paintSel() }
+      ev.dataTransfer.setData('text/mks', JSON.stringify([...sel]));
+      ev.dataTransfer.effectAllowed = 'move';
+    };
+    e.ondblclick = () => MKS.open(p);
+    e.oncontextmenu = ev => {
+      if (!sel.has(p)) { sel.clear(); sel.add(p); paintSel() }
+      const extra = sel.size > 1 ? [['Eliminar selección (' + sel.size + ' elementos)', () => { [...sel].forEach(q => MKS.del(q)); sel.clear(); paintSel() }]] : [];
+      MKS.ctx(ev, MKS.fileMenu(p, extra));
+    };
   });
 }
-const select = e => { $$('.di', D).forEach(x => x.classList.toggle('sel', x == e)); sel = e };
-D.onclick = e => select(e.target.closest('.di'));
+D.onclick = e => select(e.target.closest('.di'), e);
 D.oncontextmenu = e => MKS.ctx(e, [...MKS.newMenu('/Escritorio'), '-', ['Personalizar', () => MKS.launch('settings')], ['Abrir Terminal aquí', () => MKS.launch('terminal', { cwd: '/Escritorio' })], ['Actualizar', drawDesk]]);
-D.ondragover = e => e.preventDefault();
-D.ondrop = e => { e.preventDefault(); const f = [...e.dataTransfer.files]; f.length && MKS.importFiles(f, '/Escritorio') };
+D.ondragover = e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move' };
+D.ondrop = e => {
+  e.preventDefault();
+  // 1) primero el arrastre interno (text/mks): mover, no copiar. Si hay text/mks se ignoran los archivos fantasma del <img>.
+  const raw = e.dataTransfer.getData('text/mks');
+  if (raw) { JSON.parse(raw).forEach(p => { if (FS.dir(p) != '/Escritorio' && !FS.isSystem(p)) FS.move(p, '/Escritorio') }); return }
+  // 2) archivos reales venidos de la computadora: importarlos
+  const f = [...e.dataTransfer.files];
+  if (f.length) MKS.importFiles(f, '/Escritorio');
+};
+D.ondragstart = e => { const d = e.target.closest('.di'); if (!d || !d.dataset.p) return; };
 document.addEventListener('keydown', e => {
-  if (!sel || !sel.dataset.p || /INPUT|TEXTAREA/.test(e.target.tagName) || e.target.closest('.win')) return;
-  if (e.key == 'F2') MKS.rename(sel.dataset.p); else if (e.key == 'Delete') MKS.del(sel.dataset.p); else if (e.key == 'Enter') MKS.open(sel.dataset.p);
+  if (!sel.size || /INPUT|TEXTAREA/.test(e.target.tagName) || e.target.closest('.win')) return;
+  const first = [...sel][0];
+  if (e.key == 'F2' && sel.size == 1) MKS.rename(first);
+  else if (e.key == 'Delete') { [...sel].forEach(p => MKS.del(p)); sel.clear(); paintSel() }
+  else if (e.key == 'Enter' && sel.size == 1) MKS.open(first);
 });
 MKS.on('fs', drawDesk);
 
