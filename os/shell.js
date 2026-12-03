@@ -58,7 +58,6 @@ function drawDesk() {
   D.innerHTML = '';
   Object.values(MKS.apps).filter(a => a.desktop).sort((a, b) => (+a.desktop || 99) - (+b.desktop || 99)).forEach(a => {
     const e = H('div', 'di', D, icon(appIcon(a), 48) + `<div>${esc(a.name)}</div>`); e.dataset.app = a.id;
-    const imgEl = e.querySelector('img'); if (imgEl) imgEl.draggable = false;   // evita que el <img> genere un archivo fantasma al arrastrar
     if (a.id == 'trash') {                                                         // soltar sobre la Papelera = enviar a la papelera
       e.ondragover = ev => { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; e.classList.add('drop') };
       e.ondragleave = () => e.classList.remove('drop');
@@ -74,7 +73,6 @@ function drawDesk() {
   FS.list('/Escritorio').forEach(n => {
     const p = FS.join('/Escritorio', n), e = H('div', 'di', D, icon(MKS.fileIcon(p), 48) + `<div>${esc(n)}</div>`);
     e.dataset.p = p; e.draggable = true;
-    const imgEl = e.querySelector('img'); if (imgEl) imgEl.draggable = false;
     e.ondragstart = ev => {
       if (!sel.has(p)) { sel.clear(); sel.add(p); paintSel() }
       ev.dataTransfer.setData('text/mks', JSON.stringify([...sel]));
