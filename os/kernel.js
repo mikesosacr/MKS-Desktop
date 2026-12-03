@@ -217,6 +217,7 @@ MKS.menubar = (host, defs) => {
   host.innerHTML = ''; defs.forEach(([name, items]) => {
     const b = H('span', '', host, esc(name));
     b.onmousedown = e => { e.preventDefault(); e.stopPropagation(); ddBtn == b ? closeDD() : showDD(b, items) };
+    b.onclick = e => e.stopPropagation();   // sin esto, el click posterior cierra el menú (shell.js cierra menús en document.click)
     b.onmouseenter = () => { if (ddBtn && ddBtn != b) showDD(b, items) };
   });
 };
