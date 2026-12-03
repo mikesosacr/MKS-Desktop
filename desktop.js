@@ -800,38 +800,51 @@ const OV = $('#ov');
 const screen = m => { OV.className = 'off'; OV.innerHTML = `<p>${T(m)}</p>`; OV.style.display = 'flex'; OV.onclick = () => OV.style.display = 'none'; };
 
 function showLogin(message) {
+  /* Pantalla de sesion con la misma composicion del paquete de referencia:
+     avatar grande, titulo, boton "Iniciar sesion" sobre el degradado radial.
+     El selector de cuentas autorizadas por root se integra como una fila
+     de avatares con el mismo lenguaje visual. */
   OV.className = 'lg';
-  OV.innerHTML = `<div class="login-card">
-    <div class="login-title">MKS Desktop</div>
-    <div class="login-users" id="loginUsers"></div>
-    <input id="loginPass" type="password" placeholder="Contraseña" autocomplete="current-password">
-    <button id="loginGo">Iniciar sesión</button>
-    <div class="login-msg">${T(message || '')}</div>
-  </div>`;
+  OV.innerHTML = '<img id="loginAvatar" src="' + avatarUrl('') + '" width="96" height="96" alt="">' +
+    '<h2 id="loginTitle">Usuario</h2>' +
+    '<div class="login-users" id="loginUsers"></div>' +
+    '<input id="loginPass" type="password" placeholder="Contraseña" autocomplete="current-password">' +
+    '<button id="loginGo">Iniciar sesión</button>' +
+    '<div class="login-msg">' + T(message || '') + '</div>';
   OV.style.display = 'flex';
-  const usersBox = $('#loginUsers'), pass = $('#loginPass'), msg = $('.login-msg', OV);
+  const usersBox = $('#loginUsers'), pass = $('#loginPass'), msg = $('.login-msg', OV),
+        title = $('#loginTitle'), avatar = $('#loginAvatar');
   let selected = '';
   const render = () => {
     usersBox.innerHTML = MKS.users.map(u =>
-      `<button class="login-user${u.name === selected ? ' sel' : ''}" data-u="${T(u.name)}">
-        <img src="${avatarUrl(u.name)}" alt=""><span>${T(u.name)}</span>${u.root ? '<em>root</em>' : ''}</button>`).join('');
-    usersBox.onclick = e => {
-      const b = e.target.closest('[data-u]');
-      if (!b) return;
-      selected = b.dataset.u; render();
-      const pic = $('#pic'); if (pic) pic.src = avatarUrl(selected);
-    };
+      '<button type="button" class="login-user' + (u.name === selected ? ' sel' : '') + '" data-u="' + T(u.name) + '">' +
+      '<img src="' + avatarUrl(u.name) + '" alt=""><span>' + T(u.name) + '</span>' +
+      (u.root ? '<em>root</em>' : '') + '</button>').join('');
+    title.textContent = selected || 'Usuario';
+    avatar.src = selected ? avatarUrl(selected) : IC['user'];
+  };
+  usersBox.onclick = e => {
+    const button = e.target.closest('[data-u]');
+    if (!button) return;
+    selected = button.dataset.u;
+    render();
+    pass.focus();
   };
   render();
   const submit = async () => {
-    if (!selected) { msg.textContent = 'Elige una cuenta autorizada.'; return; }
-    const btn = $('#loginGo'); btn.disabled = true; msg.textContent = 'Verificando…';
+    if (!selected) { msg.textContent = 'Elige una cuenta autorizada por root.'; return; }
+    const button = $('#loginGo');
+    button.disabled = true;
+    msg.textContent = 'Verificando…';
     try {
       const data = await post('/auth/login', { user: selected, password: pass.value });
       MKS.user = data.user || selected;
       OV.style.display = 'none';
       startSession();
-    } catch (error) { msg.textContent = error.message; btn.disabled = false; }
+    } catch (error) {
+      msg.textContent = error.message;
+      button.disabled = false;
+    }
   };
   $('#loginGo').onclick = submit;
   pass.onkeydown = e => { if (e.key === 'Enter') submit(); };

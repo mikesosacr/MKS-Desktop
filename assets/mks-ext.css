@@ -2,51 +2,47 @@
    MKS_EXT — piezas propias de MKS dentro del shell Aero Glass.
    Mantiene la paleta del paquete aero-desktop (fondos #fff / #eef3f9,
    acentos #6db3ef, tipografía Segoe UI 12px) para que el conjunto se vea
-   como una sola pieza.
+   como una sola pieza. Las reglas de la pantalla de sesión respetan la
+   composición de la referencia (degradado radial, avatar 96px, título y
+   botón), con el selector de cuentas integrado en el mismo lenguaje.
    ========================================================================== */
 
-/* ---------- login (pantalla de sesión) ---------- */
+/* ---------- login (pantalla de sesión, estilo de la referencia) ---------- */
 #ov.lg {
   align-items: center;
   justify-content: center;
-  gap: 0;
+  gap: 10px;
 }
-.login-card {
-  width: 340px;
-  padding: 22px 22px 18px;
-  border-radius: 8px;
-  border: 1px solid #fffb;
-  background: rgba(40, 90, 150, .62);
-  box-shadow: 0 10px 34px #0008, inset 0 0 0 1px #fff4;
-  backdrop-filter: blur(14px);
-  color: #fff;
-  text-align: center;
+#ov.lg > img {
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .45));
 }
-.login-title {
+#ov.lg > h2 {
+  margin: 0;
   font-size: 20px;
-  letter-spacing: .5px;
-  text-shadow: 0 1px 3px #000a;
-  margin-bottom: 14px;
+  font-weight: 400;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .5);
 }
 .login-users {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
-  margin-bottom: 14px;
+  max-width: 460px;
   max-height: 190px;
   overflow: auto;
+  margin-top: 4px;
 }
 .login-user {
-  width: 84px;
+  width: 86px;
   padding: 7px 4px;
   border: 1px solid #fff6;
-  border-radius: 5px;
+  border-radius: 4px;
   background: linear-gradient(#ffffff40, #ffffff10 50%, #0002 51%, #ffffff22);
   color: #fff;
-  cursor: pointer;
   font: inherit;
   text-align: center;
+  cursor: pointer;
 }
 .login-user:hover { border-color: #fff; }
 .login-user.sel {
@@ -54,17 +50,19 @@
   border-color: #fffa;
 }
 .login-user img {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px #0006);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .45));
 }
 .login-user span {
   display: block;
   font-size: 11px;
-  margin-top: 3px;
+  margin-top: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
 }
 .login-user em {
   display: block;
@@ -72,11 +70,11 @@
   font-size: 9px;
   opacity: .85;
 }
-.login-card input {
-  width: 100%;
+#loginPass {
+  width: 220px;
   height: 28px;
-  margin-bottom: 10px;
-  padding: 0 9px;
+  margin-top: 4px;
+  padding: 0 10px;
   border: 1px solid #fff9;
   border-radius: 4px;
   background: #ffffff2e;
@@ -84,25 +82,13 @@
   font: inherit;
   outline: 0;
 }
-.login-card input::placeholder { color: #ffffffaa; }
-.login-card input:focus { background: #ffffff44; border-color: #fff; }
-.login-card button {
-  width: 100%;
-  height: 30px;
-  border: 1px solid #fff9;
-  border-radius: 4px;
-  background: #ffffff33;
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
-}
-.login-card button:hover { background: #ffffff55; }
-.login-card button:disabled { opacity: .6; cursor: default; }
+#loginPass::placeholder { color: #ffffffaa; }
+#loginPass:focus { background: #ffffff44; border-color: #fff; }
 .login-msg {
-  min-height: 16px;
-  margin-top: 8px;
+  min-height: 15px;
   font-size: 11px;
   color: #ffd9d3;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
 }
 
 /* ---------- explorador: estado, tarjetas, propiedades ---------- */
@@ -389,6 +375,3 @@ table.proc th { color: #64798c; font-weight: 600; }
   margin-right: 6px;
 }
 .upd button:hover { background: linear-gradient(#fff, #c6d2de); }
-
-/* ---------- barra de tareas: botón de programas ---------- */
-#tasks .task { cursor: pointer; }
