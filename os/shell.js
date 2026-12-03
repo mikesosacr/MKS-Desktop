@@ -58,6 +58,8 @@ function drawDesk() {
   D.innerHTML = '';
   Object.values(MKS.apps).filter(a => a.desktop).sort((a, b) => (+a.desktop || 99) - (+b.desktop || 99)).forEach(a => {
     const e = H('div', 'di', D, icon(appIcon(a), 48) + `<div>${esc(a.name)}</div>`); e.dataset.app = a.id;
+    e.draggable = false;                                        // los iconos de app no se mueven
+    const ai = e.querySelector('img'); if (ai) ai.draggable = false;   // y su imagen tampoco: evita el archivo fantasma .svg
     if (a.id == 'trash') {                                                         // soltar sobre la Papelera = enviar a la papelera
       e.ondragover = ev => { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; e.classList.add('drop') };
       e.ondragleave = () => e.classList.remove('drop');
@@ -84,6 +86,7 @@ function drawDesk() {
     }
     e.ondragstart = ev => {
       if (!sel.has(p)) { sel.clear(); sel.add(p); paintSel() }
+      ev.dataTransfer.items.clear();                             // quita el fantasma (Files) del arrastre de imagen
       ev.dataTransfer.setData('text/mks', JSON.stringify([...sel]));
       ev.dataTransfer.effectAllowed = 'move';
     };

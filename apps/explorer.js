@@ -66,7 +66,7 @@ function open(arg) {
     MKS.ctx(e, sel.size > 1 ? [['Cortar', act.cut], ['Copiar', act.copy], ['Eliminar', act.del]] : MKS.fileMenu(p, FS.isDir(p) ? [['Abrir Terminal aquí', () => MKS.launch('terminal', { cwd: p })]] : []));
   };
   /* arrastrar y soltar: mover entre carpetas e importar desde la computadora */
-  F.ondragstart = e => { const f = e.target.closest('.fi'); if (!f) return; const p = f.dataset.p; if (!sel.has(p)) { sel.clear(); sel.add(p); paintSel() } e.dataTransfer.setData('text/mks', JSON.stringify([...sel])) };
+  F.ondragstart = e => { const f = e.target.closest('.fi'); if (!f) return; const p = f.dataset.p; if (!sel.has(p)) { sel.clear(); sel.add(p); paintSel() } e.dataTransfer.items.clear(); e.dataTransfer.setData('text/mks', JSON.stringify([...sel])) };
   const drop = (e, dest) => { e.preventDefault(); e.stopPropagation(); const raw = e.dataTransfer.getData('text/mks'); if (raw) JSON.parse(raw).forEach(p => FS.move(p, dest)); else if (e.dataTransfer.files.length) MKS.importFiles([...e.dataTransfer.files], dest) };
   F.ondragover = e => e.preventDefault();
   F.ondrop = e => { const f = e.target.closest('.fi'); drop(e, f && FS.isDir(f.dataset.p) ? f.dataset.p : path) };
