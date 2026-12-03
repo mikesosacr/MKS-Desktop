@@ -5,7 +5,7 @@ const TOOLS = [['pencil', 'Lápiz', '✏️'], ['brush', 'Pincel suave', '🖌�
 const PAL = ['#000000', '#7f7f7f', '#880015', '#ed1c24', '#ff7f27', '#fff200', '#22b14c', '#00a2e8', '#3f48cc', '#a349a4', '#ffffff', '#c3c3c3', '#b97a57', '#ffaec9', '#ffc90e', '#efe4b0', '#b5e61d', '#99d9ea', '#7092be', '#c8bfe7'];
 function open(arg) {
   let tool = 'pencil', c1 = '#000000', c2 = '#ffffff', size = 4, fill = false, zoom = 1, path = '', dirty = false, undo = [], redo = [], drag = null, snap = null;
-  const w = MKS.win({ title: 'Sin título - Paint', icon: 'paint', w: 860, h: 580, beforeClose: askSave });
+  const w = MKS.win({ title: 'Sin título - Paint', icon: 'paint', w: 880, h: 610, beforeClose: askSave });
   w.bd.innerHTML = `<div class="pnt"><div class="ptools"></div><div class="pwrap"><canvas class="pcv"></canvas></div></div><div class="tbar pfoot"><span class="pal"></span><label>Color <input type="color" class="pc1" value="#000000"></label><label>Fondo <input type="color" class="pc2" value="#ffffff"></label><label>Grosor <input type="range" class="psz" min="1" max="60" value="4" style="width:100px"> <b class="pszv">4</b></label><label><input type="checkbox" class="pfl"> Rellenar formas</label></div>`;
   const cv = $('.pcv', w.bd), g = cv.getContext('2d', { willReadFrequently: true }), TL = $('.ptools', w.bd), WR = $('.pwrap', w.bd);
   const name = () => path ? FS.base(path) : 'Sin título', title = () => w.title((dirty ? '*' : '') + name() + ' - Paint');
