@@ -153,7 +153,7 @@ MKS.auth = {
 };
 const avatarOf = (users, name) => {
   const f = users.find(u => u.name == name);
-  return '/icons/aero-glass/' + (f && f.avatar ? f.avatar : 'system/user.svg');
+  return '/svg/' + (f && f.avatar ? f.avatar : 'system/user.svg');
 };
 
 /* ---------- pantallas de energía ---------- */
