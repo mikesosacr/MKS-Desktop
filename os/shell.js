@@ -117,15 +117,94 @@ document.addEventListener('keydown', e => {
 });
 MKS.on('fs', drawDesk);
 
+/* ---------- sesión MKS (backend real: cookie mks_session) ---------- */
+MKS.auth = {
+  async session() {
+    try {
+      const r = await fetch('/auth/session', { credentials: 'same-origin', cache: 'no-store' });
+      return await r.json();
+    } catch (e) { return { authenticated: false, user: '' } }
+  },
+  async users() {
+    try {
+      const r = await fetch('/auth/users', { credentials: 'same-origin', cache: 'no-store' });
+      const d = await r.json();
+      return Array.isArray(d.users) ? d.users : [];
+    } catch (e) { return [] }
+  },
+  async login(user, pass) {
+    const r = await fetch('/auth/login', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user, password: pass })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    return d;
+  },
+  async logout() {
+    try {
+      await fetch('/auth/logout', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: '{}'
+      });
+    } catch (e) { }
+  }
+};
+const avatarOf = (users, name) => {
+  const f = users.find(u => u.name == name);
+  return '/icons/aero-glass/' + (f && f.avatar ? f.avatar : 'system/user.svg');
+};
+
 /* ---------- pantallas de energía ---------- */
 const OV = $('#ov');
 const screen = m => { OV.className = 'off'; OV.innerHTML = `<p>${m}</p>`; OV.style.display = 'flex'; OV.onclick = () => OV.style.display = 'none' };
-const login = async (closeAll) => {
+const login = async (closeAll, message) => {
   if (closeAll) for (const w of [...MKS.wins]) await w.close(true);
-  OV.className = 'lg'; OV.innerHTML = `${icon('user', 96)}<h2>${esc(MKS.set.user)}</h2><button>Iniciar sesión</button>`; OV.style.display = 'flex';
-  OV.onclick = e => { if (e.target.tagName == 'BUTTON') OV.style.display = 'none' };
+  OV.className = 'lg';
+  OV.innerHTML = `<img id="lgAvatar" src="${IC['user'] || IC.file}" width="96" height="96" alt=""><h2 id="lgTitle">Usuario</h2><div class="login-users" id="lgUsers"></div><input id="lgPass" type="password" placeholder="Contraseña" autocomplete="current-password"><button id="lgGo">Iniciar sesión</button><div class="login-msg">${esc(message || '')}</div>`;
+  OV.style.display = 'flex'; OV.onclick = null;
+  MKS.closeMenus(); closePop(); openM(false);
+  const usersBox = $('#lgUsers'), pass = $('#lgPass'), msg = $('.login-msg', OV), title = $('#lgTitle'), av = $('#lgAvatar');
+  const users = await MKS.auth.users();
+  let sel = users.length ? users[0].name : '';
+  const render = () => {
+    usersBox.innerHTML = users.map(u => `<button type="button" class="login-user${u.name == sel ? ' sel' : ''}" data-u="${esc(u.name)}"><img src="${avatarOf(users, u.name)}" alt=""><span>${esc(u.name)}</span>${u.root ? '<em>root</em>' : ''}</button>`).join('');
+    title.textContent = sel || 'Usuario';
+    av.src = sel ? avatarOf(users, sel) : (IC['user'] || IC.file);
+  };
+  usersBox.onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; sel = b.dataset.u; render(); pass.focus() };
+  render();
+  const submit = async () => {
+    if (!sel) { msg.textContent = 'Elige una cuenta autorizada por root.'; return }
+    const btn = $('#lgGo'); btn.disabled = true; msg.textContent = 'Verificando…';
+    try {
+      const d = await MKS.auth.login(sel, pass.value);
+      OV.style.display = 'none'; OV.onclick = null;
+      MKS.setSet('user', d.user || sel);
+      try { const pic = $('#pic'); if (pic) pic.src = avatarOf(users, d.user || sel) } catch (e) { }
+      bootDesktop();
+    } catch (err) { msg.textContent = err.message; btn.disabled = false }
+  };
+  $('#lgGo').onclick = submit;
+  pass.onkeydown = e => { if (e.key == 'Enter') submit() };
+  setTimeout(() => pass.focus(), 60);
 };
-const PW = { 'Cambiar usuario': () => login(false), 'Cerrar sesión': () => login(true), 'Bloquear': () => login(false), 'Reiniciar': () => location.reload(), 'Suspender': () => screen('Equipo suspendido. Haz clic para continuar.'), 'Apagar': () => screen('El equipo se apagó. Haz clic para encenderlo.') };
+const sessionExit = async (reloadAfter) => {
+  await MKS.auth.logout();
+  if (reloadAfter) location.reload();
+  else await login(true, 'Sesión finalizada. Elige tu cuenta.');
+};
+const lockScreen = m => {
+  OV.className = 'off'; OV.innerHTML = `<p>${esc(m)}</p>`; OV.style.display = 'flex';
+  OV.onclick = async () => {
+    OV.onclick = null; OV.style.display = 'none';
+    const s = await MKS.auth.session();
+    if (!s.authenticated) await login(false);
+  };
+};
+
+const PW = { 'Cambiar usuario': () => sessionExit(false), 'Cerrar sesión': () => sessionExit(true), 'Bloquear': () => sessionExit(false), 'Reiniciar': () => location.reload(), 'Suspender': () => lockScreen('Equipo suspendido. Haz clic para continuar.'), 'Apagar': () => lockScreen('El equipo se apagó. Haz clic para encenderlo.') };
 
 /* ---------- menú de inicio ---------- */
 const PLACES = [['Documentos', 'folder-documents', () => MKS.launch('explorer', '/Documentos')], ['Imágenes', 'folder-pictures', () => MKS.launch('explorer', '/Imágenes')], ['Música', 'folder-music', () => MKS.launch('explorer', '/Música')], ['Videos', 'folder-videos', () => MKS.launch('explorer', '/Videos')], ['Descargas', 'folder-downloads', () => MKS.launch('explorer', '/Descargas')], ['Equipo', 'computer', () => MKS.launch('explorer', '/')], ['Panel de control', 'control-panel', () => MKS.launch('settings')], ['Administrador de tareas', 'task-manager', () => MKS.launch('taskmgr')], ['Ayuda y soporte', 'help', () => MKS.launch('help')]];
@@ -189,10 +268,21 @@ $('#clk').onclick = e => { e.stopPropagation(); MKS.launch('clock', { tab: 'cal'
 MKS.on('settings', clk);
 $('#sd').onclick = () => MKS.wins.some(x => !x.min) ? MKS.wins.forEach(x => x.minimize()) : MKS.wins.forEach(x => x.focus());
 
-/* ---------- arranque ---------- */
-(async () => {
+/* ---------- arranque: la sesión manda ---------- */
+let deskBooted = false;
+const bootDesktop = async () => {
+  if (deskBooted) return; deskBooted = true;
   await FS.load(); MKS.applySet(); drawDesk(); drawMenu(); clk(); setInterval(clk, 10000);
   if (FS.volatile) MKS.toast('Aviso: este navegador no permite guardar archivos. Los cambios se perderán al cerrar.');
   MKS.emit('boot');
-})();
+};
+(async () => {
+  const s = await MKS.auth.session();
+  if (s.authenticated) {
+    MKS.setSet('user', s.user || MKS.set.user);
+    try { const users = await MKS.auth.users(); const pic = $('#pic'); if (pic) pic.src = avatarOf(users, s.user) } catch (e) { }
+    bootDesktop();
+  } else await login(false);   // sin sesión: SIEMPRE pedir contraseña
+});
+
 })();
