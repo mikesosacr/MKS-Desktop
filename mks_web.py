@@ -175,6 +175,27 @@ class MKSHandler(SimpleHTTPRequestHandler):
         self._mks_same_origin_frame = False
         self._mks_icon_cache = False
 
+    def discard_body(self):
+        """Lee y descarta el cuerpo de la peticion.
+
+        En HTTP/1.1 con keep-alive, si una rama responde sin consumir el
+        cuerpo, sus bytes se interpretan como la siguiente linea de peticion
+        (por ejemplo, '{}GET / HTTP/1.1') y el servidor responde 501.
+        """
+        try:
+            length = int(self.headers.get("Content-Length", "0") or 0)
+        except (TypeError, ValueError):
+            length = 0
+        if length <= 0:
+            return
+        if self.headers.get("Transfer-Encoding"):
+            self.close_connection = True
+            return
+        try:
+            self.rfile.read(min(length, 65536))
+        except OSError:
+            self.close_connection = True
+
     def send_json(self, status, data, headers=()):
         body = json.dumps(data, ensure_ascii=False).encode()
         self.send_response(status)
@@ -389,13 +410,16 @@ class MKSHandler(SimpleHTTPRequestHandler):
             return
 
         if path not in ("/auth/login", "/auth/logout", "/auth/users", "/auth/avatar"):
+            self.discard_body()
             self.send_json(404, {"error": "Ruta no disponible"})
             return
         if not self.origin_ok():
+            self.discard_body()
             self.send_json(403, {"error": "Origen no permitido"})
             return
 
         if path == "/auth/logout":
+            self.discard_body()
             token = self.token()
             with lock:
                 sessions.pop(token, None)
