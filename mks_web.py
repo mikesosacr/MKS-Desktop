@@ -754,7 +754,7 @@ class MKSHandler(SimpleHTTPRequestHandler):
         return base64.b64encode(digest).decode("ascii")
 
     def do_GET(self):
-        if self.path.startswith(BROWSER_APP_PREFIX):
+        if self.path.startswith(BROWSER_APP_PREFIX + '/'):   # '/apps/browser.js' es un archivo estático de la app, no el proxy noVNC
             if self.headers.get("Upgrade", "").lower() == "websocket":
                 return self.browser_app_websocket()
             return self.browser_app_request()
