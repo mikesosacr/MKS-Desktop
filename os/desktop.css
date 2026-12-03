@@ -117,3 +117,19 @@
 /* Bloque 78: estados de arrastre y selección múltiple en el escritorio */
 .di.drop{background:rgba(255,255,255,.45);border-color:#fff}
 .di.sel{background:rgba(255,255,255,.25);border-color:#fff8}
+
+/* Bloque 82: sesión — selector de cuentas autorizadas y contraseña (mismas
+   proporciones de la referencia: avatar 96px, título h2 y botón). */
+.login-users{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:460px;max-height:190px;overflow:auto;margin-top:4px}
+.login-user{width:86px;padding:7px 4px;border:1px solid #fff6;border-radius:4px;background:linear-gradient(#ffffff40,#ffffff10 50%,#0002 51%,#ffffff22);color:#fff;font:inherit;text-align:center;cursor:pointer}
+.login-user:hover{border-color:#fff}
+.login-user.sel{background:linear-gradient(#ffffff70,#9cc8f255 50%,#4a8fd566 51%,#8cc0f066);border-color:#fffa}
+.login-user img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+.login-user span{display:block;font-size:11px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.login-user em{display:block;font-style:normal;font-size:9px;opacity:.85}
+#lgPass{width:220px;height:28px;margin-top:4px;padding:0 10px;border:1px solid #fff9;border-radius:4px;background:#ffffff2e;color:#fff;font:inherit;outline:0}
+#lgPass::placeholder{color:#ffffffaa}
+#lgPass:focus{background:#ffffff44;border-color:#fff}
+.login-msg{min-height:15px;font-size:11px;color:#ffd9d3;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+#ov.lg h2{margin:0;font-size:20px;font-weight:400;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+#ov.lg>img{filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
