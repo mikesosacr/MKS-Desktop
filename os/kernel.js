@@ -220,7 +220,7 @@ MKS.menubar = (host, defs) => {
     b.onmouseenter = () => { if (ddBtn && ddBtn != b) showDD(b, items) };
   });
 };
-document.addEventListener('mousedown', e => { if (!e.target.closest('#dd')) closeDD(); if (!e.target.closest('#ctx')) MKS.ctxClose() }, true);
+document.addEventListener('mousedown', e => { if (!e.target.closest('#dd') && !e.target.closest('.mbar')) closeDD(); if (!e.target.closest('#ctx')) MKS.ctxClose() }, true);
 MKS.closeMenus = () => { closeDD(); MKS.ctxClose() };
 
 /* =====================================================================
