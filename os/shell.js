@@ -283,6 +283,6 @@ const bootDesktop = async () => {
     try { const users = await MKS.auth.users(); const pic = $('#pic'); if (pic) pic.src = avatarOf(users, s.user) } catch (e) { }
     bootDesktop();
   } else await login(false);   // sin sesión: SIEMPRE pedir contraseña
-});
+})();
 
 })();
