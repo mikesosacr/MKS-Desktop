@@ -1,0 +1,394 @@
+/* ============================================================================
+   MKS_EXT — piezas propias de MKS dentro del shell Aero Glass.
+   Mantiene la paleta del paquete aero-desktop (fondos #fff / #eef3f9,
+   acentos #6db3ef, tipografía Segoe UI 12px) para que el conjunto se vea
+   como una sola pieza.
+   ========================================================================== */
+
+/* ---------- login (pantalla de sesión) ---------- */
+#ov.lg {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+.login-card {
+  width: 340px;
+  padding: 22px 22px 18px;
+  border-radius: 8px;
+  border: 1px solid #fffb;
+  background: rgba(40, 90, 150, .62);
+  box-shadow: 0 10px 34px #0008, inset 0 0 0 1px #fff4;
+  backdrop-filter: blur(14px);
+  color: #fff;
+  text-align: center;
+}
+.login-title {
+  font-size: 20px;
+  letter-spacing: .5px;
+  text-shadow: 0 1px 3px #000a;
+  margin-bottom: 14px;
+}
+.login-users {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 14px;
+  max-height: 190px;
+  overflow: auto;
+}
+.login-user {
+  width: 84px;
+  padding: 7px 4px;
+  border: 1px solid #fff6;
+  border-radius: 5px;
+  background: linear-gradient(#ffffff40, #ffffff10 50%, #0002 51%, #ffffff22);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+}
+.login-user:hover { border-color: #fff; }
+.login-user.sel {
+  background: linear-gradient(#ffffff70, #9cc8f255 50%, #4a8fd566 51%, #8cc0f066);
+  border-color: #fffa;
+}
+.login-user img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px #0006);
+}
+.login-user span {
+  display: block;
+  font-size: 11px;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.login-user em {
+  display: block;
+  font-style: normal;
+  font-size: 9px;
+  opacity: .85;
+}
+.login-card input {
+  width: 100%;
+  height: 28px;
+  margin-bottom: 10px;
+  padding: 0 9px;
+  border: 1px solid #fff9;
+  border-radius: 4px;
+  background: #ffffff2e;
+  color: #fff;
+  font: inherit;
+  outline: 0;
+}
+.login-card input::placeholder { color: #ffffffaa; }
+.login-card input:focus { background: #ffffff44; border-color: #fff; }
+.login-card button {
+  width: 100%;
+  height: 30px;
+  border: 1px solid #fff9;
+  border-radius: 4px;
+  background: #ffffff33;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.login-card button:hover { background: #ffffff55; }
+.login-card button:disabled { opacity: .6; cursor: default; }
+.login-msg {
+  min-height: 16px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #ffd9d3;
+}
+
+/* ---------- explorador: estado, tarjetas, propiedades ---------- */
+.fs-status,
+.np-status {
+  flex: none;
+  padding: 4px 10px;
+  border-top: 1px solid #d3dce8;
+  background: #f5f8fb;
+  color: #66798c;
+  font-size: 11px;
+}
+.np-status { border-top: 1px solid #d3dce8; }
+.files .empty,
+.trash-list .empty,
+.empty {
+  margin: auto;
+  padding: 26px;
+  color: #7b8b9c;
+  text-align: center;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.files .fi small {
+  display: block;
+  color: #8b9aa8;
+  font-size: 10px;
+  margin-top: 2px;
+}
+.side-title {
+  padding: 8px 6px 4px;
+  color: #6b7d8f;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.nav .btn,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid #8a97a8;
+  border-radius: 4px;
+  background: linear-gradient(#fff, #dfe6ee 50%, #cdd5df 51%, #e6ebf1);
+  color: #2b3d4c;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { background: linear-gradient(#fff, #c6d2de); }
+.props {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.props > div {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #e0e7ee;
+}
+.props b { color: #4a6076; font-weight: 600; }
+.props span { color: #23394d; overflow-wrap: anywhere; }
+
+/* ---------- tarjetas de sistema ---------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  overflow: auto;
+  align-content: start;
+}
+.card {
+  padding: 11px 13px;
+  border: 1px solid #d3dce8;
+  border-radius: 6px;
+  background: linear-gradient(#fff, #f6f9fc);
+  box-shadow: inset 0 1px #fff;
+}
+.card.wide { grid-column: 1 / -1; }
+.card h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #33546f;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+.card h3 img { width: 18px; height: 18px; object-fit: contain; }
+.card h3 em { margin-left: auto; font-style: normal; font-size: 10px; color: #5f7d94; text-transform: none; }
+.card dl { margin: 0; display: grid; grid-template-columns: 116px 1fr; gap: 4px 10px; }
+.card dt { color: #6b8299; font-size: 11px; }
+.card dd { margin: 0; color: #23394d; font-size: 11px; overflow-wrap: anywhere; }
+.card p { margin: 6px 0 0; color: #4d667d; font-size: 11px; line-height: 1.5; }
+.meter {
+  height: 10px;
+  border: 1px solid #c2d0dd;
+  border-radius: 6px;
+  background: #e7eef4;
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #55c1e8, #3d8fc9 60%, #5fb98d);
+}
+.net-row {
+  display: flex;
+  gap: 14px;
+  padding: 4px 0;
+  border-bottom: 1px dashed #e2e9f0;
+  color: #33546f;
+  font-size: 11px;
+}
+table.proc {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+table.proc th,
+table.proc td {
+  padding: 3px 6px;
+  text-align: left;
+  border-bottom: 1px solid #e6ecf2;
+  color: #2d4a63;
+}
+table.proc th { color: #64798c; font-weight: 600; }
+
+/* ---------- papelera ---------- */
+.trash-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.trash-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 10px;
+  border: 1px solid #d3dce8;
+  border-radius: 5px;
+  background: linear-gradient(#fff, #f4f8fb);
+}
+.trash-item img { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.trash-info { flex: 1; min-width: 0; }
+.trash-info b { display: block; color: #24425c; font-size: 12px; overflow-wrap: anywhere; }
+.trash-info small { display: block; color: #77899a; font-size: 10px; overflow-wrap: anywhere; }
+.trash-item button {
+  padding: 4px 10px;
+  border: 1px solid #8a97a8;
+  border-radius: 4px;
+  background: linear-gradient(#fff, #dfe6ee 50%, #cdd5df 51%, #e6ebf1);
+  color: #2b3d4c;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.trash-item button:hover { background: linear-gradient(#fff, #c6d2de); }
+.trash-item button:last-child { color: #96322b; border-color: #b8837c; }
+
+/* ---------- terminal ---------- */
+.term-host {
+  flex: 1;
+  min-height: 0;
+  background: #0b1620;
+  padding: 6px;
+}
+.term-host .xterm { height: 100%; }
+.term-status {
+  flex: none;
+  padding: 3px 10px;
+  background: #12212e;
+  color: #7fa2ba;
+  font-size: 10px;
+  border-top: 1px solid #1d3040;
+}
+
+/* ---------- calendario ---------- */
+.cal-nav { justify-content: space-between; }
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  padding: 8px;
+  text-align: center;
+  color: #33475a;
+}
+.cal-grid b { color: #5d7186; font-size: 11px; }
+.cal-grid i { display: block; }
+.cal-grid span {
+  padding: 5px 0;
+  border-radius: 3px;
+  font-size: 11px;
+}
+.cal-grid span.hoy { background: #6db3ef; color: #fff; }
+
+/* ---------- chat ---------- */
+.chat-log {
+  flex: 1;
+  overflow: auto;
+  padding: 8px;
+  font-size: 12px;
+  color: #2b3d4c;
+}
+
+/* ---------- visor de imágenes ---------- */
+.img-name { flex: 1; color: #46596c; }
+.img-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1b2530;
+  padding: 8px;
+}
+.img-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* ---------- panel de usuarios ---------- */
+.user-list { padding: 10px; overflow: auto; flex: 1; }
+.user-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 9px;
+  margin-bottom: 7px;
+  border: 1px solid #d3dce8;
+  border-radius: 5px;
+  background: linear-gradient(#fff, #f5f9fc);
+}
+.user-row img { width: 34px; height: 34px; object-fit: contain; }
+.user-row div { flex: 1; min-width: 0; }
+.user-row b { display: block; color: #24425c; font-size: 12px; }
+.user-row small { color: #77899a; font-size: 10px; }
+.user-row select {
+  height: 24px;
+  border: 1px solid #a8b6c4;
+  border-radius: 3px;
+  background: #fff;
+  font: inherit;
+}
+
+/* ---------- actualizaciones ---------- */
+.upd { padding: 12px; overflow: auto; flex: 1; }
+.upd-row { margin-bottom: 10px; color: #2b3d4c; }
+.upd-row label { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: #5d7186; }
+.upd-row input {
+  height: 26px;
+  border: 1px solid #a8b6c4;
+  border-radius: 3px;
+  padding: 0 8px;
+  font: inherit;
+}
+.upd-pending {
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border: 1px solid #9fc4e4;
+  border-radius: 5px;
+  background: linear-gradient(#eaf4fd, #d6e9f8);
+}
+.upd-pending ul { margin: 6px 0; padding-left: 18px; font-size: 11px; color: #35536d; }
+.upd-diff { font-size: 11px; color: #4d667d; margin-bottom: 8px; }
+.upd button {
+  padding: 5px 12px;
+  border: 1px solid #8a97a8;
+  border-radius: 4px;
+  background: linear-gradient(#fff, #dfe6ee 50%, #cdd5df 51%, #e6ebf1);
+  color: #2b3d4c;
+  font: inherit;
+  cursor: pointer;
+  margin-right: 6px;
+}
+.upd button:hover { background: linear-gradient(#fff, #c6d2de); }
+
+/* ---------- barra de tareas: botón de programas ---------- */
+#tasks .task { cursor: pointer; }

@@ -741,7 +741,13 @@ class MKSHandler(SimpleHTTPRequestHandler):
             return
 
         if path == "/auth/session":
-            self.send_json(200, {"authenticated": self.authenticated()})
+            authenticated = self.authenticated()
+            session_user = ""
+            if authenticated:
+                with lock:
+                    item = sessions.get(self.token()) or {}
+                    session_user = item.get(SESSION_USER_KEY, "")
+            self.send_json(200, {"authenticated": authenticated, "user": session_user})
             return
 
         if path == "/auth/users":
@@ -796,6 +802,7 @@ class MKSHandler(SimpleHTTPRequestHandler):
 
         static_files = {
             "/", "/index.html",
+            "/desktop.css", "/desktop.js",
             "/vendor/xterm/xterm.css",
             "/vendor/xterm/xterm.js",
             "/vendor/xterm-fit/addon-fit.js",
