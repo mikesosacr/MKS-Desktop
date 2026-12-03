@@ -73,6 +73,15 @@ function drawDesk() {
   FS.list('/Escritorio').forEach(n => {
     const p = FS.join('/Escritorio', n), e = H('div', 'di', D, icon(MKS.fileIcon(p), 48) + `<div>${esc(n)}</div>`);
     e.dataset.p = p; e.draggable = true;
+    if (FS.get(p) && FS.get(p).k == 'd') {                                     // soltar sobre una carpeta del escritorio = mover dentro
+      e.ondragover = ev => { ev.preventDefault(); ev.stopPropagation(); ev.dataTransfer.dropEffect = 'move'; e.classList.add('drop') };
+      e.ondragleave = () => e.classList.remove('drop');
+      e.ondrop = ev => {
+        ev.preventDefault(); ev.stopPropagation(); e.classList.remove('drop');
+        const raw = ev.dataTransfer.getData('text/mks');
+        if (raw) JSON.parse(raw).forEach(q => { if (q != p && FS.dir(q) != p && !FS.isSystem(q)) FS.move(q, p) });
+      };
+    }
     e.ondragstart = ev => {
       if (!sel.has(p)) { sel.clear(); sel.add(p); paintSel() }
       ev.dataTransfer.setData('text/mks', JSON.stringify([...sel]));
