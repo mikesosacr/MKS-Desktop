@@ -54,12 +54,19 @@ function select(el, ev) {
   }
   paintSel();
 }
+function deskApps() {
+  const base = Object.values(MKS.apps).filter(a => a.desktop).sort((a, b) => (+a.desktop || 99) - (+b.desktop || 99));
+  const order = MKS.data.get('deskOrder', []);                 // orden personalizado que elige el usuario arrastrando
+  return [...base].sort((a, b) => {
+    const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || (+a.desktop || 99) - (+b.desktop || 99);
+  });
+}
 function drawDesk() {
   D.innerHTML = '';
-  Object.values(MKS.apps).filter(a => a.desktop).sort((a, b) => (+a.desktop || 99) - (+b.desktop || 99)).forEach(a => {
+  deskApps().forEach(a => {
     const e = H('div', 'di', D, icon(appIcon(a), 48) + `<div>${esc(a.name)}</div>`); e.dataset.app = a.id;
-    e.draggable = false;                                        // los iconos de app no se mueven
-    const ai = e.querySelector('img'); if (ai) ai.draggable = false;   // y su imagen tampoco: evita el archivo fantasma .svg
+    e.draggable = true;                                         // TODO arrastrable: apps, archivos y carpetas
     if (a.id == 'trash') {                                                         // soltar sobre la Papelera = enviar a la papelera
       e.ondragover = ev => { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; e.classList.add('drop') };
       e.ondragleave = () => e.classList.remove('drop');
@@ -101,16 +108,36 @@ function drawDesk() {
 D.onclick = e => select(e.target.closest('.di'), e);
 D.oncontextmenu = e => MKS.ctx(e, [...MKS.newMenu('/Escritorio'), '-', ['Personalizar', () => MKS.launch('settings')], ['Abrir Terminal aquí', () => MKS.launch('terminal', { cwd: '/Escritorio' })], ['Actualizar', drawDesk]]);
 D.ondragover = e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move' };
+D.ondragstart = e => {
+  const d = e.target.closest('.di');
+  if (!d || !d.dataset.app) return;                            // los archivos usan su propio handler (text/mks)
+  e.dataTransfer.items.clear();                                // sin esto el <img> mete un archivo fantasma .svg
+  e.dataTransfer.setData('text/mks-app', d.dataset.app);
+  e.dataTransfer.effectAllowed = 'move';
+};
 D.ondrop = e => {
   e.preventDefault();
-  // 1) primero el arrastre interno (text/mks): mover, no copiar. Si hay text/mks se ignoran los archivos fantasma del <img>.
+  // 1) reordenar icono de app dentro del escritorio (nunca crea archivo)
+  const appId = e.dataTransfer.getData('text/mks-app');
+  if (appId) {
+    const target = e.target.closest('.di');
+    const apps = deskApps();
+    const from = apps.findIndex(a => a.id == appId);
+    let to = apps.length - 1;
+    if (target && target.dataset.app && target.dataset.app != appId) to = apps.findIndex(a => a.id == target.dataset.app);
+    if (from >= 0 && to >= 0 && from != to) {
+      apps.splice(to, 0, apps.splice(from, 1)[0]);
+      MKS.data.set('deskOrder', apps.map(a => a.id));
+    }
+    return;
+  }
+  // 2) arrastre interno de archivos: mover al escritorio
   const raw = e.dataTransfer.getData('text/mks');
   if (raw) { JSON.parse(raw).forEach(p => { if (FS.dir(p) != '/Escritorio' && !FS.isSystem(p)) FS.move(p, '/Escritorio') }); return }
-  // 2) archivos reales venidos de la computadora: importarlos
+  // 3) archivos reales de la computadora: importar (sin tocar)
   const f = [...e.dataTransfer.files];
   if (f.length) MKS.importFiles(f, '/Escritorio');
 };
-D.ondragstart = e => { const d = e.target.closest('.di'); if (!d || !d.dataset.p) return; };
 document.addEventListener('keydown', e => {
   if (!sel.size || /INPUT|TEXTAREA/.test(e.target.tagName) || e.target.closest('.win')) return;
   const first = [...sel][0];
