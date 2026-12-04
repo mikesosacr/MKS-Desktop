@@ -229,13 +229,13 @@ const sessionExit = async (reloadAfter) => {
 const lockScreen = m => {
   OV.className = 'off'; OV.innerHTML = `<p>${esc(m)}</p>`; OV.style.display = 'flex';
   OV.onclick = async () => {
-    OV.onclick = null; OV.style.display = 'none';
-    const s = await MKS.auth.session();
-    if (!s.authenticated) await login(false);
+    OV.onclick = null;
+    await MKS.auth.logout();          // apagar/suspender termina la sesión
+    await login(false);               // y SIEMPRE lleva a la pantalla de acceso
   };
 };
 
-const PW = { 'Cambiar usuario': () => sessionExit(false), 'Cerrar sesión': () => sessionExit(true), 'Bloquear': () => sessionExit(false), 'Reiniciar': () => location.reload(), 'Suspender': () => lockScreen('Equipo suspendido. Haz clic para continuar.'), 'Apagar': () => lockScreen('El equipo se apagó. Haz clic para encenderlo.') };
+const PW = { 'Cambiar usuario': () => sessionExit(false), 'Cerrar sesión': () => sessionExit(true), 'Bloquear': () => sessionExit(false), 'Reiniciar': async () => { await MKS.auth.logout(); location.reload(); }, 'Suspender': () => lockScreen('Equipo suspendido. Haz clic para continuar.'), 'Apagar': () => lockScreen('El equipo se apagó. Haz clic para encenderlo.') };
 
 /* ---------- menú de inicio ---------- */
 const PLACES = [['Documentos', 'folder-documents', () => MKS.launch('explorer', '/Documentos')], ['Imágenes', 'folder-pictures', () => MKS.launch('explorer', '/Imágenes')], ['Música', 'folder-music', () => MKS.launch('explorer', '/Música')], ['Videos', 'folder-videos', () => MKS.launch('explorer', '/Videos')], ['Descargas', 'folder-downloads', () => MKS.launch('explorer', '/Descargas')], ['Equipo', 'computer', () => MKS.launch('explorer', '/')], ['Panel de control', 'control-panel', () => MKS.launch('settings')], ['Administrador de tareas', 'task-manager', () => MKS.launch('taskmgr')], ['Ayuda y soporte', 'help', () => MKS.launch('help')]];
