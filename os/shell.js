@@ -128,6 +128,7 @@ D.ondrop = e => {
     if (from >= 0 && to >= 0 && from != to) {
       apps.splice(to, 0, apps.splice(from, 1)[0]);
       MKS.data.set('deskOrder', apps.map(a => a.id));
+      drawDesk();                                     // repinta con el orden nuevo
     }
     return;
   }
